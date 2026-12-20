@@ -10,19 +10,19 @@ Work top to bottom. Each milestone ends green:
 Commit at the end of each milestone (`M3: cast screen with coin flip`). Tick boxes as you go.
 
 ## M0: Scaffold
-- [ ] Clone the reference checkouts (CLAUDE.md). Read RUNE_NOTES.md and `examples/hello`, `todo`
+- [x] Clone the reference checkouts (CLAUDE.md). Read RUNE_NOTES.md and `examples/hello`, `todo`
       and `matched`.
-- [ ] Create the workspace exactly as in ARCHITECTURE §1 (`Cargo.toml`, `crates/iching`, `src/`).
+- [x] Create the workspace exactly as in ARCHITECTURE §1 (`Cargo.toml`, `crates/iching`, `src/`).
       `rust-toolchain.toml` and `.gitignore` already exist.
-- [ ] `src/main.rs` shows an empty window titled "Ching-er" at 1120×780 with the `page`
+- [x] `src/main.rs` shows an empty window titled "Ching-er" at 1120×780 with the `page`
       background. `--snap` works.
 - **Done when** `cargo run -- --snap target/m0.png --theme dark` produces a dark page-coloured
   PNG.
 
 ## M1: Domain crate
-- [ ] `line`, `data`, `cast`, `reading`, `labels`, `guidance`, `search`, `history`, `export`,
+- [x] `line`, `data`, `cast`, `reading`, `labels`, `guidance`, `search`, `history`, `export`,
       `random`, per DOMAIN.md and RANDOMNESS.md.
-- [ ] Every test in TESTING §1 for these modules.
+- [x] Every test in TESTING §1 for these modules.
 - **Done when** `cargo test -p iching` passes and covers every row of TESTING §1.
 
 ## M2: Theme and components
