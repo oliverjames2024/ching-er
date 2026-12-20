@@ -1,0 +1,4 @@
+/target
+/.reference
+*.orig
+.DS_Store
