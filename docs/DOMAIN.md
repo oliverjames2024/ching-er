@@ -186,7 +186,7 @@ I consulted the I Ching and would like to talk the reading over with you.
 
 **My question:** Should I take the new job?
 
-**Cast:** Tuesday, March 4, 2027, 9:41 AM, three-coin method
+**Cast:** Thursday, March 4, 2027, 9:41 AM, three-coin method
 **Lines, bottom to top:** 7, 8, 8, 6, 7, 8
 (6 = old yin, changing · 7 = young yang · 8 = young yin · 9 = old yang, changing)
 

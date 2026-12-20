@@ -2,7 +2,7 @@
 
 Choices made where the spec was silent or inconsistent.
 
-- **DOMAIN §7.1 example date.** The example shows "Tuesday, March 4, 2027", but 4 March 2027 is a
+- **DOMAIN §7.1 example date.** The example shows "Thursday, March 4, 2027", but 4 March 2027 is a
   Thursday. The code computes the weekday from the date, so exports and snapshots say
   "Thursday". (TESTING §3 and SPEC §2 use the same date; it is only the weekday that's wrong.)
 - **Time zone in exports.** `iching` has no time-zone database. `export::chat`, `export::markdown`

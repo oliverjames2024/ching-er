@@ -172,7 +172,7 @@ resumes it. Quitting the app loses it, without a prompt.
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
 │ “Should I take the new job?”          [⎘ Copy for chat]  Export  ⋯  │
-│ Tuesday, March 4, 2027 · 9:41 AM · Three coins                       │
+│ Thursday, March 4, 2027 · 9:41 AM · Three coins                       │
 │                                                                      │
 │   ─────  ─────            ─────  ─────    (line 6)                   │
 │   ─────────────            ─────────────                             │
