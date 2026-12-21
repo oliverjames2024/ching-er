@@ -51,25 +51,22 @@ fn known_lookups() {
 #[test]
 fn every_text_is_present() {
     for h in Library::bundled().all() {
-        for s in [
-            &h.symbol,
-            &h.pinyin,
-            &h.english,
-            &h.legge_name,
-            &h.judgment,
-            &h.image,
-        ] {
+        for s in [&h.symbol, &h.pinyin, &h.english, &h.legge_name] {
             assert!(!s.trim().is_empty(), "hexagram {}", h.number);
         }
-        assert_eq!(h.lines.len(), 6);
-        assert!(
-            h.lines.iter().all(|l| !l.trim().is_empty()),
-            "hexagram {}",
-            h.number
-        );
-        let has_use_of = h.use_of.as_ref().is_some_and(|u| !u.trim().is_empty());
-        assert_eq!(has_use_of, h.number <= 2, "hexagram {}", h.number);
-        assert_eq!(h.use_of.is_some(), h.number <= 2);
+        for tr in Translation::ALL {
+            let t = h.text(tr);
+            assert!(!t.judgment.trim().is_empty() && !t.image.trim().is_empty());
+            assert_eq!(t.lines.len(), 6);
+            assert!(
+                t.lines.iter().all(|l| !l.trim().is_empty()),
+                "hexagram {} {tr:?}",
+                h.number
+            );
+            let has_use_of = t.use_of.as_ref().is_some_and(|u| !u.trim().is_empty());
+            assert_eq!(has_use_of, h.number <= 2, "hexagram {}", h.number);
+            assert_eq!(t.use_of.is_some(), h.number <= 2);
+        }
     }
     let lib = Library::bundled();
     for &id in &TrigramId::MATRIX_ORDER {
@@ -84,4 +81,43 @@ fn every_text_is_present() {
 fn parse_rejects_bad_data() {
     assert!(Library::parse("").is_err());
     assert!(Library::parse("{}").is_err());
+}
+
+#[test]
+fn commentary_is_complete_and_wilhelm_only() {
+    for h in Library::bundled().all() {
+        let c = &h.commentary;
+        for s in [&c.overview, &c.judgment, &c.image] {
+            assert!(!s.trim().is_empty(), "hexagram {}", h.number);
+        }
+        assert_eq!(c.lines.len(), 6);
+        assert!(c.lines.iter().all(|l| !l.trim().is_empty()));
+        assert_eq!(c.use_of.is_some(), h.number <= 2);
+    }
+    assert!(Translation::Wilhelm.has_commentary());
+    assert!(!Translation::Legge.has_commentary());
+    assert_eq!(Translation::default(), Translation::Wilhelm);
+}
+
+#[test]
+fn wilhelm_line_headings_are_stripped() {
+    for h in Library::bundled().all() {
+        let t = h.text(Translation::Wilhelm);
+        for l in t
+            .lines
+            .iter()
+            .chain(&t.use_of)
+            .chain([&t.judgment, &t.image])
+        {
+            assert!(!l.contains("means:"), "{l}");
+            assert!(!l.starts_with("A nine") && !l.starts_with("A six"), "{l}");
+            assert!(!l.starts_with("When all lines"), "{l}");
+        }
+    }
+    let q = Library::bundled().hexagram(1);
+    assert_eq!(
+        q.text(Translation::Wilhelm).lines[0],
+        "A hidden dragon. Do not act!"
+    );
+    assert!(q.text(Translation::Wilhelm).judgment.contains('\n'));
 }

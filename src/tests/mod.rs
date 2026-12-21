@@ -7,6 +7,7 @@ mod menus;
 mod reading;
 mod settings;
 mod sidebar;
+mod translation;
 
 use crate::app;
 use crate::state::Ui;

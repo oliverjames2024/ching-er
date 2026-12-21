@@ -70,6 +70,26 @@ pub const SCENES: &[Scene] = &[
         history::backdrop(ui);
         reading::all_open(ui);
     }),
+    ("reading-commentary", |ui| {
+        history::backdrop(ui);
+        reading::commentary(ui);
+    }),
+    ("reading-legge", |ui| {
+        history::backdrop(ui);
+        ui.settings.translation = iching::Translation::Legge;
+        reading::two(ui);
+    }),
+    ("hexagram-commentary", |ui| {
+        history::hexagram_3(ui);
+        ui.commentary_open
+            .insert(crate::components::commentary::slot(
+                "hexagram", 3, "judgment",
+            ));
+    }),
+    ("hexagram-legge", |ui| {
+        ui.settings.translation = iching::Translation::Legge;
+        history::hexagram_3(ui);
+    }),
     ("history-many", history::many),
     ("library", history::library),
     ("library-matrix", history::library_matrix),

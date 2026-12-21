@@ -1,6 +1,7 @@
 //! The bundled hexagram library (`data/hexagrams.json`).
 
 use crate::line::Bits;
+use crate::translation::Translation;
 use serde::Deserialize;
 use std::sync::OnceLock;
 
@@ -62,11 +63,47 @@ pub struct Hexagram {
     pub lower: TrigramId,
     pub upper: TrigramId,
     pub bits: Bits,
+    pub text: Texts,
+    /// Wilhelm's commentary (only shown with his translation).
+    pub commentary: Commentary,
+}
+
+/// The words of one translation. Verse lines are separated by `\n`.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Passages {
+    pub judgment: String,
+    pub image: String,
+    /// Index 0 is the bottom line.
+    pub lines: Vec<String>,
+    /// Hexagrams 1 and 2 only: all nines, all sixes.
+    pub use_of: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Texts {
+    pub wilhelm: Passages,
+    pub legge: Passages,
+}
+
+/// Wilhelm's commentary. Paragraphs are separated by `\n\n`.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Commentary {
+    pub overview: String,
     pub judgment: String,
     pub image: String,
     /// Index 0 is the bottom line.
     pub lines: Vec<String>,
     pub use_of: Option<String>,
+}
+
+impl Hexagram {
+    /// The Judgment, Image and line texts of a translation.
+    pub fn text(&self, t: Translation) -> &Passages {
+        match t {
+            Translation::Wilhelm => &self.text.wilhelm,
+            Translation::Legge => &self.text.legge,
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -92,7 +129,7 @@ impl Library {
 
     pub fn parse(json: &str) -> Result<Library, String> {
         let raw: Raw = serde_json::from_str(json).map_err(|e| e.to_string())?;
-        if raw.schema != 1 {
+        if raw.schema != 2 {
             return Err(format!("unsupported data schema {}", raw.schema));
         }
         if raw.trigrams.len() != 8 {
@@ -117,8 +154,14 @@ impl Library {
             if h.number as usize != i + 1 {
                 return Err(format!("hexagram {} out of order", h.number));
             }
-            if h.lines.len() != 6 {
-                return Err(format!("hexagram {} needs six lines", h.number));
+            for t in Translation::ALL {
+                let p = h.text(t);
+                if p.lines.len() != 6 || p.use_of.is_some() != (h.number <= 2) {
+                    return Err(format!("hexagram {} has malformed {t:?} text", h.number));
+                }
+            }
+            if h.commentary.lines.len() != 6 || h.commentary.use_of.is_some() != (h.number <= 2) {
+                return Err(format!("hexagram {} has malformed commentary", h.number));
             }
             let lo = &trigrams[h.lower.index()];
             let up = &trigrams[h.upper.index()];

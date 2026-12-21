@@ -332,14 +332,24 @@ pub const ANIMATION: &str = "Animation";
 pub const ANIMATION_OPTIONS: [&str; 3] = ["Relaxed", "Normal", "Brisk"];
 pub const EMPHASIS: &str = "Show traditional emphasis";
 pub const EMPHASIS_HELP: &str = "Highlight the text Zhu Xi\u{2019}s rules give the most weight.";
+pub const TRANSLATION: &str = "Translation";
+pub const TRANSLATION_WILHELM: &str = "Wilhelm (modern English)";
+pub const TRANSLATION_LEGGE: &str = "Legge (1882)";
+pub const COMMENTARY: &str = "Commentary";
+
+/// The screen-reader name of a commentary toggle: "Commentary on the Judgment".
+pub fn commentary_on(passage: &str) -> String {
+    format!("Commentary on {passage}")
+}
 pub const TEXT_SIZE: &str = "Reading text size";
 pub const TEXT_SIZE_OPTIONS: [&str; 3] = ["Small", "Medium", "Large"];
 pub const ABOUT_LINK: &str = "About Ching-er";
 pub const APP_NAME: &str = "Ching-er";
-pub const ABOUT_SOURCES: &str = "Each hexagram carries James Legge\u{2019}s English translation of the Yi Jing, with the traditional guidance of Zhu Xi (1130\u{2013}1200) on which text matters most when lines change. Everything is stored on this Mac, and nothing is sent anywhere.";
+pub const ABOUT_SOURCES: &str = "Each hexagram carries Richard Wilhelm\u{2019}s 1924 edition in the Simple I Ching English translation, with his commentary, or James Legge\u{2019}s 1882 translation if you prefer it (Settings), and the traditional guidance of Zhu Xi (1130\u{2013}1200) on which text matters most when lines change. Everything is stored on this Mac, and nothing is sent anywhere.";
 pub const ABOUT_RANDOMNESS: &str = "Each toss draws fresh randomness from macOS's cryptographic random number generator at the moment you press Toss. Every coin is an independent fair coin, so the four kinds of line appear with their traditional odds: 1 in 8 for old yin and old yang, 3 in 8 for the young lines. The animation only shows a result that has already been drawn.";
-pub const ABOUT_CREDITS: [&str; 3] = [
-    "English text: James Legge, The Y\u{ee} King (Sacred Books of the East, vol. 16, 1882), public domain.",
+pub const ABOUT_CREDITS: [&str; 4] = [
+    "Default English text: Simple I Ching (simpleiching.netlify.app), Richard Wilhelm\u{2019}s 1924 German edition with his commentary, translated by Claude (Anthropic), 2026, edited by Jess Hewitt. CC0 1.0.",
+    "Alternative English text: James Legge, The Y\u{ee} King (Sacred Books of the East, vol. 16, 1882), public domain.",
     "Hexagram structure checked against i-ching-hexagrams by FateTown (fatetown.com), CC BY 4.0.",
     "Built with Rune by Anomaly (MIT).",
 ];

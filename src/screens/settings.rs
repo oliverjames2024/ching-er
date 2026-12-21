@@ -6,7 +6,7 @@ use crate::components::section::group;
 use crate::copy;
 use crate::state::{AnimationSpeed, Appearance, Dialog, TextSize, Ui};
 use crate::theme::{Theme, metrics};
-use iching::{CastMethod, labels};
+use iching::{CastMethod, Translation, labels};
 use rune::{Color, El, Key, KeyEvent, Tx, col, row, text};
 use rune_kit::{
     Button, ButtonVariant, Dialog as KitDialog, Link, LinkVariant, SegmentedControl, Select,
@@ -18,6 +18,10 @@ const METHODS: [(CastMethod, &str); 3] = [
     (CastMethod::ThreeCoins, "three_coins"),
     (CastMethod::YarrowOdds, "yarrow_odds"),
     (CastMethod::Manual, "manual"),
+];
+const TRANSLATIONS: [(Translation, &str, &str); 2] = [
+    (Translation::Wilhelm, "wilhelm", copy::TRANSLATION_WILHELM),
+    (Translation::Legge, "legge", copy::TRANSLATION_LEGGE),
 ];
 const APPEARANCES: [Appearance; 3] = [Appearance::System, Appearance::Light, Appearance::Dark];
 const SPEEDS: [AnimationSpeed; 3] = [
@@ -96,6 +100,32 @@ fn method_select(ui: &Ui, th: &Theme, layer: &mut Vec<El>) -> El {
         .key("settings/method-select")
 }
 
+fn translation_select(ui: &Ui, th: &Theme, layer: &mut Vec<El>) -> El {
+    let options: Vec<SelectOption> = TRANSLATIONS
+        .iter()
+        .map(|(_, id, name)| SelectOption::new(*id, *name))
+        .collect();
+    let current = TRANSLATIONS
+        .iter()
+        .find(|(t, _, _)| *t == ui.settings.translation)
+        .map(|(_, id, _)| *id);
+    Select::options("settings/translation", &options)
+        .appearance(SelectAppearance::Field)
+        .width(200.0)
+        .label(copy::TRANSLATION)
+        .current(current)
+        .open_state(&ui.translation_picker, |s: &mut Ui| {
+            &mut s.translation_picker
+        })
+        .on_choose(|s: &mut Ui, choice: &str, _tx: &mut Tx| {
+            if let Some((t, _, _)) = TRANSLATIONS.iter().find(|(_, id, _)| *id == choice) {
+                actions::set_translation(s, *t);
+            }
+        })
+        .build(&th.kit, layer)
+        .key("settings/translation-select")
+}
+
 fn body(ui: &Ui, th: &Theme, layer: &mut Vec<El>) -> El {
     let s = &ui.settings;
     let emphasis = Switch::new(s.emphasis)
@@ -140,6 +170,12 @@ fn body(ui: &Ui, th: &Theme, layer: &mut Vec<El>) -> El {
                 ),
             ),
             setting_row(th, copy::EMPHASIS, Some(copy::EMPHASIS_HELP), emphasis),
+            setting_row(
+                th,
+                copy::TRANSLATION,
+                None,
+                translation_select(ui, th, layer),
+            ),
             setting_row(
                 th,
                 copy::TEXT_SIZE,
@@ -189,7 +225,10 @@ pub fn mount(ui: &Ui, th: &Theme, layer: &mut Vec<El>) {
         .open(ui.dialog == Some(Dialog::Settings))
         .on_close(actions::cancel_dialog)
         .on_key(|ui: &mut Ui, e: &KeyEvent, _tx: &mut Tx| {
-            let done = e.key == Key::Enter && !e.mods.cmd && !ui.settings_picker.is_open();
+            let done = e.key == Key::Enter
+                && !e.mods.cmd
+                && !ui.settings_picker.is_open()
+                && !ui.translation_picker.is_open();
             if done {
                 actions::cancel_dialog(ui);
             }

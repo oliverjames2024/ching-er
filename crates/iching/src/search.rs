@@ -2,6 +2,7 @@
 
 use crate::data::{Hexagram, Library};
 use crate::reading::Reading;
+use crate::translation::Translation;
 use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::is_combining_mark;
 
@@ -23,7 +24,8 @@ fn digits(q: &str) -> Option<u32> {
     }
 }
 
-/// Library search: number (exact when all digits), English name, pinyin, Legge's name.
+/// Library search: number (exact when all digits), English name, pinyin, Legge's name, and the
+/// Judgment, Image and line texts of either translation.
 pub fn matches_hexagram(h: &Hexagram, query: &str) -> bool {
     let q = fold(query);
     if q.is_empty() {
@@ -32,9 +34,18 @@ pub fn matches_hexagram(h: &Hexagram, query: &str) -> bool {
     if let Some(n) = digits(&q) {
         return h.number as u32 == n;
     }
-    [&h.english, &h.pinyin, &h.legge_name]
-        .iter()
-        .any(|f| fold(f).contains(&q))
+    let names = [&h.english, &h.pinyin, &h.legge_name];
+    if names.iter().any(|f| fold(f).contains(&q)) {
+        return true;
+    }
+    Translation::ALL.iter().any(|&t| {
+        let p = h.text(t);
+        [&p.judgment, &p.image]
+            .into_iter()
+            .chain(&p.lines)
+            .chain(&p.use_of)
+            .any(|f| fold(f).contains(&q))
+    })
 }
 
 /// History search: question, notes, hexagram number, English name, pinyin (primary hexagram).

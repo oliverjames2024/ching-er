@@ -111,7 +111,7 @@ fn copy_for_chat() {
     open_scene(&mut rt, scene::two);
     let expect = {
         let r = &rt.state.history.readings[0];
-        export::chat(r, rt.state.lib, 0)
+        export::chat(r, rt.state.lib, rt.state.settings.translation, 0)
     };
     tap(&mut rt, "reading/copy");
     assert_eq!(rt.state.last_copied.as_deref(), Some(expect.as_str()));
@@ -261,7 +261,7 @@ fn export_writes_markdown_off_thread() {
     let path = dir.join("Reading.md");
     let md = {
         let r = &rt.state.history.readings[0];
-        export::markdown(r, rt.state.lib, 0)
+        export::markdown(r, rt.state.lib, rt.state.settings.translation, 0)
     };
     let (p, m) = (path.clone(), md.clone());
     rt.update(move |ui, _| crate::actions::write_export(ui, p, m));

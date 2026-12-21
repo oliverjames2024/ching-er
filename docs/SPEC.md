@@ -5,7 +5,7 @@ You toss three coins six times, watch the hexagram build from the bottom up, and
 traditional text. The reading covers the primary hexagram, its changing lines, and the relating
 (transformed) hexagram they lead to. Readings are kept in a history with your notes.
 
-Everything runs offline. The text is James Legge's 1882 public-domain translation. The app is
+Everything runs offline. The text is the Simple I Ching English translation of Richard Wilhelm's 1924 edition (CC0), with his commentary; James Legge's 1882 public-domain translation is a setting. The app is
 **English-only** and has a single user. It shows the hexagram and trigram symbols (䷂ ☵) and drawn
 figures, but no Chinese text.
 
@@ -26,8 +26,8 @@ chat"): the question plus the whole reading, ready to paste into a chat window t
 - It's fast: launch to an interactive window in under 500 ms in a release build, and the app is
   idle (draws nothing) when nothing moves.
 
-**Non-goals (v1):** accounts, sync, network access, AI interpretation, commentary beyond Legge's
-text and the Zhu Xi emphasis note, the yarrow-stalk ritual animation, iOS or other platforms
+**Non-goals (v1):** accounts, sync, network access, AI interpretation, commentary beyond Wilhelm's
+and the Zhu Xi emphasis note, the yarrow-stalk ritual animation, iOS or other platforms
 (Rune could support them later), and other languages. The UI is English only for now, but
 every user-facing string lives in `src/copy.rs` so other languages can be added later without
 hunting through views.
@@ -320,6 +320,7 @@ A 460 pt wide modal with these rows:
 | Casting method | Select: Three coins / Yarrow odds / Manual entry | Three coins |
 | Animation | Segmented: Relaxed / Normal / Brisk (speed ×0.75 / 1 / 1.5) | Normal |
 | Show traditional emphasis | Switch, with the description "Highlight the text Zhu Xi’s rules give the most weight." | On |
+| Translation | Select: Wilhelm (modern English) / Legge (1882). A missing key in an older settings file means Wilhelm | Wilhelm |
 | Reading text size | Segmented: Small / Medium / Large (serif body 15 / 16 / 18 pt) | Medium |
 
 The footer holds "About Ching-er" (a link that opens the About sheet) and a "Done" button (the
@@ -330,7 +331,9 @@ animates colours (M-theme).
 
 **About sheet:** app name, version, one paragraph about the sources, the randomness paragraph
 from RANDOMNESS.md §6, and credits:
-- "English text: James Legge, The Yî King (Sacred Books of the East, vol. 16, 1882), public
+- "Default English text: Simple I Ching (simpleiching.netlify.app), Richard Wilhelm's 1924 German
+  edition with his commentary, translated by Claude (Anthropic), 2026, edited by Jess Hewitt. CC0 1.0."
+- "Alternative English text: James Legge, The Yî King (Sacred Books of the East, vol. 16, 1882), public
   domain."
 - "Hexagram structure checked against i-ching-hexagrams by FateTown (fatetown.com), CC BY 4.0."
 - "Built with Rune by Anomaly (MIT)."

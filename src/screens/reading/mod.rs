@@ -10,7 +10,7 @@ use crate::components::callout::callout;
 use crate::copy;
 use crate::state::Ui;
 use crate::theme::{Theme, metrics};
-use iching::{Guidance, Hexagram, Reading, ReadingId};
+use iching::{Guidance, Hexagram, Reading, ReadingId, Translation};
 use rune::{El, col};
 
 /// Everything the section builders share.
@@ -21,6 +21,12 @@ pub(super) struct Ctx<'a> {
     pub primary: &'a Hexagram,
     pub relating: Option<&'a Hexagram>,
     pub guidance: Guidance,
+}
+
+impl Ctx<'_> {
+    pub fn tr(&self) -> Translation {
+        self.ui.settings.translation
+    }
 }
 
 pub fn pane(ui: &Ui, th: &Theme, id: &ReadingId, layer: &mut Vec<El>) -> Pane {

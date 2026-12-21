@@ -76,6 +76,8 @@ fn about_opens_from_settings_and_holds_the_copy() {
         "FateTown (fatetown.com), CC BY 4.0",
         "Built with Rune by Anomaly (MIT)",
         "James Legge",
+        "Simple I Ching",
+        "Jess Hewitt",
     ] {
         assert!(j.contains(needle), "{needle}");
     }

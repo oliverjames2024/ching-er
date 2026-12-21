@@ -89,7 +89,7 @@ fn hexagram_copy_for_chat() {
     rt.update(|ui, _| crate::actions::open_hexagram(ui, 3));
     advance(&mut rt, 0.6);
     tap(&mut rt, "hexagram/copy");
-    let want = export::hexagram_chat(rt.state.lib, 3);
+    let want = export::hexagram_chat(rt.state.lib, rt.state.settings.translation, 3);
     assert_eq!(rt.state.last_copied.as_deref(), Some(want.as_str()));
     assert!(rt.state.toast.is_some());
 }

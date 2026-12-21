@@ -99,6 +99,7 @@ fn settings_round_trip_through_prefs() {
         animation: AnimationSpeed::Brisk,
         emphasis: false,
         text_size: TextSize::Large,
+        translation: iching::Translation::Legge,
     };
     settings_io::write(file.clone(), &s).unwrap();
     let dirs = AppDirs::rooted(&dir, APP_ID);

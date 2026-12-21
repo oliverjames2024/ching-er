@@ -42,7 +42,7 @@ pub fn two(ui: &mut Ui) {
 pub fn copied(ui: &mut Ui) {
     two(ui);
     let r = actions::current(ui).expect("open reading");
-    let text = export::chat(r, ui.lib, 0);
+    let text = export::chat(r, ui.lib, ui.settings.translation, 0);
     ui.last_copied = Some(text);
     ui.toast = Some(Toast {
         id: 1,
@@ -50,6 +50,15 @@ pub fn copied(ui: &mut Ui) {
         text: crate::copy::TOAST_COPIED.to_string(),
         due: f64::INFINITY,
     });
+}
+
+/// Reading two with the Judgment's and the second line's commentary open.
+pub fn commentary(ui: &mut Ui) {
+    use crate::components::commentary::slot;
+    two(ui);
+    for part in ["judgment", "line/2"] {
+        ui.commentary_open.insert(slot("reading", 3, part));
+    }
 }
 
 pub fn all_open(ui: &mut Ui) {

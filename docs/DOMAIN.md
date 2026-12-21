@@ -215,7 +215,7 @@ I consulted the I Ching and would like to talk the reading over with you.
 
 …
 
-(Text: James Legge's translation of the I Ching, 1882.)
+(Text: Richard Wilhelm's 1924 German edition, in the CC0 English translation from Simple I Ching.)
 ```
 
 Rules:
@@ -231,6 +231,10 @@ Rules:
 - Omit `## My notes` when the notes are empty.
 - The method name is "three-coin method", "yarrow-stalk odds" or "manual entry (physical
   coins)".
+- Passages use the selected translation (Settings). Wilhelm's verse is stored with `\n` between
+  verse lines; in chat each passage is one paragraph, so breaks become single spaces. The
+  credit line for Legge is `(Text: James Legge's translation of the I Ching, 1882.)`.
+- Chat text never includes commentary.
 - End with a single trailing newline.
 - **"Copy question"** copies only the trimmed question text, with no decoration.
 - **"Copy for chat" on the hexagram detail screen** (no cast) uses the heading line `I'm
@@ -242,7 +246,21 @@ Rules:
 
 The same content as 7.1, but with `# {question}` (or `# Untitled reading`) as the title instead
 of the opening sentence and the "My question" line, and without the "talk it over" sentence. It
-ends with `*Text: James Legge, The Yî King (1882).*`.
+ends with `*Text: Richard Wilhelm's 1924 German edition, in the CC0 English translation from
+Simple I Ching.*` (Legge: `*Text: James Legge, The Yî King (1882).*`).
+
+Verse line breaks are kept as Markdown hard breaks (two trailing spaces before the newline).
+With Wilhelm selected, his commentary follows the Judgment (primary and relating), each
+changing line, the use-of text, and each unchanging line shown, as a blockquote that starts
+`> **Commentary:** ` with paragraphs separated by `>` lines. The Image commentary is left out
+of the file. With Legge there is no commentary.
+
+### 7.3 Translations
+
+`Translation { Wilhelm, Legge }`, default Wilhelm. Hexagram text accessors take the
+translation (`Hexagram::text(t)`); the commentary (`Hexagram::commentary`) exists for Wilhelm
+only (`Translation::has_commentary`). Library search matches names, pinyin, Legge's name and
+the Judgment, Image and line texts of both translations.
 
 ## 8. Search normalisation
 

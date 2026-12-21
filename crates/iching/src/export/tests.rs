@@ -38,10 +38,25 @@ fn check(name: &str, actual: &str) {
     assert_eq!(actual, want, "snapshot {name} differs");
 }
 
+/// Wilhelm snapshots are `<name>.*`, Legge ones `<name>.legge.*`.
 fn both(name: &str, r: &Reading) {
     let lib = Library::bundled();
-    check(&format!("{name}.chat.txt"), &chat(r, lib, 0));
-    check(&format!("{name}.md"), &markdown(r, lib, 0));
+    check(
+        &format!("{name}.chat.txt"),
+        &chat(r, lib, Translation::Wilhelm, 0),
+    );
+    check(
+        &format!("{name}.md"),
+        &markdown(r, lib, Translation::Wilhelm, 0),
+    );
+    check(
+        &format!("{name}.legge.chat.txt"),
+        &chat(r, lib, Translation::Legge, 0),
+    );
+    check(
+        &format!("{name}.legge.md"),
+        &markdown(r, lib, Translation::Legge, 0),
+    );
 }
 
 #[test]
@@ -121,18 +136,65 @@ fn three_changing_lines_list_format() {
 #[test]
 fn hexagram_detail_chat() {
     let lib = Library::bundled();
-    check("hexagram-1.chat.txt", &hexagram_chat(lib, 1));
-    check("hexagram-3.chat.txt", &hexagram_chat(lib, 3));
+    for (tr, infix) in [(Translation::Wilhelm, ""), (Translation::Legge, ".legge")] {
+        check(
+            &format!("hexagram-1{infix}.chat.txt"),
+            &hexagram_chat(lib, tr, 1),
+        );
+        check(
+            &format!("hexagram-3{infix}.chat.txt"),
+            &hexagram_chat(lib, tr, 3),
+        );
+    }
 }
 
 #[test]
 fn structural_rules() {
     let lib = Library::bundled();
-    let k0 = chat(&reading([7; 6], CastMethod::ThreeCoins, "", ""), lib, 0);
-    assert!(k0.contains("**Changing lines:** none"));
-    assert!(!k0.contains("Relating") && !k0.contains("My notes") && !k0.contains("## Changing"));
-    assert!(k0.ends_with(".)\n") && !k0.ends_with("\n\n"));
-    let md = markdown(&reading([7; 6], CastMethod::ThreeCoins, "", ""), lib, 0);
-    assert!(md.starts_with("# Untitled reading\n\n") && md.ends_with("(1882).*\n"));
-    assert!(!md.contains("I consulted"));
+    let plain = reading([7; 6], CastMethod::ThreeCoins, "", "");
+    for tr in Translation::ALL {
+        let k0 = chat(&plain, lib, tr, 0);
+        assert!(k0.contains("**Changing lines:** none"));
+        assert!(
+            !k0.contains("Relating") && !k0.contains("My notes") && !k0.contains("## Changing")
+        );
+        assert!(k0.ends_with(".)\n") && !k0.ends_with("\n\n"));
+        let md = markdown(&plain, lib, tr, 0);
+        assert!(md.starts_with("# Untitled reading\n\n") && md.ends_with(".*\n"));
+        assert!(!md.contains("I consulted"));
+    }
+    let md = markdown(&plain, lib, Translation::Legge, 0);
+    assert!(md.ends_with("(1882).*\n"));
+}
+
+#[test]
+fn credits_follow_the_translation() {
+    let lib = Library::bundled();
+    let r = reading([7, 8, 8, 6, 7, 8], CastMethod::ThreeCoins, "", "");
+    let w = chat(&r, lib, Translation::Wilhelm, 0);
+    assert!(w.ends_with(
+        "(Text: Richard Wilhelm's 1924 German edition, in the CC0 English translation from Simple I Ching.)\n"
+    ));
+    let l = chat(&r, lib, Translation::Legge, 0);
+    assert!(l.ends_with("(Text: James Legge's translation of the I Ching, 1882.)\n"));
+}
+
+#[test]
+fn verse_breaks_and_commentary() {
+    let lib = Library::bundled();
+    let r = reading([9; 6], CastMethod::ThreeCoins, "", "");
+    let chat_w = chat(&r, lib, Translation::Wilhelm, 0);
+    // One paragraph per passage: no verse break, and no commentary.
+    assert!(chat_w.contains(
+        "**Judgment:** The Creative effects sublime success, furthered by perseverance."
+    ));
+    assert!(!chat_w.contains("Commentary"));
+    let md_w = markdown(&r, lib, Translation::Wilhelm, 0);
+    assert!(md_w.contains("success,  \nfurthered by perseverance."));
+    assert!(md_w.contains("> **Commentary:**"));
+    // Commentary is Wilhelm's: Legge's file has none, and no hard breaks.
+    let md_l = markdown(&r, lib, Translation::Legge, 0);
+    assert!(!md_l.contains("Commentary") && !md_l.contains("  \n"));
+    let chat_l = chat(&r, lib, Translation::Legge, 0);
+    assert!(!chat_l.contains("Wilhelm"));
 }

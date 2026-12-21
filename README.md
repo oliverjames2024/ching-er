@@ -3,7 +3,7 @@
 # Ching-er
 
 A native macOS I Ching app. Toss three coins six times, watch the hexagram form, and read the
-primary hexagram, its changing lines and the relating hexagram in James Legge's 1882 translation.
+primary hexagram, its changing lines and the relating hexagram in a modern English translation of Richard Wilhelm's edition, with his commentary (James Legge's 1882 translation is a setting).
 "Copy for chat" puts the question and the whole reading on the clipboard, ready to paste into a
 chat and talk it over. The app is English-only.
 
@@ -70,6 +70,7 @@ network requests.
 
 ## Sources
 
-- English text: James Legge, *The Yî King* (Sacred Books of the East, vol. 16, 1882), public domain.
+- English text (default): [Simple I Ching](https://simpleiching.netlify.app), Richard Wilhelm's 1924 German edition with his commentary, translated by Claude (Anthropic) 2026 and edited by Jess Hewitt. CC0 1.0.
+- English text (alternative, Settings): James Legge, *The Yî King* (Sacred Books of the East, vol. 16, 1882), public domain.
 - Hexagram structure cross-checked against [i-ching-hexagrams](https://github.com/shengyustudio/i-ching-hexagrams) by FateTown (fatetown.com), CC BY 4.0.
 - Icon and app design: this project. Built with [Rune](https://github.com/anomalyco/rune) by Anomaly.

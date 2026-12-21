@@ -3,7 +3,7 @@
 
 use super::{Persist, Store};
 use crate::state::{AnimationSpeed, Appearance, Settings, TextSize};
-use iching::CastMethod;
+use iching::{CastMethod, Translation};
 use rune::prefs::Prefs;
 use std::path::PathBuf;
 use std::sync::mpsc::{Sender, channel};
@@ -50,6 +50,13 @@ fn text_size(t: TextSize) -> &'static str {
     }
 }
 
+fn translation(t: Translation) -> &'static str {
+    match t {
+        Translation::Wilhelm => "wilhelm",
+        Translation::Legge => "legge",
+    }
+}
+
 fn apply(prefs: &Prefs, into: &mut Settings) {
     if let Some(v) = prefs.get::<String>("appearance") {
         into.appearance = match v.as_str() {
@@ -82,6 +89,13 @@ fn apply(prefs: &Prefs, into: &mut Settings) {
             _ => TextSize::Medium,
         };
     }
+    // A file from before M9 has no key: Wilhelm.
+    if let Some(v) = prefs.get::<String>("translation") {
+        into.translation = match v.as_str() {
+            "legge" => Translation::Legge,
+            _ => Translation::Wilhelm,
+        };
+    }
 }
 
 /// The saved settings, or the defaults for anything unset. `Memory` always gives the defaults.
@@ -100,7 +114,8 @@ pub fn write(file: PathBuf, s: &Settings) -> Result<(), rune::prefs::PrefsError>
     prefs.set("method", method(s.method))?;
     prefs.set("animation", animation(s.animation))?;
     prefs.set("emphasis", &s.emphasis)?;
-    prefs.set("text_size", text_size(s.text_size))
+    prefs.set("text_size", text_size(s.text_size))?;
+    prefs.set("translation", translation(s.translation))
 }
 
 /// The latest settings waiting for the writer thread (latest wins, writes are serial).

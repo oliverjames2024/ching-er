@@ -233,3 +233,30 @@ Choices made where the spec was silent or inconsistent.
   ad-hoc signed, not notarised. Minimum macOS 13.0 (Rune's default). No fallback script was needed.
 - **Launch time.** Release build, `process_age` at `on_ready` (after frame 1 is presented):
   246, 297 and 327 ms. `frame.first.presented` is about 155 ms after the first mark.
+
+## M9: Simple I Ching (Wilhelm) translation
+
+- **Default text** is the Simple I Ching translation of Wilhelm (CC0), with his commentary.
+  Legge stays as the "Translation" setting (Select, "Wilhelm (modern English)" / "Legge
+  (1882)"). The setting is stored as `translation` in `prefs.json`; a missing or unknown value
+  means Wilhelm. It sits above "Reading text size" in the Settings card.
+- **Data schema 2**: `text.{wilhelm,legge}` plus a Wilhelm-only `commentary` object (DATA.md).
+  Hexagram names, pinyin and trigram data are unchanged; Legge's romanised name still shows on
+  the hexagram page.
+- **Verse** is rendered as one text element per `\n`-separated line (a column with no gap), so
+  breaks do not depend on Rune's handling of `\n` and long lines still wrap.
+- **Commentary disclosure** is the kit `Collapsible` (Mini size, muted 11.5 pt "Commentary" with
+  a chevron that turns), so it is a focusable control with the screen-reader label "Commentary
+  on the Judgment" and so on. It animates on the kit's own disclosure spring (the same one the
+  "All six lines" accordions use) rather than a new theme spring; Reduce Motion is applied by
+  the framework. Open state lives in `Ui::commentary_open`, keyed by hexagram and passage, so it
+  survives switching translation and is shared between a changing line and nothing else (the
+  "all six lines" rows have their own keys). Body text is the serif body in `ink_muted`.
+- **Hexagram page** shows the Wilhelm `overview` as muted serif paragraphs under the title block.
+- **Export**: chat text never carries commentary and joins verse lines with spaces. The Markdown
+  file uses hard breaks and adds commentary blockquotes under the Judgments (primary and
+  relating), changing lines, use-of and shown unchanging lines. The Image commentary is omitted
+  to keep the file readable; the app shows it.
+- **Search** in the library also matches Judgment, Image and line text of both translations
+  (verse breaks fold to spaces). History search is unchanged.
+- **About / README credits** list Simple I Ching first, then Legge.

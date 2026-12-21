@@ -137,7 +137,7 @@ pub fn copy_for_chat(ui: &mut Ui, tx: &mut Tx) {
 pub fn copy_chat_of(ui: &mut Ui, tx: &mut Tx, id: &ReadingId) {
     commit_notes(ui);
     let Some(r) = ui.history.find(id) else { return };
-    let text = export::chat(r, ui.lib, offset(ui, r));
+    let text = export::chat(r, ui.lib, ui.settings.translation, offset(ui, r));
     tx.copy(text.clone());
     ui.last_copied = Some(text);
     show_toast(ui, tx, ToastKind::Info, copy::TOAST_COPIED);
@@ -167,7 +167,7 @@ pub fn export_reading(ui: &mut Ui, tx: &mut Tx) {
     commit_notes(ui);
     let Some(r) = current(ui) else { return };
     let off = offset(ui, r);
-    let markdown = export::markdown(r, ui.lib, off);
+    let markdown = export::markdown(r, ui.lib, ui.settings.translation, off);
     let name = copy::export_file_name(&labels::Civil::from_ms(r.created_at_ms, off));
     let options = FileDialogOptions {
         title: copy::EXPORT_TITLE.into(),

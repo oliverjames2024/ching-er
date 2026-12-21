@@ -40,6 +40,21 @@ fn name_substring_matches() {
 }
 
 #[test]
+fn text_matches_in_either_translation() {
+    // Wilhelm's Judgment of 1 spans a verse break; Legge's Image of 1 has other words.
+    assert!(numbers("sublime success, furthered").contains(&1));
+    assert!(numbers("host of dragons").contains(&1));
+    let lib = Library::bundled();
+    let legge_only = lib.hexagram(1).text(Translation::Legge).judgment.clone();
+    let probe: String = legge_only
+        .split_whitespace()
+        .take(4)
+        .collect::<Vec<_>>()
+        .join(" ");
+    assert!(numbers(&probe).contains(&1), "{probe}");
+}
+
+#[test]
 fn reading_search_fields() {
     let lib = Library::bundled();
     let r = Reading {

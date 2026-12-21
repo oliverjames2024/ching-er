@@ -61,7 +61,7 @@ pub fn go_back(ui: &mut Ui) {
 /// "Copy for chat" on a hexagram page (DOMAIN §7.1, the hexagram section).
 pub fn copy_hexagram(ui: &mut Ui, tx: &mut Tx) {
     if let Route::Hexagram(n) = ui.route {
-        let text = export::hexagram_chat(ui.lib, n);
+        let text = export::hexagram_chat(ui.lib, ui.settings.translation, n);
         tx.copy(text.clone());
         ui.last_copied = Some(text);
         show_toast(ui, tx, ToastKind::Info, copy::TOAST_COPIED);

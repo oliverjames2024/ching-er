@@ -7,9 +7,41 @@ use crate::data::{Hexagram, Library};
 use crate::guidance::Guidance;
 use crate::labels::{image_caption, line_label, long_datetime, method_export_name};
 use crate::reading::Reading;
+use crate::translation::Translation;
 
-const CHAT_CREDIT: &str = "(Text: James Legge's translation of the I Ching, 1882.)";
-const FILE_CREDIT: &str = "*Text: James Legge, The Yî King (1882).*";
+/// What differs between the chat text and the Markdown file: the translation, how verse line
+/// breaks are written, and whether Wilhelm's commentary is included.
+#[derive(Clone, Copy)]
+struct Style {
+    tr: Translation,
+    markdown: bool,
+}
+
+impl Style {
+    /// Verse breaks become single spaces in chat (one paragraph per passage) and hard line
+    /// breaks (two trailing spaces) in Markdown.
+    fn verse(self, s: &str) -> String {
+        s.replace('\n', if self.markdown { "  \n" } else { " " })
+    }
+
+    /// `**Label:** verse`.
+    fn passage(self, label: &str, s: &str) -> String {
+        format!("**{label}:** {}", self.verse(s))
+    }
+
+    /// The commentary block that follows a passage: Markdown file with Wilhelm only.
+    fn commentary(self, s: &str) -> Option<String> {
+        if !(self.markdown && self.tr.has_commentary()) {
+            return None;
+        }
+        let paras: Vec<&str> = s.split("\n\n").collect();
+        Some(format!("> **Commentary:** {}", paras.join("\n>\n> ")))
+    }
+
+    fn push_commentary(self, blocks: &mut Vec<String>, s: &str) {
+        blocks.extend(self.commentary(s));
+    }
+}
 const LEGEND: &str =
     "(6 = old yin, changing · 7 = young yang · 8 = young yin · 9 = old yang, changing)";
 
@@ -49,7 +81,7 @@ fn question_text(r: &Reading) -> &str {
     r.question.trim()
 }
 
-fn body(r: &Reading, lib: &Library, offset: i32, blocks: &mut Vec<String>) {
+fn body(r: &Reading, lib: &Library, st: Style, offset: i32, blocks: &mut Vec<String>) {
     let primary = r.primary_hexagram(lib);
     let relating = r.relating_hexagram(lib);
     let changing = r.changing_lines();
@@ -81,27 +113,35 @@ fn body(r: &Reading, lib: &Library, offset: i32, blocks: &mut Vec<String>) {
     ));
     blocks.push(summary.join("\n"));
 
+    let ptext = primary.text(st.tr);
     blocks.push(format!("## {}", hex_title(primary)));
-    blocks.push(format!("**Judgment:** {}", primary.judgment));
-    blocks.push(format!("**Image:** {}", primary.image));
+    blocks.push(st.passage("Judgment", &ptext.judgment));
+    st.push_commentary(blocks, &primary.commentary.judgment);
+    blocks.push(st.passage("Image", &ptext.image));
 
     if !changing.is_empty() {
         blocks.push(format!("## Changing {noun}"));
         for &p in &changing {
             let label = line_label(r.primary().line(p), p);
-            blocks.push(format!("**{label}:** {}", primary.lines[p as usize - 1]));
+            blocks.push(st.passage(&label, &ptext.lines[p as usize - 1]));
+            st.push_commentary(blocks, &primary.commentary.lines[p as usize - 1]);
         }
         if let Guidance::UseOf { hexagram } = guidance {
             let word = if hexagram == 1 { "nines" } else { "sixes" };
             blocks.push(format!("## All lines changing: the use of {word}"));
-            blocks.push(primary.use_of.clone().unwrap_or_default());
+            blocks.push(st.verse(ptext.use_of.as_deref().unwrap_or_default()));
+            if let Some(c) = &primary.commentary.use_of {
+                st.push_commentary(blocks, c);
+            }
         }
     }
 
     if let (Some(rel), Some(rel_bits)) = (relating, r.relating()) {
+        let rtext = rel.text(st.tr);
         blocks.push(format!("## {}", hex_title(rel)));
-        blocks.push(format!("**Judgment:** {}", rel.judgment));
-        blocks.push(format!("**Image:** {}", rel.image));
+        blocks.push(st.passage("Judgment", &rtext.judgment));
+        st.push_commentary(blocks, &rel.commentary.judgment);
+        blocks.push(st.passage("Image", &rtext.image));
         let statics: &[u8] = match guidance {
             Guidance::RelatingStaticLines { lower, upper } => &[lower, upper],
             Guidance::RelatingStaticLine { line } => &[line],
@@ -114,7 +154,8 @@ fn body(r: &Reading, lib: &Library, offset: i32, blocks: &mut Vec<String>) {
             ));
             for &p in statics {
                 let label = line_label(rel_bits.line(p), p);
-                blocks.push(format!("**{label}:** {}", rel.lines[p as usize - 1]));
+                blocks.push(st.passage(&label, &rtext.lines[p as usize - 1]));
+                st.push_commentary(blocks, &rel.commentary.lines[p as usize - 1]);
             }
         }
     }
@@ -127,7 +168,11 @@ fn body(r: &Reading, lib: &Library, offset: i32, blocks: &mut Vec<String>) {
 }
 
 /// "Copy for chat" text for a reading.
-pub fn chat(r: &Reading, lib: &Library, utc_offset_secs: i32) -> String {
+pub fn chat(r: &Reading, lib: &Library, tr: Translation, utc_offset_secs: i32) -> String {
+    let st = Style {
+        tr,
+        markdown: false,
+    };
     let mut blocks = vec![
         "I consulted the I Ching and would like to talk the reading over with you.".to_string(),
     ];
@@ -137,24 +182,30 @@ pub fn chat(r: &Reading, lib: &Library, utc_offset_secs: i32) -> String {
     } else {
         format!("**My question:** {q}")
     });
-    body(r, lib, utc_offset_secs, &mut blocks);
-    blocks.push(CHAT_CREDIT.into());
+    body(r, lib, st, utc_offset_secs, &mut blocks);
+    blocks.push(tr.chat_credit().into());
     join(&blocks)
 }
 
 /// The Markdown file written by "Export…".
-pub fn markdown(r: &Reading, lib: &Library, utc_offset_secs: i32) -> String {
+pub fn markdown(r: &Reading, lib: &Library, tr: Translation, utc_offset_secs: i32) -> String {
+    let st = Style { tr, markdown: true };
     let q = question_text(r);
     let title = if q.is_empty() { "Untitled reading" } else { q };
     let mut blocks = vec![format!("# {title}")];
-    body(r, lib, utc_offset_secs, &mut blocks);
-    blocks.push(FILE_CREDIT.into());
+    body(r, lib, st, utc_offset_secs, &mut blocks);
+    blocks.push(tr.file_credit().into());
     join(&blocks)
 }
 
-/// "Copy for chat" on the hexagram detail screen (no cast).
-pub fn hexagram_chat(lib: &Library, number: u8) -> String {
+/// "Copy for chat" on the hexagram detail screen (no cast). No commentary.
+pub fn hexagram_chat(lib: &Library, tr: Translation, number: u8) -> String {
     let h = lib.hexagram(number);
+    let st = Style {
+        tr,
+        markdown: false,
+    };
+    let t = h.text(tr);
     let mut blocks = vec![
         format!(
             "I'm looking at I Ching hexagram {}, {} {}, {} ({}).",
@@ -164,18 +215,18 @@ pub fn hexagram_chat(lib: &Library, number: u8) -> String {
             h.english,
             image_caption(lib, h)
         ),
-        format!("**Judgment:** {}", h.judgment),
-        format!("**Image:** {}", h.image),
+        st.passage("Judgment", &t.judgment),
+        st.passage("Image", &t.image),
     ];
     for p in 1..=6u8 {
         let label = line_label(h.bits.line(p), p);
-        blocks.push(format!("**{label}:** {}", h.lines[p as usize - 1]));
+        blocks.push(st.passage(&label, &t.lines[p as usize - 1]));
     }
-    if let Some(u) = &h.use_of {
+    if let Some(u) = &t.use_of {
         let word = if h.number == 1 { "nines" } else { "sixes" };
-        blocks.push(format!("**Use of {word}:** {u}"));
+        blocks.push(st.passage(&format!("Use of {word}"), u));
     }
-    blocks.push(CHAT_CREDIT.into());
+    blocks.push(tr.chat_credit().into());
     join(&blocks)
 }
 

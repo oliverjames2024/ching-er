@@ -2,6 +2,7 @@
 //! relating hexagram. Each is one grouped card under a sentence-case label.
 
 use super::Ctx;
+use crate::components::commentary::{disclosure, slot};
 use crate::components::section::{RowFlags, group, line_row, section, stack, text_row, use_of_row};
 use crate::copy;
 use crate::state::Ui;
@@ -32,6 +33,15 @@ fn lead_line_relating(g: Guidance, pos: u8) -> bool {
     }
 }
 
+/// The commentary disclosure of one passage of `h` on the reading screen.
+fn note(ctx: &Ctx, h: &Hexagram, part: &str, about: &str, body: &str) -> Option<El> {
+    disclosure(ctx.ui, ctx.th, slot("reading", h.number, part), about, body)
+}
+
+fn line_about(label: &str) -> String {
+    format!("the line {label}")
+}
+
 fn young(yang: bool) -> LineValue {
     if yang {
         LineValue::YoungYang
@@ -43,6 +53,7 @@ fn young(yang: bool) -> LineValue {
 /// "Primary · 3 Zhūn": Judgment and Image.
 pub fn primary(ctx: &Ctx) -> El {
     let (th, h) = (ctx.th, ctx.primary);
+    let (t, c) = (h.text(ctx.tr()), &h.commentary);
     let leads = matches!(
         ctx.guidance,
         Guidance::PrimaryJudgment | Guidance::BothJudgments
@@ -51,8 +62,20 @@ pub fn primary(ctx: &Ctx) -> El {
         th,
         &copy::primary_heading(h.number, &h.pinyin),
         vec![
-            text_row(th, copy::JUDGMENT, &h.judgment, leads),
-            text_row(th, copy::IMAGE, &h.image, false),
+            text_row(
+                th,
+                copy::JUDGMENT,
+                &t.judgment,
+                leads,
+                note(ctx, h, "judgment", "the Judgment", &c.judgment),
+            ),
+            text_row(
+                th,
+                copy::IMAGE,
+                &t.image,
+                false,
+                note(ctx, h, "image", "the Image", &c.image),
+            ),
         ],
     )
 }
@@ -60,6 +83,7 @@ pub fn primary(ctx: &Ctx) -> El {
 /// "Changing lines", bottom to top, plus the use-of row when all six change on 1 or 2.
 pub fn changing(ctx: &Ctx) -> Option<El> {
     let (th, r, h) = (ctx.th, ctx.r, ctx.primary);
+    let (t, c) = (h.text(ctx.tr()), &h.commentary);
     let positions = r.changing_lines();
     if positions.is_empty() {
         return None;
@@ -67,22 +91,40 @@ pub fn changing(ctx: &Ctx) -> Option<El> {
     let mut rows: Vec<El> = positions
         .iter()
         .map(|&p| {
-            let t = r.tosses[p as usize - 1].value;
+            let v = r.tosses[p as usize - 1].value;
+            let label = labels::line_label(v.is_yang(), p);
             line_row(
                 th,
-                t,
-                &labels::line_label(t.is_yang(), p),
-                &h.lines[p as usize - 1],
+                v,
+                &label,
+                &t.lines[p as usize - 1],
                 RowFlags {
                     changing: true,
                     leads: lead_line_primary(ctx.guidance, p),
                     ..Default::default()
                 },
+                note(
+                    ctx,
+                    h,
+                    &format!("line/{p}"),
+                    &line_about(&label),
+                    &c.lines[p as usize - 1],
+                ),
             )
         })
         .collect();
-    if let (Guidance::UseOf { hexagram }, Some(use_of)) = (ctx.guidance, &h.use_of) {
-        rows.push(use_of_row(th, &copy::use_of_title(hexagram), use_of, true));
+    if let (Guidance::UseOf { hexagram }, Some(use_of)) = (ctx.guidance, &t.use_of) {
+        let title = copy::use_of_title(hexagram);
+        let n = c.use_of.as_deref().and_then(|b| {
+            note(
+                ctx,
+                h,
+                "use-of",
+                &format!("the {}", title.to_lowercase()),
+                b,
+            )
+        });
+        rows.push(use_of_row(th, &title, use_of, true, n));
     }
     Some(section(th, copy::changing_lines_heading(), rows))
 }
@@ -90,6 +132,7 @@ pub fn changing(ctx: &Ctx) -> Option<El> {
 /// One line row of an "all six lines" list: the hexagram's own line, top line first.
 fn all_row(ctx: &Ctx, which: Which, hex: &Hexagram, bits: Bits, pos: u8) -> El {
     let r = ctx.r;
+    let prefix = if which == Which::Relating { "rel/" } else { "" };
     let cast = r.tosses[pos as usize - 1].value;
     let (value, flags) = match which {
         Which::Primary => (
@@ -109,12 +152,20 @@ fn all_row(ctx: &Ctx, which: Which, hex: &Hexagram, bits: Bits, pos: u8) -> El {
             },
         ),
     };
+    let label = labels::line_label(bits.line(pos), pos);
     line_row(
         ctx.th,
         value,
-        &labels::line_label(bits.line(pos), pos),
-        &hex.lines[pos as usize - 1],
+        &label,
+        &hex.text(ctx.tr()).lines[pos as usize - 1],
         flags,
+        note(
+            ctx,
+            hex,
+            &format!("{prefix}all/line/{pos}"),
+            &line_about(&label),
+            &hex.commentary.lines[pos as usize - 1],
+        ),
     )
 }
 
@@ -158,9 +209,22 @@ pub fn relating(ctx: &Ctx) -> Option<El> {
         ctx.guidance,
         Guidance::BothJudgments | Guidance::RelatingJudgment
     );
+    let (t, c) = (rel.text(ctx.tr()), &rel.commentary);
     let mut rows = vec![
-        text_row(th, copy::JUDGMENT, &rel.judgment, leads),
-        text_row(th, copy::IMAGE, &rel.image, false),
+        text_row(
+            th,
+            copy::JUDGMENT,
+            &t.judgment,
+            leads,
+            note(ctx, rel, "rel/judgment", "the Judgment", &c.judgment),
+        ),
+        text_row(
+            th,
+            copy::IMAGE,
+            &t.image,
+            false,
+            note(ctx, rel, "rel/image", "the Image", &c.image),
+        ),
     ];
     let statics: Vec<u8> = match ctx.guidance {
         Guidance::RelatingStaticLines { lower, upper } => vec![lower, upper],
@@ -169,15 +233,23 @@ pub fn relating(ctx: &Ctx) -> Option<El> {
     };
     for p in statics {
         let yang = bits.line(p);
+        let label = copy::unchanging_in(&labels::line_label(yang, p), &rel.pinyin);
         rows.push(line_row(
             th,
             young(yang),
-            &copy::unchanging_in(&labels::line_label(yang, p), &rel.pinyin),
-            &rel.lines[p as usize - 1],
+            &label,
+            &t.lines[p as usize - 1],
             RowFlags {
                 leads: lead_line_relating(ctx.guidance, p),
                 ..Default::default()
             },
+            note(
+                ctx,
+                rel,
+                &format!("rel/line/{p}"),
+                &line_about(&label),
+                &c.lines[p as usize - 1],
+            ),
         ));
     }
     Some(

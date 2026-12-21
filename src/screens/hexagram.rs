@@ -3,6 +3,7 @@
 
 use super::pane::{Pane, stagger};
 use crate::actions;
+use crate::components::commentary::{disclosure, prose, slot};
 use crate::components::figure::{FigureRole, figure, lines_from_bits};
 use crate::components::glyph::{hexagram_glyph, trigram_caption};
 use crate::components::section::{RowFlags, group, line_row, section, text_row, use_of_row};
@@ -18,19 +19,38 @@ pub fn pane(ui: &Ui, th: &Theme, n: u8) -> Pane {
     let h = lib.hexagram(n);
     let k = &th.kit;
     let from_library = !matches!(actions::back_target(ui), Route::Reading(_));
-    let mut blocks: Vec<(&str, El)> = vec![
-        ("names", names(ui, th, h)),
+    let (t, c) = (h.text(ui.settings.translation), &h.commentary);
+    let note = |part: &str, about: &str, body: &str| {
+        disclosure(ui, th, slot("hexagram", n, part), about, body)
+    };
+    let mut blocks: Vec<(&str, El)> = vec![("names", names(ui, th, h))];
+    if ui.settings.translation.has_commentary() {
+        blocks.push(("overview", prose(th, &c.overview).px(metrics::SPACE[2])));
+    }
+    blocks.extend([
         (
             "text",
             group(
                 th,
                 vec![
-                    text_row(th, copy::JUDGMENT, &h.judgment, false),
-                    text_row(th, copy::IMAGE, &h.image, false),
+                    text_row(
+                        th,
+                        copy::JUDGMENT,
+                        &t.judgment,
+                        false,
+                        note("judgment", "the Judgment", &c.judgment),
+                    ),
+                    text_row(
+                        th,
+                        copy::IMAGE,
+                        &t.image,
+                        false,
+                        note("image", "the Image", &c.image),
+                    ),
                 ],
             ),
         ),
-        ("lines", lines(th, h)),
+        ("lines", lines(ui, th, h)),
         (
             "footer",
             footer(
@@ -39,7 +59,7 @@ pub fn pane(ui: &Ui, th: &Theme, n: u8) -> Pane {
                 lib.hexagram(actions::wrap_hexagram(n, 1)),
             ),
         ),
-    ];
+    ]);
     let mut page = col()
         .key(format!("hexagram/{n}"))
         .w_full()
@@ -138,7 +158,8 @@ fn names(ui: &Ui, th: &Theme, h: &Hexagram) -> El {
 }
 
 /// All six lines, top line first as in the book, then the use-of text for 1 and 2.
-fn lines(th: &Theme, h: &Hexagram) -> El {
+fn lines(ui: &Ui, th: &Theme, h: &Hexagram) -> El {
+    let (t, c) = (h.text(ui.settings.translation), &h.commentary);
     let mut rows: Vec<El> = (1..=6u8)
         .rev()
         .map(|pos| {
@@ -148,17 +169,36 @@ fn lines(th: &Theme, h: &Hexagram) -> El {
             } else {
                 iching::LineValue::YoungYin
             };
+            let label = labels::line_label(yang, pos);
+            let note = disclosure(
+                ui,
+                th,
+                slot("hexagram", h.number, &format!("line/{pos}")),
+                &format!("the line {label}"),
+                &c.lines[pos as usize - 1],
+            );
             line_row(
                 th,
                 value,
-                &labels::line_label(yang, pos),
-                &h.lines[pos as usize - 1],
+                &label,
+                &t.lines[pos as usize - 1],
                 RowFlags::default(),
+                note,
             )
         })
         .collect();
-    if let Some(u) = &h.use_of {
-        rows.push(use_of_row(th, &copy::use_of_title(h.number), u, false));
+    if let Some(u) = &t.use_of {
+        let title = copy::use_of_title(h.number);
+        let note = c.use_of.as_deref().and_then(|b| {
+            disclosure(
+                ui,
+                th,
+                slot("hexagram", h.number, "use-of"),
+                &format!("the {}", title.to_lowercase()),
+                b,
+            )
+        });
+        rows.push(use_of_row(th, &title, u, false, note));
     }
     section(th, copy::LINES_HEADING, rows)
 }

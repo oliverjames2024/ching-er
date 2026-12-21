@@ -1,5 +1,6 @@
 //! Section label, grouped card and its rows (DESIGN §5.4). No badges, tints or side bars.
 
+use super::commentary::verse;
 use super::line::{LineState, line};
 use crate::copy;
 use crate::theme::{Theme, card, metrics};
@@ -68,7 +69,7 @@ fn leads_tag(th: &Theme) -> El {
 
 /// A Judgment / Image row: a muted label, then the serif body 4 pt below. `leads` adds the
 /// "Leads" mark at the right of the label line.
-pub fn text_row(th: &Theme, label: &str, body: &str, leads: bool) -> El {
+pub fn text_row(th: &Theme, label: &str, body: &str, leads: bool, note: Option<El>) -> El {
     let mut head = row()
         .w_full()
         .items_center()
@@ -82,13 +83,8 @@ pub fn text_row(th: &Theme, label: &str, body: &str, leads: bool) -> El {
         .px(PAD_X)
         .py(PAD_Y)
         .child(head)
-        .child(
-            text(body)
-                .font(th.t.body_serif)
-                .color(th.c.ink)
-                .wrap()
-                .w_full(),
-        )
+        .child(verse(th.t.body_serif, th.c.ink, body))
+        .children(note)
 }
 
 /// Which words a line row carries.
@@ -103,7 +99,14 @@ pub struct RowFlags {
 }
 
 /// A line row: the mini line glyph in a gutter, the label and its serif text beside it.
-pub fn line_row(th: &Theme, value: LineValue, title: &str, body: &str, flags: RowFlags) -> El {
+pub fn line_row(
+    th: &Theme,
+    value: LineValue,
+    title: &str,
+    body: &str,
+    flags: RowFlags,
+    note: Option<El>,
+) -> El {
     let c = &th.c;
     let state = if flags.changing {
         LineState::Changing
@@ -148,19 +151,14 @@ pub fn line_row(th: &Theme, value: LineValue, title: &str, body: &str, flags: Ro
             .min_w(0.0)
             .gap(metrics::SPACE[3])
             .child(head)
-            .child(
-                text(body)
-                    .font(th.t.body_serif)
-                    .color(c.ink)
-                    .wrap()
-                    .w_full(),
-            ),
+            .child(verse(th.t.body_serif, c.ink, body))
+            .children(note),
     )
 }
 
 /// The use-of row (all six lines changing on hexagram 1 or 2): a title and the serif text, with
 /// no line glyph.
-pub fn use_of_row(th: &Theme, title: &str, body: &str, leads: bool) -> El {
+pub fn use_of_row(th: &Theme, title: &str, body: &str, leads: bool, note: Option<El>) -> El {
     let label = TextStyle {
         weight: if leads { 650.0 } else { 600.0 },
         ..th.t.headline
@@ -178,11 +176,6 @@ pub fn use_of_row(th: &Theme, title: &str, body: &str, leads: bool) -> El {
         .px(PAD_X)
         .py(PAD_Y)
         .child(head)
-        .child(
-            text(body)
-                .font(th.t.body_serif)
-                .color(th.c.ink)
-                .wrap()
-                .w_full(),
-        )
+        .child(verse(th.t.body_serif, th.c.ink, body))
+        .children(note)
 }

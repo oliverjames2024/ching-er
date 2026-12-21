@@ -2,6 +2,7 @@
 
 pub mod callout;
 pub mod coin;
+pub mod commentary;
 pub mod figure;
 pub mod glyph;
 pub mod icons;

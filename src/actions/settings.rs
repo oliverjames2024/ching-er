@@ -4,7 +4,7 @@
 use crate::state::{AnimationSpeed, Appearance, Dialog, TextSize, Ui};
 use crate::store::settings_io;
 use crate::theme::Motion;
-use iching::CastMethod;
+use iching::{CastMethod, Translation};
 use rune::{ColorScheme, Tx};
 
 fn save(ui: &mut Ui) {
@@ -66,6 +66,15 @@ pub fn set_animation(ui: &mut Ui, a: AnimationSpeed) {
 
 pub fn set_emphasis(ui: &mut Ui, on: bool) {
     ui.settings.emphasis = on;
+    save(ui);
+}
+
+/// The English text shown and exported. Views read it each frame, so open pages follow at once.
+pub fn set_translation(ui: &mut Ui, t: Translation) {
+    if ui.settings.translation == t {
+        return;
+    }
+    ui.settings.translation = t;
     save(ui);
 }
 

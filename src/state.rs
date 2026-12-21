@@ -3,7 +3,7 @@
 use crate::clock::Clock;
 use crate::screens::cast::machine::CastScreen;
 use crate::store::{Persist, Store, settings_io};
-use iching::{CastMethod, RandomError, RandomSource, Reading, ReadingId};
+use iching::{CastMethod, RandomError, RandomSource, Reading, ReadingId, Translation};
 use rune::machine::Seq;
 use rune::{AppHandle, TextEdit};
 use rune_kit::{MenuState, SelectState};
@@ -53,6 +53,7 @@ pub struct Settings {
     pub animation: AnimationSpeed,
     pub emphasis: bool,
     pub text_size: TextSize,
+    pub translation: Translation,
 }
 
 impl Default for Settings {
@@ -63,6 +64,7 @@ impl Default for Settings {
             animation: AnimationSpeed::Normal,
             emphasis: true,
             text_size: TextSize::Medium,
+            translation: Translation::Wilhelm,
         }
     }
 }
@@ -182,6 +184,8 @@ pub struct Ui {
     pub method_picker: SelectState,
     /// The casting-method select inside the settings dialog.
     pub settings_picker: SelectState,
+    /// The translation select inside the settings dialog.
+    pub translation_picker: SelectState,
     /// The menu state last sent to the native menu bar (`menus::sync`).
     pub menu_sent: std::cell::Cell<Option<crate::menus::MenuCtx>>,
     pub store: Store,
@@ -199,6 +203,8 @@ pub struct Ui {
     pub reading_menu: MenuState,
     /// The "All six lines" accordions of the open reading: primary, relating.
     pub expanded: [bool; 2],
+    /// The open "Commentary" disclosures, by `components::commentary::slot` key.
+    pub commentary_open: std::collections::HashSet<String>,
     /// Scenes and tests only; `None` in the app.
     pub random_override: Option<Box<dyn RandomSource>>,
     pub seq: Seq,
@@ -237,6 +243,7 @@ impl Ui {
             dialog: None,
             method_picker: SelectState::default(),
             settings_picker: SelectState::default(),
+            translation_picker: SelectState::default(),
             menu_sent: std::cell::Cell::new(None),
             store,
             persist: Persist::default(),
@@ -249,6 +256,7 @@ impl Ui {
             notes: NotesEditor::default(),
             reading_menu: MenuState::default(),
             expanded: [false; 2],
+            commentary_open: Default::default(),
             random_override: None,
             seq: Seq::new(),
             reduced_motion: Rc::new(Cell::new(false)),
