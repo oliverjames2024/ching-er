@@ -307,3 +307,18 @@ Choices made where the spec was silent or inconsistent.
   pixel: font rendering differs by platform.
 - **Copy** no longer names macOS ("your operating system's cryptographic random number
   generator", "stored on this computer", "your system's reduce-motion setting").
+- **Copy button.** The reading and hexagram pages' primary button is "Copy" (accessible names
+  "Copy reading" / "Copy hexagram"); the menu item and the sidebar context-menu item are "Copy
+  Reading", because a bare "Copy" would sit beside Edit → Copy (⌘C). The toast keeps "Copied.
+  Paste it into a chat to talk it over.", which is still true of the text it copies.
+- **Question field.** The cast screen's question is a 3-row text area growing to 10 rows, Return
+  inserts a newline, and the primary key plus Return tosses (an `on_key_preview`, since the kit
+  field otherwise swallows that chord as "submit"). A question over 80 characters or with a line
+  break is shown on the reading screen as body text under a small "Your question" label, not as
+  a title; history rows show its first line.
+- **Headless renders on Windows draw the caption buttons**; on Linux and macOS they draw no window
+  controls, so the Linux frame's buttons are covered only by the inset test
+  (`src/tests/chrome.rs`), not by a picture.
+- **Release workflow on a branch.** `workflow_dispatch` only registers once the file is on the
+  default branch, so the bundles were tested by a temporary push trigger for this branch, since
+  removed. After merge, "Run workflow" works.

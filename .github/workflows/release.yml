@@ -5,7 +5,6 @@ name: Release
 on:
   push:
     tags: ["v*"]
-    branches: ["port/cross-platform"] # TEMPORARY: dispatch needs the file on main
   workflow_dispatch:
 
 permissions:
