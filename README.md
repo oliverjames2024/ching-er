@@ -5,12 +5,17 @@
 <h1 align="center">Ching-er</h1>
 
 <p align="center">
-  A quiet, native macOS app for consulting the I Ching.<br>
+  <a href="https://github.com/oliverjames2024/ching-er/actions/workflows/ci.yml"><img src="https://github.com/oliverjames2024/ching-er/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+</p>
+
+<p align="center">
+  A quiet, native desktop app for consulting the I Ching, on macOS, Windows and Linux.<br>
   Toss the coins, watch the hexagram form, and read what it says in plain modern English.
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><b>Download for macOS</b></a> ·
+  <a href="../../releases/latest"><b>Download</b></a> ·
+  <a href="#install">Install</a> ·
   <a href="#how-to-use-it">How to use it</a> ·
   <a href="#build-from-source">Build from source</a>
 </p>
@@ -36,19 +41,41 @@
 - **Keep a journal.** Every reading is saved with your question and notes, grouped by date and
   searchable.
 - **Browse the library** of all 64 hexagrams, in King Wen order or as an 8 × 8 trigram grid.
-- **Private.** No account, no network access. Everything stays on your Mac.
+- **Private.** No account, no network access. Everything stays on your computer.
 
 ## Install
 
-1. Download `ching-er-macos-aarch64.dmg` from the
-   [latest release](../../releases/latest). Ching-er needs a Mac with Apple silicon (M1 or
-   later).
+Download the file for your system from the [latest release](../../releases/latest). None of the
+builds is code-signed, so each system asks for one extra confirmation the first time.
+
+### macOS
+
+1. Download `ching-er-macos-aarch64.dmg` (Apple silicon) or `ching-er-macos-x86_64.dmg`
+   (Intel). macOS 13 or later.
 2. Open the `.dmg` and drag **Ching-er** into **Applications**.
-3. The app is signed ad hoc but not notarised by Apple, so the first launch needs one extra step.
-   Open it once, and when macOS says it can't verify the developer, go to
-   **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. On older
-   macOS versions you can instead right-click the app and choose **Open**. After that it opens
-   normally.
+3. The app is signed ad hoc but not notarised by Apple. Open it once, and when macOS says it
+   can't verify the developer, go to **System Settings → Privacy & Security**, scroll down and
+   click **Open Anyway**. On older macOS versions you can instead right-click the app and choose
+   **Open**. After that it opens normally.
+
+### Windows
+
+1. Download `ching-er-windows-x86_64.zip` (Windows 10 or 11, 64-bit) and extract it anywhere.
+2. Run `ching-er.exe`. Windows SmartScreen may say it protected your PC: click **More info**,
+   then **Run anyway**.
+
+There is also an unsigned `.msix` package in the release. It only installs on a machine that has
+developer mode or sideloading switched on, so most people want the `.zip`.
+
+### Linux
+
+Ching-er needs a desktop with Wayland or X11, and Vulkan graphics drivers (any recent Mesa or
+proprietary driver). 64-bit x86.
+
+- **AppImage:** `chmod +x ching-er-linux-x86_64.AppImage`, then run it.
+- **Debian, Ubuntu and relatives:** `sudo apt install ./ching_er_0.2.0_amd64.deb` (use the exact
+  file name you downloaded).
+- **Tarball:** `ching-er-linux-x86_64.tar.gz` unpacks to a folder with `usr/bin/ching-er`.
 
 ## How to use it
 
@@ -115,19 +142,22 @@ Search (⌘F) matches questions, notes and hexagram names. Open the **Library** 
 
 ### Keyboard shortcuts
 
-| Action | Shortcut |
-|---|---|
-| New reading | ⌘N |
-| Toss the coins | Space or ⌘T |
-| Toss all remaining lines | ⇧⌘T |
-| Copy for chat | ⇧⌘C |
-| Copy question | ⌥⌘C |
-| Export reading… | ⌘E |
-| Delete reading… | ⌘⌫ |
-| Library | ⌘L |
-| Search | ⌘F |
-| Previous / next hexagram (Library) | ⌘[ / ⌘] |
-| Settings | ⌘, |
+| Action | macOS | Windows / Linux |
+|---|---|---|
+| New reading | ⌘N | Ctrl+N |
+| Toss the coins | Space or ⌘T | Space or Ctrl+T |
+| Toss all remaining lines | ⇧⌘T | Ctrl+Shift+T |
+| Copy for chat | ⇧⌘C | Ctrl+Shift+C |
+| Copy question | ⌥⌘C | Ctrl+Alt+C |
+| Export reading… | ⌘E | Ctrl+E |
+| Delete reading… | ⌘⌫ | Ctrl+Backspace |
+| Library | ⌘L | Ctrl+L |
+| Search | ⌘F | Ctrl+F |
+| Previous / next hexagram (Library) | ⌘[ / ⌘] | Ctrl+[ / Ctrl+] |
+| Settings | ⌘, | Ctrl+, |
+
+The shortcuts are also in the **Reading** and **View** menus. The app shows the ones for your
+system next to its buttons.
 
 ### Settings
 
@@ -135,15 +165,20 @@ Search (⌘F) matches questions, notes and hexagram names. Open the **Library** 
 |---|---|
 | Appearance | System, Light, Dark |
 | Casting method | Three coins, Yarrow odds, Manual entry |
-| Animation | Relaxed, Normal, Brisk (Ching-er also respects macOS Reduce Motion) |
+| Animation | Relaxed, Normal, Brisk (Ching-er also respects your system's reduce-motion setting) |
 | Show traditional emphasis | On or off |
 | Translation | Wilhelm (modern English) or Legge (1882) |
 | Reading text size | Small, Medium, Large |
 
 ### Your data
 
-Readings and settings are stored in `~/Library/Application Support/app.ching-er/`. Delete that
-folder to start fresh. The app never connects to the internet.
+| | Readings (`history.json`) | Settings (`prefs.json`) |
+|---|---|---|
+| macOS | `~/Library/Application Support/app.ching-er/` | the same folder |
+| Windows | `%APPDATA%\app.ching-er\` | the same folder |
+| Linux | `~/.local/share/app.ching-er/` (`$XDG_DATA_HOME`) | `~/.config/app.ching-er/` (`$XDG_CONFIG_HOME`) |
+
+Delete the folder to start fresh. The app never connects to the internet.
 
 ## More screens
 
@@ -165,15 +200,30 @@ cargo run --release        # build and open the app
 cargo test --workspace     # run the tests
 ```
 
-To build the `.app` and `.dmg`, install the Rune CLI at the pinned revision and bundle:
+What each system needs first:
+
+- **macOS:** the Xcode command line tools (`xcode-select --install`).
+- **Windows:** [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/) with
+  the "Desktop development with C++" workload (MSVC and the Windows SDK), and `rustup` with the
+  default MSVC toolchain.
+- **Linux:** a C toolchain and the Wayland and xkbcommon headers. On Debian or Ubuntu:
+  `sudo apt install build-essential pkg-config libxkbcommon-dev libwayland-dev`. To run it you
+  also need Vulkan drivers (`libvulkan1` and, for a machine without a GPU, `mesa-vulkan-drivers`).
+
+To build installable bundles, install the Rune CLI at the pinned revision and bundle:
 
 ```sh
 cargo install --git https://github.com/anomalyco/rune --rev ec0f3e3860c2173ff3ccba5252c31725f17052fa rune-cli
-rune bundle
+rune bundle --format dmg                                                       # macOS
+rune bundle --format win-zip --icon assets/icons/ching-er-256.png              # Windows
+rune bundle --format appimage,deb,tar-gz --icon assets/icons/ching-er-512.png \
+  --category "Utility;Education;"                                              # Linux
 ```
 
-This writes `target/bundle/Ching-er.app` and `target/bundle/ching-er-macos-aarch64.dmg`. Bundle
-settings are under `[package.metadata.rune.bundle]` in `Cargo.toml`.
+Output goes to `target/bundle/`. The `.AppImage` format needs
+[`appimagetool`](https://github.com/AppImage/appimagetool) on your `PATH`. Bundle settings are
+under `[package.metadata.rune.bundle]` in `Cargo.toml`. Pushing a `v*` tag builds all of them
+in GitHub Actions and attaches them to the release (`.github/workflows/release.yml`).
 
 The project layout:
 
@@ -182,6 +232,7 @@ The project layout:
 | `crates/iching` | All I Ching logic (casting, transformation, emphasis rules, exports), with no UI dependency |
 | `src/` | The Rune app: screens, components, theme, persistence |
 | `data/hexagrams.json` | The bundled text, generated by `tools/build_data.py` from `data/sources/` |
+| `assets/fonts/` | Source Serif 4 (SIL OFL), the bundled serif for systems without one |
 | `docs/` | Full specification and design docs (see below) |
 
 ### Design documents
@@ -211,6 +262,8 @@ The app was specified in full before it was built. These docs describe every scr
 - **Hexagram structure** cross-checked against
   [i-ching-hexagrams](https://github.com/shengyustudio/i-ching-hexagrams) by FateTown
   (fatetown.com), CC BY 4.0.
+- **Serif typeface** where the system has none: [Source Serif 4](https://github.com/adobe-fonts/source-serif)
+  by Adobe, SIL Open Font License 1.1 (`assets/fonts/`).
 - **Built with** [Rune](https://github.com/anomalyco/rune) by Anomaly.
 
 ## License

@@ -205,8 +205,10 @@ rejection, for StartOver from each phase, and for Complete firing exactly once.
 ## 5. Persistence
 
 **Locations** (via `rune::dirs::AppDirs::new("app.ching-er")`):
-- History: `<data>/history.json` (on macOS: `~/Library/Application Support/app.ching-er/`).
-- Settings: `rune::prefs::Prefs::open("app.ching-er")` → `<config>/prefs.json`.
+- History: `<data>/history.json` (macOS: `~/Library/Application Support/app.ching-er/`; Windows: `%APPDATA%\app.ching-er\`;
+  Linux: `$XDG_DATA_HOME/app.ching-er/`, default `~/.local/share/app.ching-er/`).
+- Settings: `rune::prefs::Prefs::open("app.ching-er")` → `<config>/prefs.json` (same folder as history on macOS and Windows; `$XDG_CONFIG_HOME/app.ching-er/`,
+  default `~/.config/app.ching-er/`, on Linux).
 
 **History file:**
 ```json
@@ -245,9 +247,9 @@ rejection, for StartOver from each phase, and for Complete firing exactly once.
   - Then `.standard_menus()`, and `.menu_item(..)` for the Reading and View menus (SPEC §8).
     Check exact `MenuItem` constructors in `.reference/rune/examples/settings/src/controls.rs`
     (`native_menu_items`).
-  - Traffic lights in the sidebar via `rune::Chrome { traffic_lights: Some(..), ..Chrome::DEFAULT }`.
-    Copy the pattern from Hex.
-- `main.rs`: `rune::prewarm_gpu();` first (macOS), then run the app.
+  - The integrated titlebar via `App::titlebar(Titlebar::new(..).traffic_lights(14.0, 14.0).own_frame(true))`
+    (see DESIGN §7), plus `rune::set_app_id("app.ching-er")` in `main`.
+- `main.rs`: `rune::set_app_id(..)`, `rune::prewarm_gpu();` (macOS), `theme::fonts::register()`, then run the app.
 - `on_key` / `App::on_key_capture`: global shortcuts that aren't menu items. These are Space to
   toss (only when route = Cast and no text field is focused; use `tx.text_focused()`), the keys
   6/7/8/9 in manual mode, ←/→ on the hexagram detail, and ⌫ on a focused history row.

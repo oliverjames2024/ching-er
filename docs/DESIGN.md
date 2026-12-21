@@ -99,8 +99,11 @@ change in docs/DECISIONS.md.
 
 **Families**
 - UI: Inter, Rune's default embedded sans (`Family::Sans`).
-- Reading serif: `Family::Named("Iowan Old Style, Charter, Georgia")`. This is verified to render
-  through Rune on macOS; see `docs/reference/spike-dark.png`.
+- Reading serif: `Family::Named("Iowan Old Style, Charter, Georgia, Source Serif 4")`. The first
+  three are verified to render through Rune on macOS (`docs/reference/spike-dark.png`); Georgia
+  is the Windows serif; Source Serif 4 (Regular, Italic, Semibold; SIL OFL; `assets/fonts/`,
+  registered in `theme/fonts.rs`) is embedded for Linux and any system with none of them. The
+  question and guidance text use the italic face.
 - Symbols (䷀–䷿ hexagrams, ☰–☷ trigrams): not shown in the UI, because the fallback font renders
   them tiny and blurry. They are drawn instead (`components/glyph.rs`: trigram 14 pt, hexagram
   marks 12 to 26 pt). The Unicode text stays in clipboard and export text. No Chinese text appears
@@ -324,12 +327,17 @@ native title bar**. The window chrome is part of the design.
    window bg = `sidebar` tone        raised content panel, 8 pt inset
 ```
 
-- **Window:** a transparent, full-size title bar with the traffic lights drawn over the sidebar
-  at `(14, 14)` via `rune::Chrome { traffic_lights: Some((14.0, 14.0)), ..Chrome::DEFAULT }`.
+- **Window:** the app draws its own titlebar band (`App::titlebar(Titlebar::new(40))`, `own_frame`
+  on Linux). On macOS that is a transparent, full-size title bar with the traffic lights drawn
+  over the sidebar at `(14, 14)`. On Windows Rune draws the three caption buttons (46 pt wide,
+  40 pt tall) at the window's trailing edge, over the panel's top-right corner. On Linux it draws
+  its own frame with the desktop's buttons. The pane header reads `cx.chrome_insets().trailing`
+  and pads its right side so its actions (Copy for chat, Export, overflow) clear the buttons;
+  on macOS the inset is 0 and the header is unchanged.
   The whole window background is the `sidebar` token (the deep tone).
 - **Sidebar:** sits directly on the window background with no surface of its own. Its content
-  starts 40 pt from the top, below the traffic lights. Its empty background is a window drag
-  area on macOS (`El::window_drag()`, as in Hex's `title_bar`).
+  starts 40 pt from the top, below the traffic lights (and the 40 pt titlebar band elsewhere). Its empty background is a
+  window drag area (`El::window_drag()`, as in Hex's `title_bar`) (`El::window_drag()`, as in Hex's `title_bar`).
 - **Content panel:** a `col()` that grows to fill the window, with margins 8 pt top, right and
   bottom (0 left: it sits right next to the sidebar).
   - Fill `page`, radius `xl` (16), `.clip_soft(0.0)` so content scrolls inside its corners.

@@ -1,6 +1,6 @@
 # Product specification
 
-Ching-er is a quiet, beautiful, native macOS app for consulting the I Ching (Book of Changes).
+Ching-er is a quiet, beautiful, native desktop app (macOS, Windows and Linux) for consulting the I Ching (Book of Changes).
 You toss three coins six times, watch the hexagram build from the bottom up, and read the full
 traditional text. The reading covers the primary hexagram, its changing lines, and the relating
 (transformed) hexagram they lead to. Readings are kept in a history with your notes.
@@ -39,7 +39,9 @@ content panel, and a fixed 56 pt pane header that holds each screen's title and 
 sections below place header actions, they go in that pane header.
 
 There is one main window titled "Ching-er". The default size is 1120×780 pt and the minimum is
-880×600 pt. macOS traffic lights sit in the sidebar (see DESIGN §Window).
+880×600 pt. The window controls sit in the sidebar's top-left on macOS (traffic lights) and at the
+top-right of the window on Windows (caption buttons) and, on Linux, wherever the desktop's button
+layout puts them (see DESIGN §Window and the Platforms note below).
 
 ```
 ┌──────────────┬──────────────────────────────────────────────────────┐
@@ -342,17 +344,20 @@ from RANDOMNESS.md §6, and credits:
 
 Use `App::standard_menus()` plus a **Reading** menu with these items:
 
-| Item | Shortcut |
-|---|---|
-| New Reading | ⌘N |
-| Toss Coins | ⌘T |
-| Toss All | ⇧⌘T |
-| Copy for Chat | ⇧⌘C |
-| Copy Question | ⌥⌘C |
-| Export Reading… | ⌘E |
-| Delete Reading… | ⌘⌫ |
+| Item | macOS | Windows / Linux |
+|---|---|---|
+| New Reading | ⌘N | Ctrl+N |
+| Toss Coins | ⌘T | Ctrl+T |
+| Toss All | ⇧⌘T | Ctrl+Shift+T |
+| Copy for Chat | ⇧⌘C | Ctrl+Shift+C |
+| Copy Question | ⌥⌘C | Ctrl+Alt+C |
+| Export Reading… | ⌘E | Ctrl+E |
+| Delete Reading… | ⌘⌫ | Ctrl+Backspace |
 
 and a **View** menu with Library (⌘L), Search (⌘F), and Previous / Next Hexagram (⌘[ / ⌘]).
+The rest of this spec writes shortcuts in their macOS form; "⌘" is the platform's primary key
+(Ctrl on Windows and Linux), "⌥" is Alt. Accelerators are written once as `mod+…` strings and
+the on-screen hints are drawn from them (`src/keys.rs`).
 
 Disabled states follow the current route. Every action has a menu item, and every shortcut is
 shown in its tooltip (`.shortcut(..)` on kit buttons).
@@ -369,3 +374,19 @@ shown in its tooltip (`.shortcut(..)` on kit buttons).
   automatically for springs; the coin flip must check `cx.is_reduced_motion()` and swap faces
   with a fade instead).
 - Everything works by keyboard alone (Tab order: sidebar, then header, then main actions).
+
+## Platforms
+
+Ching-er runs on macOS 13+, Windows 10/11 and Linux (Wayland or X11, with Vulkan). The app is the
+same everywhere: one window, the integrated header, the same copy. What differs:
+
+- **Window controls.** macOS keeps its traffic lights; Windows draws minimise, maximise and close
+  over the trailing edge of the window; Linux draws Rune's own frame with the buttons the
+  desktop's layout asks for. The pane header's actions stop short of them.
+- **Shortcuts** use Ctrl where macOS uses ⌘ and Alt where it uses ⌥, in menus and in the hints
+  beside buttons ("Ctrl+Shift+C").
+- **Serif.** The reading serif is Iowan Old Style or Charter on macOS, Georgia on Windows, and the
+  bundled Source Serif 4 where none of those exists (typically Linux).
+- **Data** lives in the folders each OS expects for `app.ching-er` (ARCHITECTURE §5).
+- Wording never names an operating system: "your operating system's random number generator",
+  "stored on this computer".

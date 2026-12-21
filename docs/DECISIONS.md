@@ -260,3 +260,46 @@ Choices made where the spec was silent or inconsistent.
 - **Search** in the library also matches Judgment, Image and line text of both translations
   (verse breaks fold to spaces). History search is unchanged.
 - **About / README credits** list Simple I Ching first, then Legge.
+
+## Cross-platform port (0.2.0)
+
+- **Accelerators use `mod+`, never `cmd+`.** In Rune's `Shortcut`/`Chord` grammar `cmd` is an
+  alias of `super`: the Windows key off macOS. `mod` is the primary key (⌘ on macOS, Ctrl
+  elsewhere). `menus.rs` uses `mod+…` and the on-screen hints are produced from the same strings
+  by `Chord::label()` (`src/keys.rs`), which prints "⇧⌘C" on macOS and "Ctrl+Shift+C" elsewhere.
+  The old `*_KEYS` string constants in `copy.rs` were glyph literals and are gone.
+- **Delete Reading is Ctrl+Backspace off macOS**, the direct translation of ⌘⌫. The item is
+  `keys_first`, so a focused text field (notes, question) gets the chord first and keeps its
+  "delete word" meaning; only outside a field does it delete the reading (after the usual
+  confirmation).
+- **`App::titlebar` replaces `App::chrome`.** Same macOS result (the render of every scene is
+  byte-identical to before on macOS) but Windows and Linux get window controls. Titlebar band is
+  40 pt (`metrics::TITLEBAR_H`, equal to `SIDEBAR_TOP`). The pane header pads its right side by
+  `chrome_insets().trailing - PANEL_MARGIN + 8` when something sits there (Windows caption
+  buttons, a Linux frame's right-hand buttons), else 24 pt as before. A left-hand button layout
+  on Linux lands over the sidebar's empty top 40 pt, which is a drag area.
+- **Linux draws Rune's frame (`own_frame(true)`) on X11 and server-decorated Wayland**, so the
+  integrated header looks the same as on GNOME Wayland (where Rune always draws it) instead of
+  stacking a native title bar over our own. `RUNE_LINUX_FRAME=0` restores the native frame if a
+  desktop misbehaves.
+- **Serif fallback is appended, not prepended** (`Iowan Old Style, Charter, Georgia, Source Serif
+  4`), so macOS is unchanged and Windows keeps Georgia. Source Serif 4 is bundled as three static
+  OTFs (Regular, Italic, Semibold; about 660 KB) with its OFL text, registered with
+  `rune::text::add_static_font` in `main` rather than `AppSpec::fonts`, because `fonts` replaces
+  Rune's built-in Inter. The sans UI face is that Inter on every OS, so nothing changed there.
+  Weight 500 (display, titles) resolves to the nearest bundled face.
+- **Time zone offset on Windows** uses the UCRT's `_localtime64_s` (declared locally) instead of
+  `libc::localtime_r`, which doesn't exist there; the offset is the local calendar fields minus
+  the instant. The one test that makes writes fail with a read-only directory is unix-only.
+- **Windows exe icon** is embedded by `build.rs` with `winresource` (a Windows-only
+  build-dependency). On Linux the window icon comes from the `.desktop` entry, matched through
+  `rune::set_app_id("app.ching-er")`.
+- **Bundling.** `rune bundle` takes one icon and one category, so `Cargo.toml` keeps the macOS
+  values and the Windows and Linux builds pass `--icon` (PNG) and `--category` on the command
+  line (the release workflow does). Formats: dmg (aarch64 and x86_64), win-zip and msix,
+  appimage, deb and tar-gz. Nothing is signed.
+- **CI renders on the headless path on every OS** with debug builds (the headless flags are
+  debug-only), Linux on lavapipe. The scene PNGs are an artifact per OS, not compared pixel for
+  pixel: font rendering differs by platform.
+- **Copy** no longer names macOS ("your operating system's cryptographic random number
+  generator", "stored on this computer", "your system's reduce-motion setting").
