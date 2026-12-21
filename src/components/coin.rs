@@ -9,7 +9,7 @@
 use crate::copy;
 use crate::theme::{Theme, metrics};
 use iching::Coin;
-use rune::{Anim, Color, El, FillRule, Path, Sequence, Shape, el, text};
+use rune::{Anim, Color, El, Sequence, el, text};
 use std::f32::consts::{PI, TAU};
 
 const D: f32 = metrics::COIN;
@@ -99,7 +99,7 @@ pub fn coin(th: &Theme, p: &CoinProps) -> El {
         (1.0, 1.0)
     };
     let face = |key: &str, face: Face, angle: f32, op: f32| {
-        face_shape(th.c.ink, face)
+        face_shape(th.c.ink, th.c.page, face)
             .key(format!("{}/{key}", p.key))
             .rotate_y(angle)
             .rotate_y_motion(p.spin)
@@ -126,17 +126,17 @@ pub fn coin(th: &Theme, p: &CoinProps) -> El {
 
 /// The "?" coin of manual mode before a face is chosen: a faint ring and a "?".
 pub fn coin_unset(th: &Theme, key: &str, n: u8) -> El {
-    let ring = Shape::new().fill_path_with(
-        &ring_path(R, 3.0),
-        FillRule::EvenOdd,
-        th.c.ink_faint.alpha(0.55),
-    );
     el().key(key.to_string())
         .size(D, D)
         .center()
         .role("button")
         .label(format!("Coin {n}: {}", copy::COIN_UNSET_LABEL))
-        .child(el().size(D, D).absolute(0.0, 0.0).shape(ring))
+        .child(
+            el().size(D, D)
+                .absolute(0.0, 0.0)
+                .radius(R)
+                .border(3.0, th.c.ink_faint.alpha(0.55)),
+        )
         .child(
             text(copy::COIN_UNSET_HINT)
                 .font(th.t.title)
@@ -145,57 +145,28 @@ pub fn coin_unset(th: &Theme, key: &str, n: u8) -> El {
         )
 }
 
-/// A closed polygon approximating a circle (SVG arcs leave specks in compound fills).
-fn circle(path: Path, r: f32) -> Path {
-    let mut path = path;
-    for i in 0..120 {
-        let a = i as f32 * TAU / 120.0;
-        let pt = [R + r * a.cos(), R + r * a.sin()];
-        path = if i == 0 {
-            path.move_to(pt)
-        } else {
-            path.line_to(pt)
-        };
+/// Corner radius of the square hole and its outline.
+fn hole_radius(side: f32) -> f32 {
+    side * 0.09
+}
+
+/// One face, built from rounded rectangles so every edge gets the renderer's analytic
+/// antialiasing. The hole is painted in `page`, the colour the coin sits on.
+fn face_shape(ink: Color, page: Color, face: Face) -> El {
+    let disc = el().size(D, D).absolute(0.0, 0.0).radius(R).center();
+    match face {
+        Face::Solid => disc
+            .fill(ink)
+            .child(el().size(HOLE, HOLE).radius(hole_radius(HOLE)).fill(page)),
+        Face::Ring => {
+            let frame = HOLE + 2.0 * RING;
+            disc.border(RING, ink).child(
+                el().size(frame, frame)
+                    .radius(hole_radius(frame))
+                    .border(RING, ink),
+            )
+        }
     }
-    path.close()
-}
-
-/// A square of side `side` centred on the coin with slightly rounded corners.
-fn square(path: Path, side: f32) -> Path {
-    let (lo, hi, k) = (R - side / 2.0, R + side / 2.0, side * 0.055);
-    path.move_to([lo + k, lo])
-        .line_to([hi - k, lo])
-        .line_to([hi, lo + k])
-        .line_to([hi, hi - k])
-        .line_to([hi - k, hi])
-        .line_to([lo + k, hi])
-        .line_to([lo, hi - k])
-        .line_to([lo, lo + k])
-        .close()
-}
-
-/// An annulus of outer radius `r` and weight `w`.
-fn ring_path(r: f32, w: f32) -> Path {
-    circle(circle(Path::new(), r - 0.5), r - w - 0.5)
-}
-
-fn solid_path() -> Path {
-    square(circle(Path::new(), R - 0.5), HOLE)
-}
-
-fn ring_face_path() -> Path {
-    let rings = ring_path(R, RING);
-    square(square(rings, HOLE + 2.0 * RING), HOLE)
-}
-
-/// One face as a flat vector shape in `ink`.
-fn face_shape(ink: Color, face: Face) -> El {
-    let path = match face {
-        Face::Solid => solid_path(),
-        Face::Ring => ring_face_path(),
-    };
-    let shape = Shape::new().fill_path_with(&path, FillRule::EvenOdd, ink);
-    el().size(D, D).absolute(0.0, 0.0).shape(shape)
 }
 
 #[cfg(test)]

@@ -175,11 +175,15 @@ pub fn export_reading(ui: &mut Ui, tx: &mut Tx) {
         ..FileDialogOptions::new()
     }
     .filter("Markdown", &["md"]);
-    tx.save_file(options, move |ui: &mut Ui, result, _tx: &mut Tx| {
-        if let Ok(Some(path)) = result {
-            write_export(ui, path, markdown);
-        }
-    });
+    tx.save_file(
+        options,
+        move |ui: &mut Ui, result, tx: &mut Tx| match result {
+            Ok(Some(path)) => write_export(ui, path, markdown),
+            Ok(None) => {}
+            // The dialog couldn't open: say so rather than doing nothing.
+            Err(_) => show_toast(ui, tx, ToastKind::Danger, copy::TOAST_EXPORT_FAILED),
+        },
+    );
 }
 
 /// Writes the export on a task thread and reports with a toast.
