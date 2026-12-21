@@ -3,7 +3,7 @@
 The direction is **Rune's own visual language** (see `.reference/rune/demo/settings-light.png`
 and `demo/kit/*.png`), with a classical reading voice:
 - quiet, near-neutral surfaces
-- content grouped into one rounded card per section, with inset hairline dividers between its
+- content grouped into one rounded card per section, with faint inset dividers between its
   rows (like a macOS/Rune settings list), never a box per item
 - near-black "Contrast" buttons for the main action
 - a refined serif for the classical text, and a clean sans for the UI
@@ -33,9 +33,14 @@ off-scale spacing.
 2. **One accent, one meaning.** Vermilion marks *change*, and only change: changing lines and
    their ○/× markers, the transformation arrow, and the word "changing". Buttons are not
    vermilion. The primary action is the kit's `Contrast` button.
-3. **Group, don't box.** Related rows share one `surface` card (radius `lg`, 1 pt `hairline`
-   border, no shadow), separated by hairlines inset 16 pt from the left. A section is a
+3. **Group, don't box; tone, not borders.** Related rows share one card (§5.4). A card is
+   defined by its **fill**, a surface a step off the page with a barely-there diagonal gradient,
+   and at most a **whisper of an edge**: a 1 pt rim with a diagonal gradient that is faintly lit
+   at the top-left and fades to almost nothing at the bottom-right (the Linear/Vercel
+   "lit edge"). There are no solid outlines and no coloured edges anywhere. A section is a
    sentence-case label above its card, the same pattern as Rune's settings window.
+   - **The squint test:** at arm's length, you see soft panels, not outlines. If an edge reads as
+     a line, it's too strong.
 4. **Motion explains.** A coin spins because it's being tossed, a line draws because it was just
    made, and the figure flies because the cast *became* the reading.
 5. **Both themes are first-class.** Every screen is checked in light and dark (TESTING §3).
@@ -54,11 +59,25 @@ off-scale spacing.
 | `ink` | `#18181B` | `#EDEDEF` | primary text, yang/yin line ink |
 | `ink_muted` | `#6B6B71` | `#A1A1A8` | secondary text, section labels |
 | `ink_faint` | `#A3A3A8` | `#626268` | placeholders, slot numbers, empty slots |
-| `hairline` | `#E6E6E3` | `#2A2A2E` | card borders, row dividers |
+| `divider` | `#0000000D` (ink 5%) | `#FFFFFF0F` (white 6%) | the only "line" inside cards: row dividers, inset |
 | `accent` | `#B5382A` | `#EA6752` | changing lines, markers, the word "changing", ⟶ |
 | `jade` | `#3E7A65` | `#73B79D` | "Saved" flash only |
 | `selection` | `#E4E4E1` | `#252528` | sidebar selected row |
 | `hover` | `#0000000A` (alpha) | `#FFFFFF0D` | row/tile hover overlay |
+
+**Card surface recipe** (`theme::Surface`; every card, tile, input-like area and dialog uses it):
+
+| Part | Light | Dark |
+|---|---|---|
+| Fill (`linear_gradient`, angle 3π/4 = top-left → bottom-right) | `#FFFFFF` → `#FBFBFA` | `#1D1D20` → `#19191B` |
+| Edge (`border_linear_gradient(1.0, 3π/4, stops)`) | `(0.0, #0000000F)`, `(0.5, #00000008)`, `(1.0, #0000000B)` | `(0.0, #FFFFFF1F)`, `(0.45, #FFFFFF0A)`, `(1.0, #FFFFFF05)` |
+| Shadow | none at rest; hover `e2` for tiles only | none |
+
+In dark mode the rim reads as light catching the top-left edge. In light mode it is a faint
+shadow line that is strongest at the top-left and nearly gone at the bottom-right. Both are tuned
+by eye: render, squint, and reduce until it is only just perceptible. Record the final stop values
+in DECISIONS.md. The angle uses Rune's CSS convention: `0.0` = bottom-to-top, `PI` =
+top-to-bottom, and `3π/4` = toward the bottom-right (verified API, `El::border_linear_gradient`).
 | `coin_hi` / `coin_mid` / `coin_lo` | `#E8C77E` / `#B98B3E` / `#7A5722` | `#D9B46A` / `#A87C35` / `#5E431A` | coin bronze gradient |
 | `coin_ink` | `#5A3F17` | `#3E2B10` | coin inscription and rim |
 | `shadow` | `#3A2A1420` | `#00000066` | elevation shadows |
@@ -168,7 +187,7 @@ This is a Chinese cash coin: a round bronze disc with a square centre hole.
 - **Idle (before the first toss):** plain face at 40% opacity, with no hover effect.
 - **Manual mode:** the coin is a button (`role("button")`, label "Coin 1: unset"). A press
   flips it one half-turn to the next state. The "?" state is a flat `surface` disc with a dashed
-  `hairline` ring and a "?" in `ink_faint`.
+  `ink_faint` ring at 40% and a "?" in `ink_faint`.
 - **Reduced motion:** no spin and no jump. The face content cross-fades (opacity 0 → 1, 0.2 s).
 
 ### 5.2 Line (`components/line.rs`)
@@ -183,7 +202,7 @@ This is a Chinese cash coin: a round bronze disc with a square centre hole.
   height × 1.6:
   - ○ for old yang: a ring with 2 pt stroke in `accent`.
   - × for old yin: two crossed rounded bars in `accent`.
-- **Empty slot (cast forming):** a dashed or `hairline` 1.5 pt outline of a yang bar at 50%
+- **Empty slot (cast forming):** a dashed `ink_faint` 1.5 pt outline of a yang bar at 50%
   opacity, with the slot number on the left in `meta` `ink_faint`.
 - **Line draw (M-line-draw):** a new line mounts with `Transition::scale(0.4)` combined with
   `Transition::opacity()`, using `motion.line_draw`. Scale it from the line's centre on the x
@@ -206,10 +225,10 @@ This is a Chinese cash coin: a round bronze disc with a square centre hole.
 - **Section label:** `section` style in `ink_muted`, sentence case ("Primary · Zhūn", "Changing
   lines"). 24 pt above it, 8 pt below it to its card. Optional actions sit right-aligned on the
   same baseline.
-- **Grouped card** (`components/section.rs::group`): a `surface` fill, radius `lg`, a 1 pt
-  `hairline` border and no shadow. It holds rows separated by 1 pt `hairline` dividers inset 16 pt
-  from the left edge (full-bleed on the right), exactly like `.reference/rune/demo/settings-light.png`.
-  Rows have 16 pt horizontal and 14 pt vertical padding.
+- **Grouped card** (`components/section.rs::group`): the card surface recipe from §2, radius
+  `lg`, no shadow. It holds rows separated by 1 pt `divider` lines inset 16 pt from the left (and
+  stopping 16 pt from the right). Rows have 16 pt horizontal and 14 pt vertical padding. The
+  layout pattern is `.reference/rune/demo/settings-light.png`, but borderless.
 - **Text row (Judgment/Image):** a `ui_strong` label in `ink_muted` on its own line, then the
   serif body 4 pt below it. They are two rows of the same group card.
 - **Line row** (inside the "Changing lines" or "All six lines" group card): a left gutter 40 pt
@@ -231,8 +250,9 @@ This is a Chinese cash coin: a round bronze disc with a square centre hole.
   box.
 - **History row:** height 52, radius `md`, `hover` overlay. The selected row uses the
   `selection` fill and `ui_strong` title. The symbol is in `symbol` style.
-- **Library tile:** `surface`, radius `lg`, 1 pt `hairline` border, no shadow at rest. Hover:
-  `e2` shadow and scale 1.02 (M-hover-lift).
+- **Library tile:** the card surface recipe, radius `lg`, no shadow at rest. Hover: the `e2`
+  shadow and scale 1.02 (M-hover-lift); in dark mode the rim's top-left stop also brightens to
+  `#FFFFFF2E`.
 - **Buttons:** kit `Button` throughout, unstyled beyond the kit. The one primary action per
   screen uses `ButtonVariant::Contrast` (near-black in light, near-white in dark). Others use
   `Neutral` or `Ghost`. Destructive confirmations use `Danger`.

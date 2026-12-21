@@ -208,7 +208,7 @@ resumes it. Quitting the app loses it, without a prompt.
 The whole page scrolls as one column with a maximum reading width of 720 pt, centred.
 
 The wireframe shows structure only. For the visual treatment, follow DESIGN §5.4: sentence-case
-section labels, one grouped card per section with hairline rows, no box per line, and no badges.
+section labels, one grouped card per section with faint dividers between rows, no box per line, no solid borders, and no badges.
 
 **Header**
 - The question in serif `display-italic`, inside curly quotes. If there's no question, the
