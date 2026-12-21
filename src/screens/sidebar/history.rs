@@ -12,11 +12,8 @@ use rune::{
     row, text,
 };
 
-/// Widths of the drawn primary and relating hexagram marks.
+/// Width of the drawn primary hexagram mark that leads each row.
 const MARK_W: f32 = 18.0;
-const REL_W: f32 = 12.0;
-/// The lead is fixed so titles line up: the primary mark, or the primary and the relating mark.
-const LEAD_W: f32 = 36.0;
 
 pub fn row_key(id: &str) -> String {
     format!("history/row/{id}")
@@ -132,14 +129,10 @@ fn history_row(ui: &Ui, th: &Theme, r: &Reading, today: bool, on: bool) -> El {
             .font(if on { th.t.ui_strong } else { th.t.ui })
             .color(c.ink)
     };
-    let mut lead = row()
-        .w(LEAD_W)
+    let lead = row()
+        .w(MARK_W)
         .items_center()
-        .gap(metrics::SPACE[3])
         .child(hexagram_glyph(hex.bits, MARK_W, c.ink));
-    if let Some(rel) = r.relating_hexagram(ui.lib) {
-        lead = lead.child(hexagram_glyph(rel.bits, REL_W, c.ink_muted));
-    }
     let body = col()
         .grow(1.0)
         .min_w(0.0)
