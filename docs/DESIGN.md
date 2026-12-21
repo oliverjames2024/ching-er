@@ -116,6 +116,7 @@ Build styles with `TextStyle::new(size, weight).lh(line_height).tracking(t).fami
 | `body_serif` | serif | 16 / 400 / 26 (S 15/24, L 18/29) | 0 | Judgment, Image, line texts |
 | `ui` | sans | 13 / 440 / 18 | 0 | controls, rows |
 | `ui_strong` | sans | 13 / 560 / 18 | 0 | selected row, buttons |
+| `pane_title` | sans | 17 / 600 / 22 | −0.2 | pane header title (§7) |
 | `meta` | sans | 11.5 / 450 / 14 | 0 | timestamps, captions; use `font_features("tnum")` for numbers |
 | `section` | sans | 13 / 560 / 18 | 0, sentence case | section labels above cards, history groups ("Today") |
 | `symbol_display` | sans (fallback) | 44 / 400 / 52 | 0 | hexagram symbol in the detail header |
@@ -298,13 +299,67 @@ Rules:
   also needs its own handling (§5.1).
 - An idle window draws nothing. No looping animations except while coins are in the air.
 
-## 7. Window
+## 7. Window: integrated header (the Hex pattern)
 
-- **Sidebar:** `sidebar` colour. Try `El::system_material(SystemMaterial::Sidebar)` with a
-  translucent `sidebar` tint on macOS for native vibrancy. If the snap shows a flat tint (headless
-  always does), check it in the real window, and keep it only if it looks right in both themes.
-- **Traffic lights:** inset into the sidebar's top-left. The sidebar content starts 52 pt from the
-  top, and the main content has a 40 pt top padding where the window drags (see Hex's chrome
-  setup and `rune::Chrome`).
-- **Main content:** `page` colour.
-- **Divider:** none between sidebar and content. The tone change is enough.
+This follows Hex's window (`.reference/hex/docs/images/history.png`; code in
+`.reference/hex/src/rune_ui.rs` around the `panel` construction, `sidebar.rs` `title_bar` /
+`pane_header` / `TRAFFIC_LIGHTS`, and `controls/rows_v2.rs` `panel_surface`). There is **no
+native title bar**. The window chrome is part of the design.
+
+```
+┌──────────────┬───────────────────────────────────────────────────────┐
+│ ● ● ●        │ ╭───────────────────────────────────────────────────╮ │
+│              │ │ Reading            [Copy for chat] Export…  ⋯     │ │ ← pane header (56 pt, drag area)
+│ ＋ New reading│ │                                                   │ │
+│ ▦ Library    │ │   “Should I take the new job?”                    │ │
+│ ⌕ Search     │ │   …page content scrolls under the header…         │ │
+│ Today        │ │                                                   │ │
+│ ䷂ Should I…  │ │                                                   │ │
+│              │ ╰───────────────────────────────────────────────────╯ │
+│ ⚙ Settings   │                                                       │
+└──────────────┴───────────────────────────────────────────────────────┘
+   window bg = `sidebar` tone        raised content panel, 8 pt inset
+```
+
+- **Window:** a transparent, full-size title bar with the traffic lights drawn over the sidebar
+  at `(14, 14)` via `rune::Chrome { traffic_lights: Some((14.0, 14.0)), ..Chrome::DEFAULT }`.
+  The whole window background is the `sidebar` token (the deep tone).
+- **Sidebar:** sits directly on the window background with no surface of its own. Its content
+  starts 40 pt from the top, below the traffic lights. Its empty background is a window drag
+  area on macOS (`El::window_drag()`, as in Hex's `title_bar`).
+- **Content panel:** a `col()` that grows to fill the window, with margins 8 pt top, right and
+  bottom (0 left: it sits right next to the sidebar).
+  - Fill `page`, radius `xl` (16), `.clip_soft(0.0)` so content scrolls inside its corners.
+  - Its edge follows the card recipe's rim (a diagonal gradient, faint), plus in **light mode
+    only** a soft raised shadow: `0 1 2 #00000008` and `0 8 24 -8 #0000000F`. In dark mode it is
+    rim only, and the panel reads as lifted because `page` is lighter than `sidebar`.
+  - No solid border.
+- **Pane header:** the panel's first row, 56 pt high, with horizontal padding 24 pt (the panel's
+  page edge). It is **fixed**: the page scrolls beneath it. Pressing its empty background drags
+  the window (`window_drag()`). Layout:
+  - **left:** the pane title in `pane_title` (sans 17 / 600 / 22, tracking −0.2, `ink`), then
+    an optional view switch 12 pt after it
+  - **right:** the pane's actions, 8 pt apart, at most one Contrast button
+  - When the page has scrolled, a 1 pt `divider` fades in along the header's bottom edge
+    (`opacity_motion(quick)`), and it fades out again at the top. Read the scroll offset with
+    `on_scroll_offset`; see the api-index.
+- **Per pane:**
+
+  | Route | Title | Beside title | Right side |
+  |---|---|---|---|
+  | Cast | "New reading" | none | method select, "Start over" |
+  | Reading | "Reading" | none | **Copy for chat** (Contrast), Export… (Ghost), ⋯ menu |
+  | Library | "Library" | segmented "King Wen order" / "By trigrams" | search field (220 pt) |
+  | Hexagram(n) | "{n} · {pinyin}" with a back IconButton (‹) placed before the title | none | ‹ › prev/next IconButtons, **Copy for chat** (Contrast) |
+
+  The page content under the header begins with that page's own heading block, for example the
+  reading's question and meta line, or the hexagram detail's names block. Those headings no
+  longer carry action buttons.
+- **Page padding inside the panel:** 32 pt sides (24 pt under 980 pt window width), 8 pt top
+  below the header, 48 pt bottom. `reading_max_w` and `cast_max_w` stay the centred column
+  widths.
+- **Sidebar visual details:**
+  - nav rows are 32 pt high, radius `md`, with 8 pt side inset
+  - the selected row uses the `selection` fill and no other marker
+  - history rows use the same treatment
+  - **no** coloured indicator bars

@@ -34,6 +34,10 @@ hunting through views.
 
 ## 2. Window and navigation
 
+The window uses the integrated-header layout (DESIGN §7): a deep sidebar, a raised rounded
+content panel, and a fixed 56 pt pane header that holds each screen's title and actions. Where
+sections below place header actions, they go in that pane header.
+
 There is one main window titled "Ching-er". The default size is 1120×780 pt and the minimum is
 880×600 pt. macOS traffic lights sit in the sidebar (see DESIGN §Window).
 
