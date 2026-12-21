@@ -1,0 +1,6 @@
+# Checked out with LF everywhere: the export snapshots and docs the tests compare byte for byte.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.otf binary
+*.icns binary
