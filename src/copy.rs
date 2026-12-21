@@ -340,10 +340,11 @@ pub const ABOUT_LINK: &str = "About Ching-er";
 pub const APP_NAME: &str = "Ching-er";
 pub const ABOUT_SOURCES: &str = "Each hexagram carries Richard Wilhelm\u{2019}s 1924 edition in the Simple I Ching English translation, with his commentary, or James Legge\u{2019}s 1882 translation if you prefer it (Settings), and the traditional guidance of Zhu Xi (1130\u{2013}1200) on which text matters most when lines change. Everything is stored on this computer, and nothing is sent anywhere.";
 pub const ABOUT_RANDOMNESS: &str = "Each toss draws fresh randomness from your operating system's cryptographic random number generator at the moment you press Toss. Every coin is an independent fair coin, so the four kinds of line appear with their traditional odds: 1 in 8 for old yin and old yang, 3 in 8 for the young lines. The animation only shows a result that has already been drawn.";
-pub const ABOUT_CREDITS: [&str; 4] = [
+pub const ABOUT_CREDITS: [&str; 5] = [
     "Default English text: Simple I Ching (simpleiching.netlify.app), Richard Wilhelm\u{2019}s 1924 German edition with his commentary, translated by Claude (Anthropic), 2026, edited by Jess Hewitt. CC0 1.0.",
     "Alternative English text: James Legge, The Y\u{ee} King (Sacred Books of the East, vol. 16, 1882), public domain.",
     "Hexagram structure checked against i-ching-hexagrams by FateTown (fatetown.com), CC BY 4.0.",
+    "Serif typeface where the system has none: Source Serif 4 by Adobe (SIL Open Font License 1.1).",
     "Built with Rune by Anomaly (MIT).",
 ];
 

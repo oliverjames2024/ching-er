@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS, os: macos-latest, slug: macos }
+          - { name: Windows, os: windows-latest, slug: windows }
+          - { name: Linux, os: ubuntu-latest, slug: linux }
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        # Rune links libxkbcommon and the Wayland client library; lavapipe is the software Vulkan
+        # driver the headless scenes render on (a runner has no GPU).
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxkbcommon-dev libwayland-dev libvulkan1 mesa-vulkan-drivers
+
+      - name: Rust toolchain
+        shell: bash
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: ci-${{ matrix.slug }}
+          cache-on-failure: true
+
+      - name: Format
+        if: runner.os == 'Linux'
+        run: cargo fmt --check
+
+      - name: Data file is current
+        if: runner.os == 'Linux'
+        run: python3 -I tools/build_data.py --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --workspace
+
+      - name: Render scenes
+        shell: bash
+        run: |
+          mkdir -p scenes
+          for theme in light dark; do
+            for scene in cast-empty reading-four reading-commentary hexagram-3 settings library about; do
+              cargo run --quiet -- --snap "scenes/${{ matrix.slug }}-${scene}-${theme}.png" \
+                --scene "$scene" --theme "$theme" --settle --scale 2
+            done
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scenes-${{ matrix.slug }}
+          path: scenes/*.png
+          if-no-files-found: error

@@ -1,0 +1,131 @@
+name: Release
+
+# A tag `v*` builds every bundle and attaches them to the GitHub release for that tag.
+# "Run workflow" (workflow_dispatch) builds the same bundles as artifacts and releases nothing.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUNE_REV: ec0f3e3860c2173ff3ccba5252c31725f17052fa
+
+jobs:
+  bundle:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS (Apple silicon)
+            os: macos-latest
+            slug: macos-aarch64
+            target: aarch64-apple-darwin
+            args: --format dmg
+            files: |
+              target/bundle/*.dmg
+          - name: macOS (Intel)
+            os: macos-latest
+            slug: macos-x86_64
+            target: x86_64-apple-darwin
+            args: --format dmg
+            files: |
+              target/bundle/*.dmg
+          - name: Windows
+            os: windows-latest
+            slug: windows-x86_64
+            target: x86_64-pc-windows-msvc
+            args: --format win-zip,msix --icon assets/icons/ching-er-256.png
+            files: |
+              target/bundle/*.zip
+              target/bundle/*.msix
+          - name: Linux
+            os: ubuntu-latest
+            slug: linux-x86_64
+            target: x86_64-unknown-linux-gnu
+            args: --format appimage,deb,tar-gz --icon assets/icons/ching-er-512.png --category "Utility;Education;"
+            files: |
+              target/bundle/*.AppImage
+              target/bundle/*.deb
+              target/bundle/*.tar.gz
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxkbcommon-dev libwayland-dev
+          sudo curl -fsSL -o /usr/local/bin/appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          sudo chmod +x /usr/local/bin/appimagetool
+          echo "APPIMAGE_EXTRACT_AND_RUN=1" >> "$GITHUB_ENV"
+          echo "ARCH=x86_64" >> "$GITHUB_ENV"
+
+      - name: Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install
+          rustup target add ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: release-${{ matrix.slug }}
+          cache-on-failure: true
+
+      - name: Cache rune-cli
+        id: rune-cli
+        uses: actions/cache@v4
+        with:
+          path: ~/rune-cli
+          key: rune-cli-${{ runner.os }}-${{ runner.arch }}-${{ env.RUNE_REV }}
+
+      - name: Install rune-cli
+        if: steps.rune-cli.outputs.cache-hit != 'true'
+        shell: bash
+        run: >-
+          cargo install --locked --git https://github.com/anomalyco/rune
+          --rev "$RUNE_REV" rune-cli --root ~/rune-cli
+
+      - name: Bundle
+        shell: bash
+        run: |
+          export PATH="$HOME/rune-cli/bin:$PATH"
+          rune bundle --target ${{ matrix.target }} ${{ matrix.args }}
+          ls -la target/bundle
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-${{ matrix.slug }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+  publish:
+    name: Attach to release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: bundle
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: bundle-*
+          merge-multiple: true
+      - name: Create the release and upload
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # The .bundle.json receipts and the bare staging folders stay out of the release.
+          files=$(find dist -maxdepth 1 -type f \( -name '*.dmg' -o -name '*.zip' -o -name '*.msix' \
+            -o -name '*.AppImage' -o -name '*.deb' -o -name '*.tar.gz' \))
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --generate-notes
+          gh release upload "$TAG" $files --clobber
