@@ -37,12 +37,12 @@ Commit at the end of each milestone (`M3: cast screen with coin flip`). Tick box
 - **Done when** the component snaps match DESIGN §5 in both themes.
 
 ## M3: Cast screen
-- [ ] `screens/cast/machine.rs` with its pure tests (ARCHITECTURE §4).
-- [ ] Stage, coins with the verified two-face flip, jump, landing pulse, result chip, forming
+- [x] `screens/cast/machine.rs` with its pure tests (ARCHITECTURE §4).
+- [x] Stage, coins with the verified two-face flip, jump, landing pulse, result chip, forming
       figure with line draw and marker pop, captions.
-- [ ] Toss, Toss all, Start over (confirm), method select, question area. Manual and yarrow modes.
-- [ ] Randomness failure callout.
-- [ ] Scenes `cast-*`. Strip review of `docs/scripts/toss.json`.
+- [x] Toss, Toss all, Start over (confirm), method select, question area. Manual and yarrow modes.
+- [x] Randomness failure callout.
+- [x] Scenes `cast-*`. Strip review of `docs/scripts/toss.json`.
 - **Done when** the strip shows a convincing toss (rise, spin, land, chip, line draw) in both
   themes, and tests 1, 3, 4, 5, 6, 7 and 8 from TESTING §2 pass.
 

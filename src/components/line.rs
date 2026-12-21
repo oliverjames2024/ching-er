@@ -97,9 +97,7 @@ pub fn empty_slot(th: &Theme, n: u8, width: f32) -> El {
             el().w_full()
                 .h(h)
                 .radius(h * 0.25)
-                .border(1.5, th.c.hairline)
-                .border_dash(4.0, 3.0)
-                .opacity(0.5),
+                .fill(th.c.ink_faint.alpha(0.16)),
         )
         .child(
             text(n.to_string())

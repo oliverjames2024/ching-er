@@ -71,3 +71,72 @@ pub fn figure_label(
         .collect();
     format!("{head} Lines from the bottom: {}.", parts.join("; "))
 }
+
+// ---- Cast screen (SPEC §3, §6) ----
+
+pub const QUESTION_LABEL: &str = "What is your question?";
+pub const QUESTION_PLACEHOLDER: &str = "Hold it in mind as you toss (optional)";
+pub const METHOD_LABEL: &str = "Casting method";
+pub const METHOD_LOCKED_HELP: &str = "Method is fixed once casting begins";
+pub const START_OVER: &str = "Start over";
+pub const START_OVER_TITLE: &str = "Start over?";
+pub const START_OVER_BODY: &str = "The lines cast so far will be discarded.";
+pub const CANCEL: &str = "Cancel";
+pub const TOSS: &str = "Toss the coins";
+pub const TOSS_YARROW: &str = "Draw a line";
+pub const TOSS_ALL: &str = "Toss all";
+pub const ADD_LINE: &str = "Add line";
+pub const ADD_LINE_HELP: &str = "Or press 6, 7, 8 or 9 to add that line directly";
+pub const SIX_TOSSES: &str = "Six tosses make a hexagram, from the bottom line up";
+pub const ALL_SIX: &str = "All six lines are cast";
+pub const FORMING_LABEL: &str = "Hexagram forming";
+pub const YARROW_LABEL: &str = "Yarrow stalks";
+pub const RANDOM_ERROR: &str =
+    "System randomness is unavailable, so coins can\u{2019}t be tossed. Manual entry still works.";
+
+pub fn line_n_of_6(n: usize) -> String {
+    format!("Line {n} of 6")
+}
+
+pub fn forming_a11y(n: usize) -> String {
+    format!("{FORMING_LABEL}: {n} of 6 lines cast")
+}
+
+/// The result chip: "3 + 2 + 2 = 7 \u{b7} Young yang \u{b7} changing".
+pub fn chip_text(toss: &iching::Toss, method: iching::CastMethod) -> String {
+    use iching::CastMethod::*;
+    let v = toss.value;
+    let mut s = match (toss.coins, method) {
+        (Some(c), _) => format!(
+            "{} + {} + {} = {} \u{b7} {}",
+            c[0].value(),
+            c[1].value(),
+            c[2].value(),
+            v.value(),
+            v.name()
+        ),
+        (None, YarrowOdds) => format!("Yarrow odds: {} \u{b7} {}", v.value(), v.name()),
+        (None, _) => format!("Line {} \u{b7} {}", v.value(), v.name()),
+    };
+    if v.is_changing() {
+        s.push_str(" \u{b7} ");
+        s.push_str(CHANGING_TAG);
+    }
+    s
+}
+
+/// The live sum while manual coins are being set: "3 + ? + 2".
+pub fn manual_sum(coins: &[Option<Coin>; 3]) -> String {
+    let part = |c: &Option<Coin>| c.map_or("?".to_string(), |c| c.value().to_string());
+    format!(
+        "{} + {} + {}",
+        part(&coins[0]),
+        part(&coins[1]),
+        part(&coins[2])
+    )
+}
+
+pub fn reading_placeholder_title(number: u8, pinyin: &str, english: &str) -> String {
+    format!("{number} \u{b7} {pinyin} \u{b7} {english}")
+}
+pub const COIN_HELP: &str = "Click to turn the coin";

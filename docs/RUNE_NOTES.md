@@ -177,3 +177,21 @@ example).
 - ✅ `El::rotate_y(a)` without motion renders a static mid-flip (0.6 rad looks right).
 - ✅ Absolute children (`.absolute(x, y)`) may overhang the parent (line markers) unclipped.
 - ✅ `--size WxH` on `--snap` for scenes taller than the window.
+
+## 11. Verified in M3 (cast screen)
+
+- ✅ **`AppSpec` is a struct literal with `..AppSpec::new(..)`**; hooks: `poll: Some(fn(&mut S, f64, &mut Tx) -> bool)`,
+  `on_key: Some(fn(&mut S, &KeyEvent, &mut Tx) -> bool)`, `min_size`. Build with
+  `rune::App::new(spec).chrome(rune::Chrome { traffic_lights: Some((14.0, 14.0)), ..rune::Chrome::DEFAULT })`
+  and `.run()`; `App::run` reads `--snap`, `--script` and the other flags itself.
+- ✅ `rune_kit::root(body, layer_vec)`; overlays take `&mut Vec<El>`. `Dialog::new(key, title).description(..).width(..).fit().open(bool).on_close(fn(&mut S)).child(el).build(&k, &mut layer)`.
+- ✅ `Select::options(key, &[SelectOption::new(id, label)]).current(Some(id)).open_state(&state, |s| &mut s.picker).on_choose(|s, id, tx| ..).disabled(bool).help(..).appearance(SelectAppearance::Field).width(..)`; `SelectState` lives in the app state.
+- ✅ `TextArea::new(&edit).placeholder(..).auto_grow(1, 4).width(None).on_edit(|s| &mut s.edit).build(&k)`; `TextEdit::default()`, `.text`, `.replace_text(..)`.
+- ✅ `Callout::new().variant(CalloutVariant::Danger).description(..).build(&k)`; `Button::new(..).variant(Contrast).shortcut("..").on_press(fn(&mut S, &mut Tx))`.
+- ✅ `Key::Command('t')` + `mods.cmd`/`shift`, `Key::Enter`, `Key::Text(" ")`; `KeyEvent { key, mods }` with `Mods::NONE`. `tx.text_focused()`, `tx.focused()`, `tx.focus(key, ring)`, `tx.clock()`, `tx.wake_at(t)`, `tx.announce(text, LiveRegion::Polite)`.
+- ✅ **A press that disables its own button hands focus to the first text field** (digits then type into it). Park focus with `tx.focus("some/focusable/key", false)`.
+- ✅ `AnimExt::delay(seconds)` on a `Spring` (`rune::AnimExt`) delays one coin's `rotate_y_motion` / `offset_motion`: a per-coin stagger with no extra timers. The jump is two retargets (rise, then fall) driven by machine wakes.
+- ✅ Matched flights: the pair must be in the same commit; ids need no shared key. **`App::headless_runtime` lands them at once**; use `Runtime::new(state, view, size, Env::new(dark, scale))` plus direct action calls to assert a flight (`rt.presented(key)`).
+- ✅ Headless: `App::headless_runtime(size, Env::new(false, 1.0))` runs `poll` and `on_key`; `rt.key(KeyEvent)`, `rt.find`, `rt.presented`, `rt.accessibility_json()`, `rt.update(|s, tx| ..)`.
+- ✅ `El::window_drag()`, `El::focus_ring(0.0, 0.0, transparent)` hides a ring, `El::scroll(ScrollSpec { stick_bottom: false })`.
+- ✅ `--strip` writes a 10 x 2 grid of cells (one per `--every`th frame, 20 maximum) at `--scale 2`; crop and tile it with PIL for review.

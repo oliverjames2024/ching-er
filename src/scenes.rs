@@ -6,10 +6,11 @@ use crate::components::figure::{FigureRole, figure, lines_from_bits};
 use crate::components::line::{LineState, empty_slot, line};
 use crate::components::section::{CardFlags, line_card, section_label, text_block};
 use crate::copy;
-use crate::state::Ui;
+use crate::state::{Route, Ui};
 use crate::theme::{Theme, metrics};
+use iching::{CastMethod, SeededRandom, Toss};
 use iching::{Coin, Guidance, Library, LineValue::*};
-use rune::{Cx, El, col, row, text};
+use rune::{El, col, row, text};
 
 pub fn components(th: &Theme) -> El {
     let lib = Library::bundled();
@@ -164,7 +165,66 @@ pub fn components(th: &Theme) -> El {
         )
 }
 
-pub fn view(ui: &Ui, cx: &mut Cx<Ui>) -> El {
-    let th = Theme::new(cx.system_dark(), &ui.settings).with_reduced_motion(cx.is_reduced_motion());
-    components(&th)
+/// Every named scene: deterministic, `Store::Memory`, seeded randomness.
+pub type Scene = (&'static str, fn(&mut Ui));
+
+pub const SCENES: &[Scene] = &[
+    ("components", |ui| ui.route = Route::Components),
+    ("cast-empty", |ui| seed(ui)),
+    ("cast-three", |ui| {
+        seed(ui);
+        ui.cast.question.replace_text("Should I take the new job?");
+        place(
+            ui,
+            &[
+                (true, false, false),
+                (false, false, false),
+                (true, true, false),
+            ],
+        );
+    }),
+    ("cast-manual", |ui| {
+        seed(ui);
+        method(ui, CastMethod::Manual);
+        place(ui, &[(false, true, true)]);
+        ui.cast.cycle_manual(0);
+        ui.cast.cycle_manual(0);
+        ui.cast.cycle_manual(1);
+    }),
+    ("cast-yarrow", |ui| {
+        seed(ui);
+        method(ui, CastMethod::YarrowOdds);
+        for v in [iching::LineValue::OldYang, iching::LineValue::YoungYin] {
+            ui.cast.place(Toss::from_value(v));
+        }
+    }),
+    ("cast-random-error", |ui| {
+        seed(ui);
+        ui.cast.random_error = Some(iching::RandomError("getentropy failed".into()).to_string());
+    }),
+];
+
+fn seed(ui: &mut Ui) {
+    ui.random_override = Some(Box::new(SeededRandom::new(0xC0FFEE)));
+}
+
+fn method(ui: &mut Ui, m: CastMethod) {
+    ui.settings.method = m;
+    ui.cast = crate::screens::cast::machine::CastScreen::new(m);
+}
+
+/// Lands tosses straight into the cast, each as three coins: `true` is plain (3).
+fn place(ui: &mut Ui, tosses: &[(bool, bool, bool)]) {
+    use iching::Coin::{Inscribed, Plain};
+    let face = |p: bool| if p { Plain } else { Inscribed };
+    for (i, (a, b, c)) in tosses.iter().enumerate() {
+        let coins = [face(*a), face(*b), face(*c)];
+        let toss = Toss::from_coins(coins);
+        ui.cast.place(toss);
+        for (j, f) in coins.iter().enumerate() {
+            ui.cast.angles[j] =
+                crate::components::coin::next_angle(ui.cast.angles[j], *f, i as u32);
+            ui.cast.faces[j] = *f;
+        }
+    }
 }

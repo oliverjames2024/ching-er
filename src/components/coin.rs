@@ -7,7 +7,7 @@
 use crate::copy;
 use crate::theme::{Theme, metrics};
 use iching::Coin;
-use rune::{Color, El, FillRule, LineCap, Path, Shadow, Shape, ShapeGradient, el, text};
+use rune::{AnimExt, Color, El, FillRule, LineCap, Path, Shadow, Shape, ShapeGradient, el, text};
 use std::f32::consts::{PI, TAU};
 
 const D: f32 = metrics::COIN;
@@ -41,6 +41,10 @@ pub struct CoinProps {
     /// Landing pulse scale (1.0 at rest).
     pub scale: f32,
     pub opacity: f32,
+    /// Seconds to hold this coin's motion (the 70 ms stagger).
+    pub delay: f32,
+    /// "Toss all" pace.
+    pub fast: bool,
 }
 
 impl CoinProps {
@@ -53,6 +57,8 @@ impl CoinProps {
             lift: 0.0,
             scale: 1.0,
             opacity: 1.0,
+            delay: 0.0,
+            fast: false,
         }
     }
 }
@@ -92,11 +98,16 @@ pub fn coin(th: &Theme, p: &CoinProps) -> El {
     } else {
         (1.0, 1.0)
     };
+    let flip = if p.fast {
+        th.motion.coin_flip_fast
+    } else {
+        th.motion.coin_flip
+    };
     let face = |key: &str, angle: f32, op: f32, inscribed: bool| {
         face_shape(th, inscribed)
             .key(format!("{}/{key}", p.key))
             .rotate_y(angle)
-            .rotate_y_motion(th.motion.coin_flip)
+            .rotate_y_motion(flip.delay(p.delay))
             .opacity(op)
             .opacity_motion(th.motion.quick)
     };
@@ -110,7 +121,7 @@ pub fn coin(th: &Theme, p: &CoinProps) -> El {
                 .size(D, D)
                 .absolute(0.0, 0.0)
                 .offset(0.0, p.lift)
-                .offset_motion(th.motion.coin_rise)
+                .offset_motion(th.motion.coin_rise.delay(p.delay))
                 .scale(p.scale)
                 .scale_motion(th.motion.bouncy)
                 .opacity(p.opacity)
