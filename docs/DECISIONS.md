@@ -328,3 +328,14 @@ Choices made where the spec was silent or inconsistent.
   paints none of them while everything else, including the reading page, is drawn. State and
   layout are therefore the same; what is lost is paint, in Rune's headless path on that adapter.
   Not diagnosed further. The Linux and macOS renders are the reference for those two views.
+
+## Flat coin and 0.6 s toss (M11)
+
+- Coin tokens `coin_hi/mid/lo/ink` removed; coins draw in `ink`. Yang is a solid disc, yin a ring
+  with an outlined hole (7 pt weight, tuned by eye at 96 pt). Idle coins are the solid face at 30%.
+- Toss: `coin_spin` (0.44, 0.04) and `coin_hop` (0.30, 0.2); fall at 0.22 s; coins land by 0.60 s.
+  The old landing pulse (scale 1.06) is replaced by the apex scale 1.1 easing back with the hop
+  spring. `Timing.stagger` became `delays: [f32; 3]` (30, 90, 0 ms).
+- The spoken announcement keeps the full `chip_text` ("Young yang", "changing"); only the visible
+  caption is lowercase with the accented label (`copy::caption`).
+- Coin accessible labels now say "solid side" / "ring side".

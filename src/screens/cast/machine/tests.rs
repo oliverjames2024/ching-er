@@ -58,7 +58,7 @@ fn one_toss_runs_flip_land_settle_ready() {
     assert!(matches!(s.phase, Phase::Flipping { .. }));
     assert!(s.air && s.partial.is_empty());
     assert_eq!(fx.len(), 1);
-    assert!(matches!(fx[0], Effect::WakeAt(w) if (w - 1.42).abs() < 1e-9));
+    assert!(matches!(fx[0], Effect::WakeAt(w) if (w - 1.22).abs() < 1e-9));
     assert_eq!(s.faces, [Coin::Plain, Coin::Inscribed, Coin::Inscribed]);
 
     // The coins come down first.
@@ -97,7 +97,7 @@ fn spin_pairs_stay_in_range_and_land_on_the_drawn_face() {
         #[allow(clippy::needless_range_loop)]
         for i in 0..3 {
             let turns = (s.angles[i] - before[i]) / std::f32::consts::TAU;
-            assert!((2.99..6.51).contains(&turns), "{turns}");
+            assert!((0.99..2.51).contains(&turns), "{turns}");
             let face = v.coins.unwrap()[i];
             let f = (s.angles[i] / std::f32::consts::TAU).rem_euclid(1.0);
             let on_plain = f < 1e-3 || f > 1.0 - 1e-3;

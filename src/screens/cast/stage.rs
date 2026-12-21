@@ -2,7 +2,7 @@
 
 use super::machine::CastScreen;
 use crate::actions;
-use crate::components::coin::{CoinProps, JUMP, coin, coin_unset};
+use crate::components::coin::{APEX_SCALE, CoinProps, HEIGHTS, JUMP, coin, coin_unset};
 use crate::copy;
 use crate::state::Ui;
 use crate::theme::{Theme, metrics};
@@ -34,17 +34,17 @@ fn coins(ui: &Ui, th: &Theme) -> El {
     let tm = th.motion.timings(th.reduced_motion);
     let t = tm.pick(c.auto);
     let untouched = c.partial.is_empty() && c.last.is_none() && !c.in_flight();
-    let mut r = row().gap(SP[7]).pt(JUMP);
-    for i in 0..3 {
+    let mut r = row().gap(SP[7]).pt(JUMP + 8.0);
+    for (i, height) in HEIGHTS.iter().enumerate() {
         let key = format!("cast/coin/{i}");
         let slot = if manual && c.manual[i].is_none() {
             coin_unset(th, &key, i as u8 + 1)
         } else {
             let mut p = CoinProps::new(key.clone(), i as u8 + 1, c.angles[i], c.faces[i]);
-            p.lift = if c.air { -JUMP } else { 0.0 };
-            p.scale = if c.pulse { 1.06 } else { 1.0 };
-            p.opacity = if untouched && !manual { 0.4 } else { 1.0 };
-            p.delay = t.stagger * i as f32;
+            p.lift = if c.air { -JUMP * height } else { 0.0 };
+            p.scale = if c.air { APEX_SCALE } else { 1.0 };
+            p.opacity = if untouched && !manual { 0.3 } else { 1.0 };
+            p.delay = t.delays[i];
             p.fast = c.auto;
             coin(th, &p)
         };
@@ -87,7 +87,7 @@ fn bundle(th: &Theme, c: &CastScreen) -> El {
         0.0
     };
     let scale = if c.pulse || c.air { 1.04 } else { 1.0 };
-    el().key("cast/bundle").pt(JUMP - 16.0).child(
+    el().key("cast/bundle").pt(JUMP - 12.0).child(
         col()
             .key("cast/bundle/card")
             .w(metrics::COIN * 2.0)
@@ -98,7 +98,7 @@ fn bundle(th: &Theme, c: &CastScreen) -> El {
             .role("image")
             .label(copy::YARROW_LABEL)
             .offset(0.0, lift)
-            .offset_motion(th.motion.coin_rise)
+            .offset_motion(th.motion.coin_hop)
             .scale(scale)
             .scale_motion(th.motion.bouncy)
             .child(fan.child(band).a11y_hidden()),
@@ -108,39 +108,41 @@ fn bundle(th: &Theme, c: &CastScreen) -> El {
 fn chip_slot(th: &Theme, c: &CastScreen) -> El {
     let toss = if c.method() == CastMethod::Manual && c.manual.iter().any(|m| m.is_some()) {
         match c.manual_toss() {
-            Some(t) => Some((copy::chip_text(&t, c.method()), t.value.is_changing())),
-            None => Some((copy::manual_sum(&c.manual), false)),
+            Some(t) => {
+                Some(copy::caption(&t, c.method())).map(|(h, l)| (h, l, t.value.is_changing()))
+            }
+            None => Some((copy::manual_sum(&c.manual), String::new(), false)),
         }
     } else if c.in_flight() {
         None
     } else {
-        c.last
-            .map(|t| (copy::chip_text(&t, c.method()), t.value.is_changing()))
+        c.last.map(|t| {
+            let (h, l) = copy::caption(&t, c.method());
+            (h, l, t.value.is_changing())
+        })
     };
     let slot = row().h(32.0).items_center().justify_center();
     match toss {
-        Some((label, changing)) => slot.child(chip(th, &label, changing)),
+        Some((head, label, changing)) => slot.child(chip(th, &head, &label, changing)),
         None => slot,
     }
 }
 
-/// The result: plain centred text. A changing line adds the word "changing" in the accent.
-fn chip(th: &Theme, label: &str, changing: bool) -> El {
-    let t = |s: String, color| text(s).font(th.t.ui).color(color);
-    let mut r = row()
+/// The caption: quiet, small text that fades in. Only a changing line's label takes the accent.
+fn chip(th: &Theme, head: &str, label: &str, changing: bool) -> El {
+    let t = |s: &str, color| text(s.to_string()).font(th.t.meta).color(color);
+    let label_ink = if changing {
+        th.c.accent
+    } else {
+        th.c.ink_muted
+    };
+    row()
         .key("cast/chip")
         .items_center()
-        .transition(Transition::opacity().combined(Transition::offset(0.0, 6.0)))
-        .transition_motion(th.motion.smooth, th.motion.quick);
-    match (changing, label.strip_suffix(copy::CHANGING_TAG)) {
-        (true, Some(head)) => {
-            r = r
-                .child(t(head.to_string(), th.c.ink_muted))
-                .child(t(copy::CHANGING_TAG.to_string(), th.c.accent));
-        }
-        _ => r = r.child(t(label.to_string(), th.c.ink_muted)),
-    }
-    r
+        .transition(Transition::opacity())
+        .transition_motion(th.motion.smooth, th.motion.quick)
+        .child(t(head, th.c.ink_muted))
+        .child(t(label, label_ink))
 }
 
 fn buttons(th: &Theme, c: &CastScreen) -> El {

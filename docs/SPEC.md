@@ -144,11 +144,11 @@ field inserts a new line and never tosses; ⌘Return (Ctrl+Return off macOS) tos
 - **One toss:**
   1. When the button is pressed, randomness is drawn at that moment for this one line (never
      precomputed).
-  2. Each coin jumps and spins (M-coin-flip) and lands showing its real face, staggered by 70 ms
-     from left to right.
+  2. Each coin jumps and spins (M-coin-flip) and lands showing its real face, with different start
+     delays and heights per coin.
   3. When the last coin lands, the **result chip** appears under the coins: "3 + 2 + 2 = 7 ·
-     Young yang". Old lines add an accent dot and "· changing", for example "2 + 2 + 2 = 6 ·
-     Old yin · changing".
+     young yang". Old lines show the label ("old yin") in the accent, for example "2 + 2 + 2 = 6 ·
+     old yin".
   4. At the same moment the new line draws into the hexagram (M-line-draw). A changing line's
      marker pops in afterwards (M-marker).
 - **Yarrow odds** method: there are no coins. The stage shows a single "stalk bundle" card that
@@ -368,7 +368,7 @@ shown in its tooltip (`.shortcut(..)` on kit buttons).
 ## 9. Accessibility
 
 - Every control has a role and label. Icon-only buttons need `.label(..)`.
-- **Coins:** role "image", label "Coin 1: plain side, 3".
+- **Coins:** role "image", label "Coin 1: solid side, 3".
 - **Hexagram figure:** label "Hexagram 3, Difficulty at the Beginning, Zhūn. Lines from the
   bottom: nine, changing; six; six; six; nine; six." The relating figure is labelled the same
   way, without "changing".

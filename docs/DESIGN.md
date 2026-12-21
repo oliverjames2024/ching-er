@@ -9,7 +9,7 @@ and `demo/kit/*.png`), with a classical reading voice:
 - sans throughout: Inter, with weight and size doing the work a serif would
 - one seal-vermilion accent, reserved for what is *changing*
 
-The hexagram figures and the bronze coin are the personality; everything around them stays
+The hexagram figures and the flat ink coin are the personality; everything around them stays
 restrained.
 
 **Avoid:**
@@ -78,8 +78,6 @@ shadow line that is strongest at the top-left and nearly gone at the bottom-righ
 by eye: render, squint, and reduce until it is only just perceptible. Record the final stop values
 in DECISIONS.md. The angle uses Rune's CSS convention: `0.0` = bottom-to-top, `PI` =
 top-to-bottom, and `3π/4` = toward the bottom-right (verified API, `El::border_linear_gradient`).
-| `coin_hi` / `coin_mid` / `coin_lo` | `#E8C77E` / `#B98B3E` / `#7A5722` | `#D9B46A` / `#A87C35` / `#5E431A` | coin bronze gradient |
-| `coin_ink` | `#5A3F17` | `#3E2B10` | coin inscription and rim |
 | `shadow` | `#3A2A1420` | `#00000066` | elevation shadows |
 
 **Kit mapping:** rune-kit controls (Button, Switch, SegmentedControl, Select, TextInput,
@@ -160,43 +158,32 @@ Base unit 4 pt. Allowed spacing: **2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64**.
 
 ### 5.1 Coin (`components/coin.rs`)
 
-This is a Chinese cash coin: a round bronze disc with a square centre hole.
+A cash coin in the app's flat language: a disc in `ink` (the same token as the figure's yang
+lines, so near-black in light and near-white in dark) with a true square hole cut out with an
+even-odd path, so the page shows through. No gradient, rim, shadow or bronze.
 
-- **Size:** `coin` (96). Two stacked faces of the same size are absolutely positioned at (0, 0)
-  inside a 96×96 container.
-- **Plain face (yang, 3):** a radial gradient `coin_hi` (centre, 30% from the top-left) →
-  `coin_mid` → `coin_lo` at the rim. There's a 3 pt inner rim ring in `coin_ink` at 35% alpha,
-  inset 5 pt, and a raised square rim of 30×30 around the hole, also 35% alpha.
-- **Inscribed face (yin, 2):** the same base, plus a decorative inscription with no text: four
-  small raised marks (rounded 10×4 pt bars, `coin_ink`), placed top/right/bottom/left around
-  the hole, each oriented tangentially. It reads as "the marked side" at a glance, which is all
-  it needs to do.
-- **Square hole:** 22×22, radius 2. Draw it as a `page`-coloured square, or better, punch it out
-  with a vector path (`Shape` with even-odd `FillRule`; see `.reference/rune/examples/shapes`).
-  Prefer the true cut-out if it works, because the coin then shows the background through the
-  hole during flips.
-- **Shadow:** an ellipse under the coin (`e1`-like, blurred) that shrinks to 60% and fades while
-  the coin is in the air.
-- **Flipping (verified approach):** Rune culls faces turned past ±90° about Y (`rotate_y` docs).
-  The coin therefore keeps a cumulative angle θ, and the plain face renders at `rotate_y(θ)`
-  while the inscribed face renders at `rotate_y(θ + π)`. Only the face toward the viewer draws.
-  To land on face F after `n` extra half-turn pairs:
-  `θ_new = θ_old + 2π·n + adjust`, where `adjust ∈ {0, π}` makes `θ_new mod 2π` equal 0 for plain
-  and π for inscribed. Use `rotate_y_motion(motion.coin_flip)`. Each coin gets n = 3 to 5
-  (cosmetic, RANDOMNESS §3). See `docs/reference/spike_main.rs` and
-  `spike-coin-flip-strip.png`.
-- **Jump:** at the same time, `offset(0, −56)` then back to `offset(0, 0)`. This is two
-  retargets, driven by the cast machine (rise on `Flipping` entry with `coin_rise`; fall at 45%
-  of flight via a second wake, or use `Curve`/keyframes if `rune_motion` provides a
-  sequence — check `El::shadow_sequence` / `Sequence` in the api-index). It is staggered 70 ms
-  per coin (`enter_delay` doesn't apply to retargets; delay via per-coin wake times or
-  `AnimExt::delay` on the motion; check `opacity_motion` docs mentioning `AnimExt::delay`).
-- **Landing:** a scale pulse 1.0 → 1.06 → 1.0 with `bouncy`.
-- **Idle (before the first toss):** plain face at 40% opacity, with no hover effect.
-- **Manual mode:** the coin is a button (`role("button")`, label "Coin 1: unset"). A press
-  flips it one half-turn to the next state. The "?" state is a flat disc with the card surface recipe (faint
-  gradient rim, no dashes) and a "?" in `ink_faint`.
-- **Reduced motion:** no spin and no jump. The face content cross-fades (opacity 0 → 1, 0.2 s).
+- **Size:** `coin` (96). Two stacked faces of the same size are absolutely positioned at (0, 0).
+  The square hole is 22 pt.
+- **Yang face (3):** the solid disc with the hole.
+- **Yin face (2):** a ring of 7 pt weight with the hole outlined by a 7 pt square ring (hole still
+  22 pt). Hollow against solid echoes broken against unbroken lines, so the result reads at a
+  glance. `Face::of(Coin)` maps 3 to `Solid` and 2 to `Ring`.
+- **Spin (verified approach):** Rune culls faces turned past ±90° about Y. The coin keeps a
+  cumulative angle θ; the solid face renders at `rotate_y(θ)`, the ring face at
+  `rotate_y(θ + π)`. `θ_new = θ_old + 2π·n + adjust`, `adjust ∈ {0, π}`, n = 1 or 2 full turns
+  (cosmetic, RANDOMNESS §3; "Toss all": 1). Spring `coin_spin`.
+- **Hop:** the coin pops up (`JUMP` 52 pt times a per-coin factor 0.88 / 1.0 / 0.76) and scales to
+  1.1 at the apex for depth, then falls back with a tiny settle bounce (`coin_hop`, bounce 0.2).
+  Rise and fall are two retargets driven by the cast machine. Start delays per coin 30 / 90 / 0 ms
+  (`AnimExt::delay`), so the three never move in lockstep. Total about 0.6 s.
+- **Idle (before the first toss):** the solid face at 30% opacity, no hover effect.
+- **Manual mode:** the coin is a button (`role("button")`, label "Coin 1: unset"). A press turns
+  it to the next face. The unset state is a faint 3 pt ring in `ink_faint` with a "?" in
+  `ink_faint`.
+- **Caption:** after landing, small `meta` text in `ink_muted` fades in under the coins:
+  "3 + 3 + 2 = 8 · young yin". For 6 and 9 only the label ("old yin", "old yang") takes `accent`.
+- **Reduced motion:** no spin, hop or scale. The faces cross-fade (opacity, 0.22 s) and the caption
+  appears.
 
 ### 5.2 Line (`components/line.rs`)
 
@@ -253,8 +240,8 @@ This is a Chinese cash coin: a round bronze disc with a square centre hole.
   wide. A `meta` label "Traditional emphasis" in `ink_muted` sits above the guidance sentence in
   italic 15/24 `ink`, with a small kit `IconButton` (info) and the tooltip text from SPEC
   §4 beside the label.
-- **Result line (cast):** plain centred text under the coins in `ui` `ink_muted`: "3 + 2 + 2 = 7
-  · Young yang". A changing result appends " · changing" in `accent`.
+- **Result line (cast):** plain centred `meta` text under the coins in `ink_muted`: "3 + 2 + 2 = 7
+  · young yang". For a changing result the label ("old yin") is `accent`.
 - **Errors and warnings:** the kit `Callout` component (Danger/Warning variants), never a custom
   box.
 - **History row:** height 52, radius `md`, `hover` overlay. The selected row uses the
@@ -278,8 +265,8 @@ is built.
 | `quick` | (0.22, 0.0) | press feedback, small toggles |
 | `smooth` | (0.42, 0.08) | layout changes, route content, sidebar selection |
 | `bouncy` | (0.55, 0.32) | markers, coin landing pulse |
-| `coin_flip` | (0.95, 0.12) | coin rotate_y |
-| `coin_rise` | (0.45, 0.0) | coin jump up/down |
+| `coin_spin` | (0.44, 0.04) | coin rotate_y (Toss all: 0.30) |
+| `coin_hop` | (0.30, 0.2) | coin jump, apex scale, landing bounce (Toss all: (0.21, 0.15)) |
 | `line_draw` | (0.5, 0.18) | new line entrance |
 | `matched` | (0.65, 0.14) | cast figure → reading figure flight |
 | `calm` | `tok::motion::CALM` | theme colour change (`tx.color_motion`) |
@@ -289,8 +276,8 @@ Named motions (referenced from SPEC as M-*):
 | ID | Description |
 |---|---|
 | M-route | Route content keyed by route; `Transition::opacity().combined(Transition::offset(0.0, 8.0))` enter with `smooth`, exit opacity 0.15 s |
-| M-coin-flip | §5.1; three coins, 70 ms stagger |
-| M-toss-fast | Toss all: `coin_flip` duration ×0.55 and n = 2 to 3 half-turn pairs |
+| M-coin-flip | §5.1; three coins, start delays 30 / 90 / 0 ms, fall at 0.22 s, landed at 0.60 s |
+| M-toss-fast | Toss all: `coin_spin` / `coin_hop` faster, one full turn, landed at 0.40 s |
 | M-line-draw | §5.2 |
 | M-marker | §5.2, `enter_delay(0.18)` + `bouncy` |
 | M-complete-hold | 0.5 s pause, then M-matched |

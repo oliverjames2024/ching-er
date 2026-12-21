@@ -22,10 +22,6 @@ pub struct Tokens {
     pub jade: Color,
     pub selection: Color,
     pub hover: Color,
-    pub coin_hi: Color,
-    pub coin_mid: Color,
-    pub coin_lo: Color,
-    pub coin_ink: Color,
     pub shadow: Color,
 }
 
@@ -51,10 +47,6 @@ fn build_light() -> Tokens {
         jade: c(0x3E7A65),
         selection: c(0xE4E4E1),
         hover: ca(0x0000000A),
-        coin_hi: c(0xE8C77E),
-        coin_mid: c(0xB98B3E),
-        coin_lo: c(0x7A5722),
-        coin_ink: c(0x5A3F17),
         shadow: ca(0x3A2A1420),
     }
 }
@@ -74,10 +66,6 @@ fn build_dark() -> Tokens {
         jade: c(0x73B79D),
         selection: c(0x252528),
         hover: ca(0xFFFFFF0D),
-        coin_hi: c(0xD9B46A),
-        coin_mid: c(0xA87C35),
-        coin_lo: c(0x5E431A),
-        coin_ink: c(0x3E2B10),
         shadow: ca(0x00000066),
     }
 }

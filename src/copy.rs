@@ -26,11 +26,11 @@ pub fn changing_lines_heading() -> &'static str {
     "Changing lines"
 }
 
-/// Accessible label of a coin (SPEC §9): "Coin 1: plain side, 3".
+/// Accessible label of a coin (SPEC §9): "Coin 1: solid side, 3".
 pub fn coin_label(n: u8, face: Coin) -> String {
     let side = match face {
-        Coin::Plain => "plain side",
-        Coin::Inscribed => "inscribed side",
+        Coin::Plain => "solid side",
+        Coin::Inscribed => "ring side",
     };
     format!("Coin {n}: {side}, {}", face.value())
 }
@@ -126,6 +126,25 @@ pub fn chip_text(toss: &iching::Toss, method: iching::CastMethod) -> String {
         s.push_str(CHANGING_TAG);
     }
     s
+}
+
+/// The quiet caption under the coins, split so the label can be inked on its own:
+/// ("3 + 3 + 2 = 8 \u{b7} ", "young yin").
+pub fn caption(toss: &iching::Toss, method: iching::CastMethod) -> (String, String) {
+    use iching::CastMethod::*;
+    let v = toss.value;
+    let head = match (toss.coins, method) {
+        (Some(c), _) => format!(
+            "{} + {} + {} = {} \u{b7} ",
+            c[0].value(),
+            c[1].value(),
+            c[2].value(),
+            v.value()
+        ),
+        (None, YarrowOdds) => format!("Yarrow odds: {} \u{b7} ", v.value()),
+        (None, _) => format!("Line {} \u{b7} ", v.value()),
+    };
+    (head, v.name().to_lowercase())
 }
 
 /// The live sum while manual coins are being set: "3 + ? + 2".
