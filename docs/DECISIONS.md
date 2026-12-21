@@ -26,3 +26,17 @@ Choices made where the spec was silent or inconsistent.
 - **Search scope.** Library search matches number (exact for all-digit queries), English name,
   pinyin and Legge's name. History search matches question, notes, and the primary hexagram's
   number, English name and pinyin (SPEC §2.1 lists no relating-hexagram fields).
+- **Palette is built, not `const`.** `Color::srgb` is not a `const fn`, so `Tokens::light()` /
+  `Tokens::dark()` build once into `OnceLock` statics. All DESIGN §2 values passed the contrast
+  test unchanged; no lightness adjustments were needed.
+- **Kit cache.** `Kit` is not `Send`/`Sync`, so the per-appearance cache is a `thread_local`
+  of `Rc<Kit>` rather than a `OnceLock`.
+- **Figure a11y words.** Primary: "nine, changing; six; ..." names changing lines. Relating:
+  the changed values (seven/eight), no "changing". Plain figures (no cast): "yang"/"yin".
+- **`Settings` in M2.** `state.rs` holds `Settings` (appearance, method, animation, emphasis,
+  text_size) and a one-field `Ui`; the full `Ui` arrives with later milestones.
+- **`#![allow(dead_code)]` in main.rs** until later milestones consume all tokens; remove at M7.
+- **Coin hole** is a chamfered (1.2 pt) polygon rather than a radius-2 arc, and the disc is a
+  120-gon, because SVG-arc compound gradient fills left specks near the highlight.
+- **Extra type token `callout`** (15 pt serif, fixed) for the guidance callout, independent of
+  the reading text size.

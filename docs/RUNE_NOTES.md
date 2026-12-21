@@ -156,3 +156,24 @@ example).
 - Use `rune::memo` / `region` for subtrees that rarely change. Library tiles are good
   candidates.
 - In `main`, call `rune::prewarm_gpu()` first.
+
+## 10. Verified in M2 (visual components)
+
+- ✅ **True cut-out coin:** `Shape::new().fill_path_gradient_with(&path, FillRule::EvenOdd,
+  rune::ShapeGradient::radial(center, radius, stops))` with the outer polygon and the hole as
+  two subpaths in one `Path` (`Path::new().move_to().line_to()...close().move_to()...`). Paint it
+  with `El::shape(shape)` on a sized element (shape coordinates are the element's points). The
+  background shows through the hole in both themes. Prefer polygons: SVG-arc compound gradient
+  fills left specks. `Shape::stroke_svg(d, width, LineCap, colour)` works for rims.
+- ✅ `Color` is linear sRGB internally; `Color::luminance()` is WCAG relative luminance, so
+  contrast = `(max+0.05)/(min+0.05)`. `Color::alpha(a)` sets alpha. `Color::srgb` is not const.
+- ✅ `El::box_shadow(Shadow { x, y, blur, spread, color, inset })`, `rune::Shadow`. Elevation
+  tokens are one `box_shadow` call per layer. Do not put a box shadow on an element with a hole:
+  it fills the hole.
+- ✅ `TextStyle::italic()`, `.features("'tnum' 1")` (const). No uppercase transform: call
+  `.to_uppercase()` on the string.
+- ✅ `El::border_dash(dash, gap)` after `.border(..)` for dashed rings; `El::help(text)` is the
+  tooltip (no kit overlay layer needed); `.role("image").label(..)` on a container labels it.
+- ✅ `El::rotate_y(a)` without motion renders a static mid-flip (0.6 rad looks right).
+- ✅ Absolute children (`.absolute(x, y)`) may overhang the parent (line markers) unclipped.
+- ✅ `--size WxH` on `--snap` for scenes taller than the window.

@@ -26,12 +26,12 @@ Commit at the end of each milestone (`M3: cast screen with coin flip`). Tick box
 - **Done when** `cargo test -p iching` passes and covers every row of TESTING §1.
 
 ## M2: Theme and components
-- [ ] `theme/` tokens (palette, typography, metrics, motion) and `Theme::new(dark, &settings)`
+- [x] `theme/` tokens (palette, typography, metrics, motion) and `Theme::new(dark, &settings)`
       with a cached kit.
-- [ ] Palette contrast test.
-- [ ] `components/line.rs`, `figure.rs`, `coin.rs` (static faces first), `section.rs`,
+- [x] Palette contrast test.
+- [x] `components/line.rs`, `figure.rs`, `coin.rs` (static faces first), `section.rs`,
       `callout.rs`.
-- [ ] A temporary `components` scene showing yang, yin, both changing lines, a figure in each
+- [x] A temporary `components` scene showing yang, yin, both changing lines, a figure in each
       role, both coin faces, a line card and the callout. Review it in light and dark, then
       delete the scene at M7.
 - **Done when** the component snaps match DESIGN §5 in both themes.

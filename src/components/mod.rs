@@ -1,0 +1,7 @@
+//! Reusable app pieces (ARCHITECTURE §1).
+
+pub mod callout;
+pub mod coin;
+pub mod figure;
+pub mod line;
+pub mod section;
