@@ -224,3 +224,12 @@ Choices made where the spec was silent or inconsistent.
 - **Needs a real window:** the native menu bar (order, separators, disabled items, key equivalents,
   cmd-Backspace in a text field), `set_color_scheme` on native chrome, and Reduce Motion with the system
   setting on.
+- **Icon.** The original `assets/icon.svg` was a generic teal "CE" placeholder (kept as
+  `assets/icon-original.svg`). The new icon is a hexagram (Tai, with one vermilion line) on a dark
+  ink rounded square in the macOS 824/1024 template. `assets/AppIcon.icns` is rendered from it
+  (QuickLook render, alpha recovered by black/white matting, `iconutil`); preview in
+  `docs/screens/m8-icon-preview.png`.
+- **Bundle.** `rune bundle` (rune-cli at the pinned rev) from `[package.metadata.rune.bundle]`;
+  ad-hoc signed, not notarised. Minimum macOS 13.0 (Rune's default). No fallback script was needed.
+- **Launch time.** Release build, `process_age` at `on_ready` (after frame 1 is presented):
+  246, 297 and 327 ms. `frame.first.presented` is about 155 ms after the first mark.

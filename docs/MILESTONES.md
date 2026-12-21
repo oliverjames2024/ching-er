@@ -85,14 +85,14 @@ Commit at the end of each milestone (`M3: cast screen with coin flip`). Tick box
   both themes.
 
 ## M8: Release build and bundle
-- [ ] Release build launches in under 500 ms to the first frame (`rune::marks` / `process_age`;
+- [x] Release build launches in under 500 ms to the first frame (`rune::marks` / `process_age`;
       report the number).
-- [ ] App icon from `assets/icon.svg`.
-- [ ] Install `rune-cli` at the pinned rev:
+- [x] App icon from `assets/icon.svg`.
+- [x] Install `rune-cli` at the pinned rev:
       `cargo install --git https://github.com/anomalyco/rune --rev ec0f3e3860c2173ff3ccba5252c31725f17052fa rune-cli`.
       Configure `[package.metadata.rune.bundle]` (bundle id `app.ching-er`, name "Ching-er"; read
       `.reference/rune/crates/rune-cli/README.md` for the keys), then run `rune bundle` to
       produce `.app` and `.dmg`.
-- [ ] Update README.md with a screenshot, how to run, and the sources and credits.
+- [x] Update README.md with a screenshot, how to run, and the sources and credits.
 - **Done when** the `.app` launches from Finder, and casting, reading, history persistence and
   settings all work in the bundled app.

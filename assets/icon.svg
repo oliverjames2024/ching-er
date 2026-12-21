@@ -1,4 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0d9488"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#ffffff">CE</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2E2E33"/>
+      <stop offset="1" stop-color="#151517"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <rect x="101" y="101" width="822" height="822" rx="184" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="2"/>
+  <rect x="282" y="231" width="185" height="62" rx="14" fill="#F2EFE8"/>
+  <rect x="557" y="231" width="185" height="62" rx="14" fill="#F2EFE8"/>
+  <rect x="282" y="331" width="185" height="62" rx="14" fill="#F2EFE8"/>
+  <rect x="557" y="331" width="185" height="62" rx="14" fill="#F2EFE8"/>
+  <rect x="282" y="431" width="185" height="62" rx="14" fill="#F2EFE8"/>
+  <rect x="557" y="431" width="185" height="62" rx="14" fill="#F2EFE8"/>
+  <rect x="282" y="531" width="460" height="62" rx="14" fill="#EA6752"/>
+  <rect x="282" y="631" width="460" height="62" rx="14" fill="#F2EFE8"/>
+  <rect x="282" y="731" width="460" height="62" rx="14" fill="#F2EFE8"/>
 </svg>

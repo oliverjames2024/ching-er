@@ -22,3 +22,13 @@ debug = false
 [profile.release]
 strip = true
 lto = "thin"
+
+[package.metadata.rune.bundle]
+id = "app.ching-er"
+name = "Ching-er"
+version = "0.1.0"
+category = "public.app-category.lifestyle"
+icon = "assets/AppIcon.icns"
+min_macos = "13.0"
+copyright = "Ching-er. Text: James Legge, The Yi King (1882), public domain."
+formats = ["app", "dmg"]
