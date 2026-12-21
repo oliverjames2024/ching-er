@@ -136,3 +136,43 @@ Choices made where the spec was silent or inconsistent.
   the route, history, saved file request and the figure key now.
 - **Extra scene** `reading-open` (both accordions expanded) for review.
 - Figure clicks are a no-op with a TODO until M6.
+
+## M5 and M6 (sidebar, history, library, hexagram page, window shell)
+
+- **Window shell** (`screens/shell.rs`, `screens/pane.rs`): every screen returns a `Pane` (title, optional back
+  button and view switch, actions, page). The shell draws the `sidebar`-toned window, the sidebar, and the raised
+  panel with the fixed 56 pt header; the page scrolls beneath it. The header divider shows once the scroll offset
+  passes 1 pt (`Ui::pane_scrolled`, set by `on_scroll_offset_state`). The panel shadow is light-mode only
+  (`theme::surface::panel`, literals `#00000008` and `#0000000F`). Page padding is now 32/24 pt, 8 top, 48 bottom.
+- **M-route** is a keyed scroll container per route (`pane/page/{route}`) with opacity + 8 pt rise in and a 0.15 s
+  fade out (`Motion::route_exit`). Scroll position therefore resets on every route change.
+- **Sidebar vibrancy:** not used. `system_material` cannot be judged headlessly and the panel layout already has two
+  clear tones, so the sidebar stays the flat `sidebar` token in both themes.
+- **History rows:** the symbol, arrow and relating symbol share a fixed 56 pt lead so titles align, which leaves
+  about 140 pt for the title (it truncates early). The relating symbol is `ui` size in `ink_muted`. Today shows the
+  time, every other group "Mar 4". Readings with equal timestamps keep arrival order (newer later in the vector).
+- **Date groups** live in `iching::labels::date_group` (Previous 7 days = 2 to 7 calendar days ago, local time;
+  a future reading counts as today).
+- **Keyboard:** the list is a `focus_group().focus_follows()`, so ↑/↓ select (and open) as they move; ↓ in the search
+  field enters the first row; Tab leaves the list in one step. ⌫ / Delete on a row asks to delete. ⌘N, ⌘L, ⌘F, ⌘,
+  and ← / → on a hexagram page are in `on_key_capture` until the M7 menus.
+- **Context menu** is Rune's native pop-up (`Tx::popup_menu` at the click point), so tests drive it with
+  `secondary_down/up` and `resolve_popup`. Its items act on the clicked row, not the open reading.
+- **Delete** from the sidebar only moves the route when the deleted reading is the one on screen. The confirm
+  dialog now lives in `screens/dialogs.rs` so it mounts on every route.
+- **Settings gear** opens a placeholder dialog (`Dialog::Settings`) until M7.
+- **Search field clear button** is only added while the field has text (the kit shows it permanently otherwise).
+- **Library grid:** tiles are `row().flex_wrap()` children keyed by number, widths computed so columns exactly fill
+  the width (minimum 132, height 148, gap 12); `directional_focus()` gives 2D arrow navigation. Hover lift is a
+  scale of 1.02 plus an `e2` shadow layer that fades in (`group_opacity`); the dark rim brightening on hover is
+  skipped. The matrix cells use a 1.03 scale only. Matrix headers stack symbol, image and pinyin in the columns (the
+  one-line "☰ Heaven · Qián" is their accessibility label); row headers sit beside the symbol. A small "Lower →" /
+  "Upper ↓" corner caption names the axes.
+- **Library search** also matches Legge's name (SPEC §5), so "kun" shows 2, 3, 47 and 61 (Legge writes 3 as "Kun" and
+  61 as "Kung Fû"). Test 12 asserts that 2 and 47 are present.
+- **Hexagram page:** header holds the back chevron, "‹ ›" icon buttons and the Contrast "Copy for chat"; the page
+  also carries the footer prev/next ghost buttons from SPEC §5. Use-of text is the last row of the Lines card.
+  Copy for chat uses `export::hexagram_chat` (its first line differs from SPEC's heading wording and is covered by
+  snapshot tests).
+- **Scenes** `cast-*` (except `cast-empty`, which shows the empty sidebar) and `reading-*` get a seven-reading
+  backdrop (`scenes/history.rs`).

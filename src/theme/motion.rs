@@ -50,6 +50,8 @@ pub struct Motion {
     pub line_draw: Spring,
     pub matched: Spring,
     pub calm: Spring,
+    /// Route content leaving: a quick fade (M-route).
+    pub route_exit: Spring,
     /// Fade used instead of spatial motion under Reduce Motion (seconds, speed-scaled).
     pub fade_s: f32,
     speed: f32,
@@ -69,6 +71,7 @@ impl Motion {
             line_draw: s(0.5, 0.18),
             matched: s(0.65, 0.14),
             calm: rune::tok::motion::CALM,
+            route_exit: s(0.15, 0.0),
             fade_s: 0.2 / k,
             speed: k,
         }

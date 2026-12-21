@@ -206,3 +206,15 @@ example).
 - ✅ `App::headless_runtime_with_on_ready` runs `on_ready`; `handle.update_if` results apply on the next frame. `App::init(|| ..)` plus `app.handle()` gives state an `AppHandle`.
 - ✅ `rune::task::serve(name, rx, |msg| ControlFlow::Continue(()))` is a single serial worker. `Prefs::at(path)` is what `Prefs::open` uses (`<config>/prefs.json`). `AppDirs::rooted(root, id)`.
 - ✅ `rune::is_headless()` is true for `--snap`, `--script` and listings. `FileDialogOptions { title, file_name, ..FileDialogOptions::new() }.filter("Markdown", &["md"])`.
+
+## 13. Verified in M5 and M6 (shell, sidebar, library)
+
+- ✅ **Native context menu:** `El::on_secondary_press(|s, p: PointerPress, tx| tx.popup_menu(PopupMenu::new().item(PopupItem::new(id, title).enabled(b).destructive(b)).separator(), p, |s, picked: Option<&str>, tx| ..))`. Headless: `rt.secondary_down(x, y); rt.secondary_up(x, y); rt.frame(..)`, then `rt.popup_menu()` (inspect `entries()`) and `rt.resolve_popup(Some(id))`.
+- ✅ **Source list:** `col().role("list").focus_group().focus_follows()` with `focusable(true)` rows (`.focus_selected(on)`): Up/Down move focus and press the row. Arrows clamp at the ends. `rt.key` + `rt.frame` drives it.
+- ✅ `El::directional_focus()` gives 2D arrow navigation by geometry (library grid and matrix).
+- ✅ `tx.focus("input", ..)` finds the first key `input`; to focus a kit `TextInput` use `tx.focus_in("sidebar/search", "input", true)` (scope key, then the inner editor's key). `tx.blur()` drops focus. The kit's boxed `TextInput` has no outline when `.plain()`; `.clear_button()` shows even when empty, so add it only with text.
+- ✅ `TextInput::on_key_preview(|s, e, tx| bool)` sees Escape/Down before the editor.
+- ✅ `El::on_scroll_offset_state(|s, ScrollPos, tx| ..)` (`pos.offset[1]`) drives the header divider. `El::clip_soft(0.0)` clips the panel's contents to its radius.
+- ✅ `El::flex_wrap()` on a `row()` wraps keyed tiles; with `.motion(spring)` on each tile and a `Transition::opacity().combined(Transition::scale(0.96))` they reflow and fade as a filter changes.
+- ✅ `El::group_opacity(rest, hovered)` + `hover_group()` on the parent fades an `e2` shadow layer in on hover; `hover_scale(1.02)` lifts the tile.
+- ✅ Native shadows: the `panel` recipe is two `box_shadow` layers. `window_drag()` on the sidebar and the pane header; kit buttons inside still press.

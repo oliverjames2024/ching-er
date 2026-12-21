@@ -13,7 +13,7 @@ use std::rc::Rc;
 
 pub use motion::Motion;
 pub use palette::Tokens;
-pub use surface::card;
+pub use surface::{card, panel};
 pub use typography::Typography;
 
 /// Everything a view needs to style itself. Cheap to build: tokens are `Copy` and the kit is

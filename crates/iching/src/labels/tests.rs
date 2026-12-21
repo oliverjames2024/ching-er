@@ -83,3 +83,31 @@ fn civil_edge_cases() {
     assert_eq!(noon.time(), "12:00 PM");
     assert_eq!(Civil::from_ms(0, 0).time(), "12:00 AM");
 }
+
+#[test]
+fn date_groups_follow_local_days() {
+    let day = |d: u8, h: u8| {
+        let c = Civil {
+            year: 2027,
+            month: 3,
+            day: d,
+            weekday: 0,
+            hour: h,
+            minute: 0,
+        };
+        (c.day_number() * 86_400 + h as i64 * 3600) * 1000
+    };
+    let now = day(10, 9);
+    let g = |d, h| date_group(now, day(d, h), 0);
+    assert_eq!(g(10, 0), DateGroup::Today);
+    assert_eq!(g(11, 5), DateGroup::Today, "future counts as today");
+    assert_eq!(g(9, 23), DateGroup::Yesterday);
+    assert_eq!(g(8, 12), DateGroup::Previous7);
+    assert_eq!(g(3, 0), DateGroup::Previous7, "seven days back");
+    assert_eq!(g(2, 23), DateGroup::Earlier);
+    // The offset moves midnight: 23:30 UTC on the 9th is already the 10th at +1 h.
+    assert_eq!(
+        date_group(now, day(9, 23) + 1_800_000, 3600),
+        DateGroup::Today
+    );
+}

@@ -3,12 +3,13 @@
 use crate::actions;
 use crate::components::toast;
 use crate::scenes;
-use crate::screens::{cast, reading, sidebar};
+use crate::screens::pane::Pane;
+use crate::screens::{cast, dialogs, hexagram, library, reading, shell};
 use crate::state::{Route, Ui};
 use crate::store::{self, Store};
 use crate::theme::Theme;
 use iching::CastMethod;
-use rune::{Anim, App, AppSpec, Cx, El, Key, KeyEvent, Tx, row};
+use rune::{App, AppSpec, Cx, El, Key, KeyEvent, Tx};
 
 pub fn spec() -> AppSpec<Ui> {
     AppSpec {
@@ -43,18 +44,15 @@ pub fn view(ui: &Ui, cx: &mut Cx<Ui>) -> El {
     ui.reduced_motion.set(cx.is_reduced_motion());
     let th = Theme::new(cx.system_dark(), &ui.settings).with_reduced_motion(cx.is_reduced_motion());
     let mut layer = Vec::new();
-    let content = match &ui.route {
-        Route::Cast => cast::view(ui, cx, &th, &mut layer),
-        Route::Reading(id) => reading::view(ui, cx, &th, id, &mut layer),
-        Route::Components => scenes::components(&th),
+    let pane = match &ui.route {
+        Route::Cast => cast::pane(ui, cx, &th, &mut layer),
+        Route::Reading(id) => reading::pane(ui, &th, id, &mut layer),
+        Route::Library => library::pane(ui, cx, &th),
+        Route::Hexagram(n) => hexagram::pane(ui, &th, *n),
+        Route::Components => Pane::new("components", "Components", scenes::components(&th)),
     };
-    let body = row()
-        .w_full()
-        .h_full()
-        .fill(th.c.page)
-        .hover_motion_within(Anim::INSTANT, Anim::INSTANT)
-        .child(sidebar::sidebar(&th))
-        .child(content);
+    let body = shell::window(ui, cx, &th, pane);
+    dialogs::mount(ui, &th, &mut layer);
     layer.extend(toast::region(ui, &th));
     rune_kit::root(body, layer)
 }
@@ -83,7 +81,39 @@ fn on_key(ui: &mut Ui, e: &KeyEvent, tx: &mut Tx) -> bool {
 /// Window-wide chords, heard before the focused control (a focused button or text field would
 /// otherwise take ⌘C for itself).
 fn capture(ui: &mut Ui, e: &KeyEvent, tx: &mut Tx) -> bool {
-    matches!(ui.route, Route::Reading(_)) && reading_key(ui, e, tx)
+    if ui.dialog.is_some() {
+        return false;
+    }
+    nav_key(ui, e, tx) || matches!(ui.route, Route::Reading(_)) && reading_key(ui, e, tx)
+}
+
+/// Navigation: ⌘N new reading, ⌘L library, ⌘F search, ⌘, settings, and ← / → between
+/// hexagram pages (not while a text field has focus).
+fn nav_key(ui: &mut Ui, e: &KeyEvent, tx: &mut Tx) -> bool {
+    let plain = !e.mods.shift && !e.mods.alt;
+    if is_chord(e, 'n') && plain {
+        actions::new_reading(ui);
+    } else if is_chord(e, 'l') && plain {
+        actions::open_library(ui);
+    } else if is_chord(e, 'f') && plain {
+        actions::focus_search(tx);
+    } else if is_chord(e, ',') && plain {
+        actions::open_settings(ui);
+    } else if matches!(ui.route, Route::Hexagram(_))
+        && !tx.text_focused()
+        && !e.mods.cmd
+        && !e.mods.alt
+        && !e.mods.shift
+    {
+        match e.key {
+            Key::Left => actions::step_hexagram(ui, -1),
+            Key::Right => actions::step_hexagram(ui, 1),
+            _ => return false,
+        }
+    } else {
+        return false;
+    }
+    true
 }
 
 /// Is this ⌘ + `c` (any shift/alt state is checked by the caller)?

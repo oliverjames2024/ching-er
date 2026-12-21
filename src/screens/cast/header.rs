@@ -24,7 +24,8 @@ fn id(m: CastMethod) -> &'static str {
     }
 }
 
-pub fn header(ui: &Ui, th: &Theme, layer: &mut Vec<El>) -> El {
+/// The pane header's actions: the method select and Start over (plus the confirm dialog).
+pub fn actions(ui: &Ui, th: &Theme, layer: &mut Vec<El>) -> Vec<El> {
     let c = &ui.cast;
     let locked = !c.partial.is_empty();
     let options: Vec<SelectOption> = METHODS
@@ -53,14 +54,10 @@ pub fn header(ui: &Ui, th: &Theme, layer: &mut Vec<El>) -> El {
         .build(&th.kit)
         .key("cast/start-over");
     confirm(ui, th, layer);
-    row()
-        .key("cast/header")
-        .w_full()
-        .justify_end()
-        .items_center()
-        .gap(metrics::SPACE[4])
-        .child(select.build(&th.kit, layer).key("cast/method-select"))
-        .child(start_over)
+    vec![
+        select.build(&th.kit, layer).key("cast/method-select"),
+        start_over,
+    ]
 }
 
 fn confirm(ui: &Ui, th: &Theme, layer: &mut Vec<El>) {

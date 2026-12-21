@@ -4,9 +4,22 @@ use super::palette::Tokens;
 use rune::{Color, Shadow};
 
 pub const SIDEBAR_W: f32 = 248.0;
-pub const PAGE_PAD_X: f32 = 48.0;
+/// Page padding inside the content panel (DESIGN §7).
+pub const PAGE_PAD_X: f32 = 32.0;
 pub const PAGE_PAD_X_NARROW: f32 = 24.0;
-pub const PAGE_PAD_TOP: f32 = 40.0;
+pub const PAGE_PAD_TOP: f32 = 8.0;
+pub const PAGE_PAD_BOTTOM: f32 = 48.0;
+/// Fixed pane header height, and the margin around the raised content panel.
+pub const PANE_HEADER_H: f32 = 56.0;
+pub const PANE_PAD_X: f32 = 24.0;
+pub const PANEL_MARGIN: f32 = 8.0;
+/// Where the sidebar content starts, below the traffic lights.
+pub const SIDEBAR_TOP: f32 = 40.0;
+pub const SIDEBAR_PAD: f32 = 8.0;
+/// Library tile (SPEC §5): minimum width, height and the gap between tiles.
+pub const TILE_W: f32 = 132.0;
+pub const TILE_H: f32 = 148.0;
+pub const TILE_GAP: f32 = 12.0;
 pub const READING_MAX_W: f32 = 720.0;
 pub const CAST_MAX_W: f32 = 880.0;
 pub const SECTION_GAP: f32 = 32.0;

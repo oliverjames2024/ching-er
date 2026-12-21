@@ -72,6 +72,9 @@ impl Default for Settings {
 pub enum Route {
     Cast,
     Reading(ReadingId),
+    Library,
+    /// A hexagram's page, 1..=64 (`Ui::back` says where its back button goes).
+    Hexagram(u8),
     /// Temporary components gallery, removed at M7.
     Components,
 }
@@ -80,6 +83,23 @@ pub enum Route {
 pub enum Dialog {
     ConfirmStartOver,
     ConfirmDelete(ReadingId),
+    /// A placeholder until the real dialog arrives in M7.
+    Settings,
+}
+
+/// The library's two views (SPEC §5).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LibraryMode {
+    #[default]
+    KingWen,
+    Matrix,
+}
+
+/// The two search fields: the sidebar's (history) and the library's (hexagrams).
+#[derive(Default)]
+pub struct SearchState {
+    pub sidebar: TextEdit,
+    pub library: TextEdit,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -153,6 +173,12 @@ pub struct Ui {
     pub cast: CastScreen,
     pub history: History,
     pub selected: Option<ReadingId>,
+    /// Where the hexagram page's back button goes.
+    pub back: Option<Route>,
+    pub search: SearchState,
+    pub library_mode: LibraryMode,
+    /// The page under the pane header has scrolled (the header's divider shows).
+    pub pane_scrolled: bool,
     pub settings: Settings,
     pub dialog: Option<Dialog>,
     pub method_picker: SelectState,
@@ -199,6 +225,10 @@ impl Ui {
                 status,
             },
             selected: None,
+            back: None,
+            search: SearchState::default(),
+            library_mode: LibraryMode::default(),
+            pane_scrolled: false,
             settings,
             dialog: None,
             method_picker: SelectState::default(),

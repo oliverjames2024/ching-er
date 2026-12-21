@@ -5,22 +5,18 @@ mod header;
 pub mod machine;
 mod stage;
 
+use super::pane::Pane;
 use crate::actions;
 use crate::copy;
 use crate::state::Ui;
 use crate::theme::{Theme, metrics, surface::surface};
-use rune::{Cx, El, ScrollSpec, col, row, text};
+use rune::{Cx, El, col, row, text};
 use rune_kit::{Button, ButtonVariant, Callout, CalloutVariant, TextArea};
 
 const SP: [f32; 12] = metrics::SPACE;
 
-pub fn view(ui: &Ui, cx: &Cx<Ui>, th: &Theme, layer: &mut Vec<El>) -> El {
+pub fn pane(ui: &Ui, cx: &Cx<Ui>, th: &Theme, layer: &mut Vec<El>) -> Pane {
     let narrow = cx.window_size().0 < 980.0;
-    let pad = if narrow {
-        metrics::PAGE_PAD_X_NARROW
-    } else {
-        metrics::PAGE_PAD_X
-    };
     let figure = col()
         .w(240.0)
         .items_center()
@@ -44,33 +40,21 @@ pub fn view(ui: &Ui, cx: &Cx<Ui>, th: &Theme, layer: &mut Vec<El>) -> El {
         .w_full()
         .max_w(metrics::CAST_MAX_W)
         .gap(SP[8])
-        .child(header::header(ui, th, layer))
         .child(question(ui, th));
     if let Some(msg) = &ui.cast.random_error {
         content = content.child(error_callout(th, msg));
     }
     content = content.child(work);
-    col()
+    let page = col()
         .key("cast/page")
         .focusable(true)
         .focus_ring(0.0, 0.0, th.c.page.alpha(0.0))
-        .grow(1.0)
-        .min_w(0.0)
-        .h_full()
-        .child(
-            col()
-                .w_full()
-                .grow(1.0)
-                .min_h(0.0)
-                .items_center()
-                .px(pad)
-                .pt(metrics::PAGE_PAD_TOP)
-                .pb(SP[9])
-                .scroll(ScrollSpec {
-                    stick_bottom: false,
-                })
-                .child(content),
-        )
+        .w_full()
+        .items_center()
+        .child(content);
+    let mut pane = Pane::new("cast", copy::PANE_CAST, page);
+    pane.actions = header::actions(ui, th, layer);
+    pane
 }
 
 fn question(ui: &Ui, th: &Theme) -> El {

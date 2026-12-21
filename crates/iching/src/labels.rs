@@ -167,5 +167,28 @@ pub fn long_datetime(ms: i64, utc_offset_secs: i32) -> String {
     format!("{}, {}", c.long_date(), c.time())
 }
 
+/// The history list's date groups (SPEC §2.1), newest first.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum DateGroup {
+    Today,
+    Yesterday,
+    /// Two to seven days ago.
+    Previous7,
+    Earlier,
+}
+
+/// The group of a reading made at `then_ms`, seen at `now_ms`, both in the same UTC offset.
+/// A reading from the future counts as today.
+pub fn date_group(now_ms: i64, then_ms: i64, utc_offset_secs: i32) -> DateGroup {
+    let today = Civil::from_ms(now_ms, utc_offset_secs).day_number();
+    let then = Civil::from_ms(then_ms, utc_offset_secs).day_number();
+    match today - then {
+        ..=0 => DateGroup::Today,
+        1 => DateGroup::Yesterday,
+        2..=7 => DateGroup::Previous7,
+        _ => DateGroup::Earlier,
+    }
+}
+
 #[cfg(test)]
 mod tests;

@@ -1,7 +1,9 @@
 //! Headless app tests (TESTING §2): the real app, driven through Rune's `Runtime`.
 
 mod cast;
+mod library;
 mod reading;
+mod sidebar;
 
 use crate::app;
 use crate::state::Ui;

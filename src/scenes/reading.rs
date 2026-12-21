@@ -9,7 +9,7 @@ use iching::{CastMethod, LineValue, Reading, ReadingId, SeededRandom, Toss, expo
 /// 2027-03-04 09:41:00 UTC.
 pub const NOW_MS: i64 = 1_804_153_260_000;
 
-fn id(n: u32) -> ReadingId {
+pub fn id(n: u32) -> ReadingId {
     ReadingId(format!("{n:032x}"))
 }
 

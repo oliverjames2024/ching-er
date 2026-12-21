@@ -60,17 +60,17 @@ Commit at the end of each milestone (`M3: cast screen with coin flip`). Tick box
   path), and tests 2, 9, 10 and 16 pass.
 
 ## M5: Sidebar and history
-- [ ] Sidebar layout with traffic lights, nav rows, search, grouped history list, selection,
+- [x] Sidebar layout with traffic lights, nav rows, search, grouped history list, selection,
       keyboard navigation, context menu, empty states.
-- [ ] A new reading row slides in at the top.
-- [ ] Scene `history-many`.
+- [x] A new reading row slides in at the top.
+- [x] Scene `history-many`.
 - **Done when** the scenes look right and search behaves per SPEC §2.1.
 
 ## M6: Library and hexagram detail
-- [ ] Grid (King Wen), trigram matrix, search with M-filter, tile hover lift, keyboard focus
+- [x] Grid (King Wen), trigram matrix, search with M-filter, tile hover lift, keyboard focus
       group.
-- [ ] Detail screen with prev/next and back routing.
-- [ ] Scenes `library*` and `hexagram-3`. Test 12.
+- [x] Detail screen with prev/next and back routing.
+- [x] Scenes `library*` and `hexagram-3`. Test 12.
 - **Done when** all 64 tiles render correctly and the matrix headers are right (spot-check: row
   ☵ Water above × column ☳ Thunder below = 3).
 

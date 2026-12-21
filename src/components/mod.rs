@@ -3,6 +3,7 @@
 pub mod callout;
 pub mod coin;
 pub mod figure;
+pub mod icons;
 pub mod line;
 pub mod section;
 pub mod toast;

@@ -1,0 +1,192 @@
+//! A hexagram's page (SPEC §5): the figure and names, the text, all six lines, and the previous
+//! and next hexagrams.
+
+use super::pane::{Pane, stagger};
+use crate::actions;
+use crate::components::figure::{FigureRole, figure, lines_from_bits};
+use crate::components::section::{RowFlags, group, line_row, section, text_row, use_of_row};
+use crate::copy;
+use crate::state::{Route, Ui};
+use crate::theme::{Theme, metrics};
+use iching::{Hexagram, labels};
+use rune::{El, Tx, col, el, row, text};
+use rune_kit::{Button, ButtonVariant, IconButton, IconButtonVariant, glyphs};
+
+pub fn pane(ui: &Ui, th: &Theme, n: u8) -> Pane {
+    let lib = ui.lib;
+    let h = lib.hexagram(n);
+    let k = &th.kit;
+    let from_library = !matches!(actions::back_target(ui), Route::Reading(_));
+    let mut blocks: Vec<(&str, El)> = vec![
+        ("names", names(ui, th, h)),
+        (
+            "text",
+            group(
+                th,
+                vec![
+                    text_row(th, copy::JUDGMENT, &h.judgment, false),
+                    text_row(th, copy::IMAGE, &h.image, false),
+                ],
+            ),
+        ),
+        ("lines", lines(th, h)),
+        (
+            "footer",
+            footer(
+                th,
+                lib.hexagram(actions::wrap_hexagram(n, -1)),
+                lib.hexagram(actions::wrap_hexagram(n, 1)),
+            ),
+        ),
+    ];
+    let mut page = col()
+        .key(format!("hexagram/{n}"))
+        .w_full()
+        .max_w(metrics::READING_MAX_W)
+        .pt(metrics::SPACE[5])
+        .gap(metrics::SECTION_GAP);
+    for (i, (name, b)) in blocks.drain(..).enumerate() {
+        page = page.child(stagger(b.key(format!("hexagram/{name}")), i));
+    }
+    let mut pane = Pane::new(
+        format!("hexagram/{n}"),
+        copy::hexagram_title(n, &h.pinyin),
+        page,
+    );
+    pane.lead = Some(
+        IconButton::new(&glyphs::CHEVRON_LEFT)
+            .variant(IconButtonVariant::Ghost)
+            .label(copy::back_to(from_library))
+            .help(copy::back_to(from_library))
+            .on_press(actions::go_back)
+            .build(k)
+            .key("hexagram/back"),
+    );
+    pane.actions = vec![
+        IconButton::new(&glyphs::CHEVRON_LEFT)
+            .variant(IconButtonVariant::Ghost)
+            .label(copy::PREVIOUS_HEXAGRAM)
+            .help(copy::PREVIOUS_HEXAGRAM)
+            .shortcut("\u{2190}")
+            .on_press(|ui: &mut Ui| actions::step_hexagram(ui, -1))
+            .build(k)
+            .key("hexagram/prev"),
+        IconButton::new(&glyphs::CHEVRON_RIGHT)
+            .variant(IconButtonVariant::Ghost)
+            .label(copy::NEXT_HEXAGRAM)
+            .help(copy::NEXT_HEXAGRAM)
+            .shortcut("\u{2192}")
+            .on_press(|ui: &mut Ui| actions::step_hexagram(ui, 1))
+            .build(k)
+            .key("hexagram/next"),
+        Button::new(copy::COPY_FOR_CHAT)
+            .variant(ButtonVariant::Contrast)
+            .on_press(|ui: &mut Ui, tx: &mut Tx| actions::copy_hexagram(ui, tx))
+            .build(k)
+            .key("hexagram/copy"),
+    ];
+    pane
+}
+
+/// The large figure beside the number, symbol, names and trigram caption.
+fn names(ui: &Ui, th: &Theme, h: &Hexagram) -> El {
+    let c = &th.c;
+    let fig = figure(
+        th,
+        &lines_from_bits(h.bits),
+        FigureRole::Plain,
+        metrics::FIG_LG,
+        &h.number.to_string(),
+        Some(h),
+    );
+    let text_col = col()
+        .grow(1.0)
+        .min_w(0.0)
+        .gap(metrics::SPACE[2])
+        .child(
+            row()
+                .items_center()
+                .gap(metrics::SPACE[4])
+                .child(
+                    text(h.symbol.clone())
+                        .font(th.t.symbol_display)
+                        .color(c.ink),
+                )
+                .child(
+                    text(copy::number_pinyin(h.number, &h.pinyin))
+                        .font(th.t.headline)
+                        .color(c.ink_muted),
+                ),
+        )
+        .child(
+            text(h.english.clone())
+                .font(th.t.display)
+                .color(c.ink)
+                .wrap()
+                .w_full(),
+        )
+        .child(
+            text(copy::legge(&h.legge_name))
+                .font(th.t.ui)
+                .color(c.ink_muted),
+        )
+        .child(
+            text(labels::trigram_caption(ui.lib, h))
+                .font(th.t.ui)
+                .color(c.ink_muted),
+        );
+    row()
+        .w_full()
+        .items_center()
+        .gap(metrics::SPACE[9])
+        .child(el().w(metrics::FIG_LG).child(fig))
+        .child(text_col)
+}
+
+/// All six lines, top line first as in the book, then the use-of text for 1 and 2.
+fn lines(th: &Theme, h: &Hexagram) -> El {
+    let mut rows: Vec<El> = (1..=6u8)
+        .rev()
+        .map(|pos| {
+            let yang = h.bits.line(pos);
+            let value = if yang {
+                iching::LineValue::YoungYang
+            } else {
+                iching::LineValue::YoungYin
+            };
+            line_row(
+                th,
+                value,
+                &labels::line_label(yang, pos),
+                &h.lines[pos as usize - 1],
+                RowFlags::default(),
+            )
+        })
+        .collect();
+    if let Some(u) = &h.use_of {
+        rows.push(use_of_row(th, &copy::use_of_title(h.number), u, false));
+    }
+    section(th, copy::LINES_HEADING, rows)
+}
+
+/// "‹ 2 Kūn" and "4 Méng ›".
+fn footer(th: &Theme, prev: &Hexagram, next: &Hexagram) -> El {
+    let k = &th.kit;
+    row()
+        .w_full()
+        .justify_between()
+        .child(
+            Button::new(copy::prev_label(prev.number, &prev.pinyin))
+                .variant(ButtonVariant::Ghost)
+                .on_press(|ui: &mut Ui| actions::step_hexagram(ui, -1))
+                .build(k)
+                .key("hexagram/foot-prev"),
+        )
+        .child(
+            Button::new(copy::next_label(next.number, &next.pinyin))
+                .variant(ButtonVariant::Ghost)
+                .on_press(|ui: &mut Ui| actions::step_hexagram(ui, 1))
+                .build(k)
+                .key("hexagram/foot-next"),
+        )
+}

@@ -1,5 +1,6 @@
 //! Headless fixture scenes (TESTING §3). The `components` scene is temporary (removed at M7).
 
+pub mod history;
 pub mod reading;
 
 use crate::components::callout::callout;
@@ -188,7 +189,7 @@ pub const SCENES: &[Scene] = &[
     ("components", |ui| ui.route = Route::Components),
     ("cast-empty", |ui| seed(ui)),
     ("cast-three", |ui| {
-        seed(ui);
+        history::backdrop(ui);
         ui.cast.question.replace_text("Should I take the new job?");
         place(
             ui,
@@ -200,7 +201,7 @@ pub const SCENES: &[Scene] = &[
         );
     }),
     ("cast-manual", |ui| {
-        seed(ui);
+        history::backdrop(ui);
         method(ui, CastMethod::Manual);
         place(ui, &[(false, true, true)]);
         ui.cast.cycle_manual(0);
@@ -208,23 +209,49 @@ pub const SCENES: &[Scene] = &[
         ui.cast.cycle_manual(1);
     }),
     ("cast-yarrow", |ui| {
-        seed(ui);
+        history::backdrop(ui);
         method(ui, CastMethod::YarrowOdds);
         for v in [iching::LineValue::OldYang, iching::LineValue::YoungYin] {
             ui.cast.place(Toss::from_value(v));
         }
     }),
     ("cast-random-error", |ui| {
-        seed(ui);
+        history::backdrop(ui);
         ui.cast.random_error = Some(iching::RandomError("getentropy failed".into()).to_string());
     }),
-    ("reading-none", reading::none),
-    ("reading-one", reading::one),
-    ("reading-two", reading::two),
-    ("reading-four", reading::four),
-    ("reading-six-qian", reading::six_qian),
-    ("reading-copied", reading::copied),
-    ("reading-open", reading::all_open),
+    ("reading-none", |ui| {
+        history::backdrop(ui);
+        reading::none(ui);
+    }),
+    ("reading-one", |ui| {
+        history::backdrop(ui);
+        reading::one(ui);
+    }),
+    ("reading-two", |ui| {
+        history::backdrop(ui);
+        reading::two(ui);
+    }),
+    ("reading-four", |ui| {
+        history::backdrop(ui);
+        reading::four(ui);
+    }),
+    ("reading-six-qian", |ui| {
+        history::backdrop(ui);
+        reading::six_qian(ui);
+    }),
+    ("reading-copied", |ui| {
+        history::backdrop(ui);
+        reading::copied(ui);
+    }),
+    ("reading-open", |ui| {
+        history::backdrop(ui);
+        reading::all_open(ui);
+    }),
+    ("history-many", history::many),
+    ("library", history::library),
+    ("library-matrix", history::library_matrix),
+    ("library-search", history::library_search),
+    ("hexagram-3", history::hexagram_3),
 ];
 
 fn seed(ui: &mut Ui) {

@@ -43,6 +43,7 @@ fn six_tosses_complete_a_reading() {
     assert_eq!(rt.state.selected, Some(id.clone()));
     assert!(rt.find(&format!("fig/primary/{}", id.0)).is_some());
     assert!(rt.find("reading/copy").is_some());
+    assert!(rt.find(&format!("history/row/{}", id.0)).is_some());
     assert_eq!(rt.state.persist.requested, 1, "saved once on completion");
 }
 

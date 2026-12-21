@@ -3,13 +3,11 @@
 use super::Ctx;
 use crate::actions;
 use crate::copy;
-use crate::state::{Dialog, Ui};
+use crate::state::Ui;
 use crate::theme::{Theme, metrics};
 use iching::labels::Civil;
 use rune::{El, Icon, Tx, col, row, text};
-use rune_kit::{
-    Button, ButtonVariant, Dialog as KitDialog, IconButton, IconButtonVariant, Menu, MenuItem,
-};
+use rune_kit::{Button, ButtonVariant, IconButton, IconButtonVariant, Menu, MenuItem};
 
 /// Three dots, in the kit's own icon format.
 static MORE: Icon = Icon {
@@ -18,7 +16,7 @@ static MORE: Icon = Icon {
     body: r#"<circle cx="3.5" cy="8" r="1.25" fill="currentColor"/><circle cx="8" cy="8" r="1.25" fill="currentColor"/><circle cx="12.5" cy="8" r="1.25" fill="currentColor"/>"#,
 };
 
-pub fn header(ctx: &Ctx, layer: &mut Vec<El>) -> El {
+pub fn header(ctx: &Ctx) -> El {
     let (th, r) = (ctx.th, ctx.r);
     let question = r.question.trim();
     let title = if question.is_empty() {
@@ -45,22 +43,16 @@ pub fn header(ctx: &Ctx, layer: &mut Vec<El>) -> El {
                 .color(th.c.jade),
         );
     }
-    let titles = col()
-        .grow(1.0)
-        .min_w(0.0)
-        .gap(metrics::SPACE[3])
-        .child(title.wrap().w_full().key("reading/title"))
-        .child(meta);
-    row()
+    col()
         .key("reading/header")
         .w_full()
-        .items_start()
-        .gap(metrics::SPACE[6])
-        .child(titles)
-        .child(actions(ctx.ui, th, !question.is_empty(), layer))
+        .gap(metrics::SPACE[3])
+        .child(title.wrap().w_full().key("reading/title"))
+        .child(meta)
 }
 
-fn actions(ui: &Ui, th: &Theme, has_question: bool, layer: &mut Vec<El>) -> El {
+/// The pane header's actions: Copy for chat (the one primary), Export, and the overflow menu.
+pub fn actions(ui: &Ui, th: &Theme, has_question: bool, layer: &mut Vec<El>) -> Vec<El> {
     let k = &th.kit;
     let copy_btn = Button::new(copy::COPY_FOR_CHAT)
         .variant(ButtonVariant::Contrast)
@@ -103,43 +95,5 @@ fn actions(ui: &Ui, th: &Theme, has_question: bool, layer: &mut Vec<El>) -> El {
                 .on_select(|s: &mut Ui| actions::request_delete(s)),
         )
         .build(k, layer);
-    row()
-        .shrink()
-        .items_center()
-        .gap(metrics::SPACE[2])
-        .child(copy_btn)
-        .child(export_btn)
-        .child(menu)
-}
-
-/// "Delete this reading?" (SPEC §6).
-pub fn confirm_delete(ui: &Ui, th: &Theme, layer: &mut Vec<El>) {
-    let k = &th.kit;
-    let buttons = row()
-        .w_full()
-        .padding(metrics::SPACE[5])
-        .gap(metrics::SPACE[3])
-        .justify_end()
-        .child(
-            Button::new(copy::CANCEL)
-                .variant(ButtonVariant::Ghost)
-                .on_press(actions::cancel_dialog)
-                .build(k)
-                .key("reading/delete-cancel"),
-        )
-        .child(
-            Button::new(copy::DELETE)
-                .variant(ButtonVariant::Danger)
-                .on_press(actions::confirm_delete)
-                .build(k)
-                .key("reading/delete-confirm"),
-        );
-    KitDialog::new("reading-delete", copy::DELETE_TITLE)
-        .description(copy::DELETE_BODY)
-        .width(400.0)
-        .fit()
-        .open(matches!(ui.dialog, Some(Dialog::ConfirmDelete(_))))
-        .on_close(actions::cancel_dialog)
-        .child(buttons)
-        .build(k, layer);
+    vec![copy_btn, export_btn, menu]
 }

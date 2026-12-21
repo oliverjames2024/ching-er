@@ -2,8 +2,10 @@
 //! its caption (SPEC §4). With no changing lines there is only the primary figure.
 
 use super::Ctx;
+use crate::actions;
 use crate::components::figure::{FigureRole, figure, figure_height};
 use crate::copy;
+use crate::state::Ui;
 use crate::theme::{Theme, metrics};
 use iching::{Hexagram, Library, labels};
 use rune::{Align, El, TextStyle, col, el, icon, row, text};
@@ -17,7 +19,6 @@ const ARROW_W: f32 = 56.0;
 pub fn figures(ctx: &Ctx) -> El {
     let (th, r) = (ctx.th, ctx.r);
     let values = r.tosses.map(|t| t.value);
-    // TODO(M6): clicking a figure opens `Hexagram(n)` once the detail route exists.
     let primary = figure(
         th,
         &values,
@@ -58,6 +59,17 @@ pub fn figures(ctx: &Ctx) -> El {
     line
 }
 
+/// Clicking a figure opens that hexagram's page.
+fn open_on_press(fig: El, n: u8) -> El {
+    el().key(format!("reading/open/{n}"))
+        .role("button")
+        .label(copy::open_hexagram(n))
+        .focusable(true)
+        .focus_ring_radius(metrics::RADIUS_MD)
+        .on_press(move |ui: &mut Ui| actions::open_hexagram(ui, n))
+        .child(fig)
+}
+
 /// ⟶ in accent, centred on the height of the figures.
 fn arrow(th: &Theme) -> El {
     col()
@@ -83,7 +95,7 @@ fn column(ctx: &Ctx, hex: &Hexagram, fig: El) -> El {
     col()
         .w(COLUMN_W)
         .items_center()
-        .child(fig)
+        .child(open_on_press(fig, hex.number))
         .child(
             row()
                 .items_center()

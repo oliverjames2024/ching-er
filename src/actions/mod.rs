@@ -1,8 +1,10 @@
 //! Every state mutation as a plain function (ARCHITECTURE §3). Views only wire handlers to these,
 //! so tests call them directly too.
 
+mod nav;
 mod reading;
 
+pub use nav::*;
 pub use reading::*;
 
 use crate::screens::cast::machine::{Effect, Event, Phase, step};

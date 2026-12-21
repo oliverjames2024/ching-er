@@ -210,3 +210,93 @@ pub fn use_of_title(hexagram: u8) -> String {
 pub fn number_pinyin(number: u8, pinyin: &str) -> String {
     format!("{number} \u{b7} {pinyin}")
 }
+
+// ---- Sidebar (SPEC §2.1) ----
+
+pub const NEW_READING: &str = "New reading";
+pub const NEW_READING_KEYS: &str = "\u{2318}N";
+pub const LIBRARY: &str = "Library";
+pub const LIBRARY_KEYS: &str = "\u{2318}L";
+pub const SETTINGS: &str = "Settings";
+pub const SETTINGS_KEYS: &str = "\u{2318},";
+pub const SEARCH_READINGS: &str = "Search readings";
+pub const SEARCH_KEYS: &str = "\u{2318}F";
+pub const HISTORY_EMPTY: &str = "Your readings will appear here.";
+pub const DELETE_MENU: &str = "Delete\u{2026}";
+pub const SETTINGS_SOON: &str = "Settings arrive in the next update.";
+pub const DONE: &str = "Done";
+
+pub fn no_matches(query: &str) -> String {
+    format!("No readings match \u{201c}{}\u{201d}.", query.trim())
+}
+
+pub fn group_title(g: iching::labels::DateGroup) -> &'static str {
+    use iching::labels::DateGroup::*;
+    match g {
+        Today => "Today",
+        Yesterday => "Yesterday",
+        Previous7 => "Previous 7 days",
+        Earlier => "Earlier",
+    }
+}
+
+/// "3 \u{b7} Difficulty at the Beginning \u{b7} 9:41 AM" for today, "\u{2026} \u{b7} Mar 4" otherwise.
+pub fn history_meta(h: &Hexagram, c: &iching::labels::Civil, today: bool) -> String {
+    let when = if today { c.time() } else { c.short_date() };
+    format!("{} \u{b7} {} \u{b7} {when}", h.number, h.english)
+}
+
+// ---- Pane headers (DESIGN §7) ----
+
+pub const PANE_CAST: &str = "New reading";
+pub const PANE_READING: &str = "Reading";
+pub const PANE_LIBRARY: &str = "Library";
+
+// ---- Library and hexagram pages (SPEC §5) ----
+
+pub const KING_WEN: &str = "King Wen order";
+pub const BY_TRIGRAMS: &str = "By trigrams";
+pub const SEARCH_HEXAGRAMS: &str = "Search hexagrams";
+pub const LIBRARY_VIEW_LABEL: &str = "Library view";
+pub const NO_HEXAGRAMS: &str = "No hexagrams match.";
+pub const LOWER_AXIS: &str = "Lower \u{2192}";
+pub const UPPER_AXIS: &str = "Upper \u{2193}";
+pub const LINES_HEADING: &str = "Lines";
+pub const BACK: &str = "Back";
+pub const PREVIOUS_HEXAGRAM: &str = "Previous hexagram";
+pub const NEXT_HEXAGRAM: &str = "Next hexagram";
+
+pub fn back_to(library: bool) -> String {
+    if library {
+        "Back to Library".into()
+    } else {
+        "Back to Reading".into()
+    }
+}
+
+/// "3 \u{b7} Zh\u{16b}n": the pane title of a hexagram page.
+pub fn hexagram_title(number: u8, pinyin: &str) -> String {
+    format!("{number} \u{b7} {pinyin}")
+}
+
+pub fn legge(name: &str) -> String {
+    format!("Legge: {name}")
+}
+
+/// "\u{2039} 2 K\u{16b}n" and "4 M\u{e1}ng \u{203a}": the footer buttons.
+pub fn prev_label(number: u8, pinyin: &str) -> String {
+    format!("\u{2039} {number} {pinyin}")
+}
+
+pub fn next_label(number: u8, pinyin: &str) -> String {
+    format!("{number} {pinyin} \u{203a}")
+}
+
+/// A trigram column or row header: "\u{2630} Heaven \u{b7} Qi\u{e1}n".
+pub fn trigram_header(t: &iching::Trigram) -> String {
+    format!("{} {} \u{b7} {}", t.symbol, t.image, t.pinyin)
+}
+
+pub fn open_hexagram(number: u8) -> String {
+    format!("Open hexagram {number}")
+}

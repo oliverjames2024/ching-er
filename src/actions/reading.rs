@@ -128,8 +128,15 @@ fn offset(ui: &Ui, r: &Reading) -> i32 {
 
 /// "Copy for chat": the whole reading in the chat format (DOMAIN §7.1) to the clipboard.
 pub fn copy_for_chat(ui: &mut Ui, tx: &mut Tx) {
+    if let Some(id) = current(ui).map(|r| r.id.clone()) {
+        copy_chat_of(ui, tx, &id);
+    }
+}
+
+/// "Copy for chat" for any reading (the sidebar's context menu).
+pub fn copy_chat_of(ui: &mut Ui, tx: &mut Tx, id: &ReadingId) {
     commit_notes(ui);
-    let Some(r) = current(ui) else { return };
+    let Some(r) = ui.history.find(id) else { return };
     let text = export::chat(r, ui.lib, offset(ui, r));
     tx.copy(text.clone());
     ui.last_copied = Some(text);
@@ -138,7 +145,14 @@ pub fn copy_for_chat(ui: &mut Ui, tx: &mut Tx) {
 
 /// "Copy question": the trimmed question alone. Nothing happens for an untitled reading.
 pub fn copy_question(ui: &mut Ui, tx: &mut Tx) {
-    let Some(r) = current(ui) else { return };
+    if let Some(id) = current(ui).map(|r| r.id.clone()) {
+        copy_question_of(ui, tx, &id);
+    }
+}
+
+/// "Copy question" for any reading.
+pub fn copy_question_of(ui: &mut Ui, tx: &mut Tx, id: &ReadingId) {
+    let Some(r) = ui.history.find(id) else { return };
     let q = r.question.trim().to_string();
     if q.is_empty() {
         return;
@@ -198,6 +212,13 @@ pub fn request_delete(ui: &mut Ui) {
     }
 }
 
+/// Asks to delete any reading (the sidebar's ⌫ and context menu).
+pub fn request_delete_id(ui: &mut Ui, id: &ReadingId) {
+    if ui.history.find(id).is_some() {
+        ui.dialog = Some(Dialog::ConfirmDelete(id.clone()));
+    }
+}
+
 pub fn confirm_delete(ui: &mut Ui) {
     if let Some(Dialog::ConfirmDelete(id)) = ui.dialog.take() {
         delete_reading(ui, &id);
@@ -205,7 +226,7 @@ pub fn confirm_delete(ui: &mut Ui) {
 }
 
 /// Removes a reading. If it was the one on screen, selection moves to the next newer reading,
-/// else the next older, else the cast screen (SPEC §6).
+/// else the next older, else the cast screen (SPEC §6). Any other screen stays where it is.
 pub fn delete_reading(ui: &mut Ui, id: &ReadingId) {
     let Some(i) = ui.history.readings.iter().position(|r| &r.id == id) else {
         return;
@@ -216,10 +237,15 @@ pub fn delete_reading(ui: &mut Ui, id: &ReadingId) {
     }
     ui.history.readings.remove(i);
     schedule_save(ui);
-    if ui.selected.as_ref() != Some(id) {
+    if ui.back == Some(Route::Reading(id.clone())) {
+        ui.back = None;
+    }
+    if ui.selected.as_ref() == Some(id) {
+        ui.selected = None;
+    }
+    if ui.route != Route::Reading(id.clone()) {
         return;
     }
-    ui.selected = None;
     let next = ui
         .history
         .readings
