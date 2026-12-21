@@ -185,8 +185,8 @@ resumes it. Quitting the app loses it, without a prompt.
 │   Beginning                                                          │
 │   ☵ Water over ☳ Thunder   ☱ Lake over ☱ Lake                        │
 │                                                                      │
-│ ┃ Two changing lines. Read both; the upper one, six in the fourth   │
-│ ┃ place, leads.                                               (i)   │
+│   Two changing lines. Read both; the upper one, six in the fourth   │
+│   place, leads.                                               (i)   │
 │                                                                      │
 │ PRIMARY · 3 ZHŪN                                                     │
 │ Judgment   …serif text…                                              │
@@ -195,7 +195,7 @@ resumes it. Quitting the app loses it, without a prompt.
 │ ┌ Six in the second place ────────────────────────────── changing ┐  │
 │ │ …                                                               │  │
 │ └─────────────────────────────────────────────────────────────────┘  │
-│ ┌ Six in the fourth place ★ leads ──────────────────────── changing ┐│
+│ ┌ Six in the fourth place        Leads ·  changing ──────────────────┐│
 │ ▸ All six lines of Zhūn                                              │
 │ RELATING · 58 DUÌ                                                    │
 │ Judgment … Image …                                                   │
@@ -206,6 +206,9 @@ resumes it. Quitting the app loses it, without a prompt.
 ```
 
 The whole page scrolls as one column with a maximum reading width of 720 pt, centred.
+
+The wireframe shows structure only. For the visual treatment, follow DESIGN §5.4: sentence-case
+section labels, one grouped card per section with hairline rows, no box per line, and no badges.
 
 **Header**
 - The question in serif `display-italic`, inside curly quotes. If there's no question, the
@@ -234,10 +237,10 @@ The whole page scrolls as one column with a maximum reading width of 720 pt, cen
   - the trigram caption "☵ Water over ☳ Thunder" (upper first)
 - Clicking a figure opens `Hexagram(n)`.
 
-**Guidance callout** (when "Show traditional emphasis" is on). An accent left bar 3 pt wide,
+**Guidance** (when "Show traditional emphasis" is on): an unboxed block under the figures (DESIGN §5.4),
 with an `(i)` tooltip that explains: "Zhu Xi's (1130–1200) rules for which text carries the most
 weight. All of the text is shown either way." The copy for each case is in DOMAIN §5. Text
-named by the guidance gets a "★ leads" badge or an accent left border in the sections below.
+named by the guidance is marked "Leads" in the sections below (DESIGN §5.4).
 
 **Sections** (section labels use `label-caps`)
 1. **PRIMARY · {n} {PINYIN}.** "Judgment" and "Image" blocks: a label column 96 pt wide on the

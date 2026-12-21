@@ -1,8 +1,26 @@
 # Visual design
 
-The direction is **"ink and paper"**: a calm, warm, modern interface. It uses warm paper tones in
-light mode and deep ink tones in dark mode, a single seal-vermilion accent for what is *changing*,
-a refined serif for the classical text, and a clean sans for the UI. Motion is physical (springs),
+The direction is **Rune's own visual language** (see `.reference/rune/demo/settings-light.png`
+and `demo/kit/*.png`), with a classical reading voice:
+- quiet, near-neutral surfaces
+- content grouped into one rounded card per section, with inset hairline dividers between its
+  rows (like a macOS/Rune settings list), never a box per item
+- near-black "Contrast" buttons for the main action
+- a refined serif for the classical text, and a clean sans for the UI
+- one seal-vermilion accent, reserved for what is *changing*
+
+The hexagram figures and the bronze coin are the personality; everything around them stays
+restrained.
+
+**Avoid:**
+- coloured left-edge bars
+- tinted boxes
+- pill badges ("★ leads", "changing" chips)
+- letter-spaced ALL-CAPS labels
+- per-item cards
+- drop shadows on content
+
+These read as generic generated UI. (This change was made at the user's request after M2.) Motion is physical (springs),
 brief, and always explains a change of state; it is never decoration for its own sake.
 
 Everything here is a token in `src/theme/`. Views never contain colour literals, raw springs or
@@ -12,11 +30,12 @@ off-scale spacing.
 
 1. **The text is the hero.** Reading pages are a single centred column (max 720 pt), with
    generous leading and nothing competing beside them.
-2. **One accent, one meaning.** Vermilion marks *change*: changing lines, their markers, the
-   transformation arrow, the "changing" tags, and the single primary button per screen. Nothing
-   else is vermilion.
-3. **Tone, not lines.** Group content with surface tone and spacing. Use hairline borders only
-   on cards and inputs.
+2. **One accent, one meaning.** Vermilion marks *change*, and only change: changing lines and
+   their ○/× markers, the transformation arrow, and the word "changing". Buttons are not
+   vermilion. The primary action is the kit's `Contrast` button.
+3. **Group, don't box.** Related rows share one `surface` card (radius `lg`, 1 pt `hairline`
+   border, no shadow), separated by hairlines inset 16 pt from the left. A section is a
+   sentence-case label above its card, the same pattern as Rune's settings window.
 4. **Motion explains.** A coin spins because it's being tossed, a line draws because it was just
    made, and the figure flies because the cast *became* the reading.
 5. **Both themes are first-class.** Every screen is checked in light and dark (TESTING §3).
@@ -28,19 +47,17 @@ off-scale spacing.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `page` | `#F4EFE6` | `#121110` | window/main background |
-| `sidebar` | `#ECE5D8` | `#0D0C0B` | sidebar background |
-| `surface` | `#FBF8F2` | `#1A1816` | cards, text areas |
-| `surface_raised` | `#FFFFFF` | `#221F1B` | dialogs, popovers, hovered tiles |
-| `ink` | `#1E1A15` | `#EEE7DA` | primary text, yang/yin line ink |
-| `ink_muted` | `#6A6156` | `#A79E90` | secondary text |
-| `ink_faint` | `#9B9183` | `#6E665B` | placeholders, slot numbers, empty slots |
-| `hairline` | `#E2D9CA` | `#2D2924` | card borders, dividers |
-| `accent` | `#B23A2B` | `#E5664D` | changing lines, primary button, markers |
-| `accent_soft` | `#F4DED7` | `#3A1F19` | changing-line card tint, selected row |
-| `accent_ink` | `#FFFFFF` | `#1A0E0B` | text on `accent` |
+| `page` | `#F5F5F3` | `#111112` | window/main background |
+| `sidebar` | `#EDEDEA` | `#0B0B0C` | sidebar background |
+| `surface` | `#FFFFFF` | `#1B1B1D` | grouped cards, text areas, tiles |
+| `surface_raised` | `#FFFFFF` | `#242427` | dialogs, popovers, hovered tiles |
+| `ink` | `#18181B` | `#EDEDEF` | primary text, yang/yin line ink |
+| `ink_muted` | `#6B6B71` | `#A1A1A8` | secondary text, section labels |
+| `ink_faint` | `#A3A3A8` | `#626268` | placeholders, slot numbers, empty slots |
+| `hairline` | `#E6E6E3` | `#2A2A2E` | card borders, row dividers |
+| `accent` | `#B5382A` | `#EA6752` | changing lines, markers, the word "changing", ⟶ |
 | `jade` | `#3E7A65` | `#73B79D` | "Saved" flash only |
-| `selection` | `#E7DDCC` | `#24211D` | sidebar selected row |
+| `selection` | `#E4E4E1` | `#252528` | sidebar selected row |
 | `hover` | `#0000000A` (alpha) | `#FFFFFF0D` | row/tile hover overlay |
 | `coin_hi` / `coin_mid` / `coin_lo` | `#E8C77E` / `#B98B3E` / `#7A5722` | `#D9B46A` / `#A87C35` / `#5E431A` | coin bronze gradient |
 | `coin_ink` | `#5A3F17` | `#3E2B10` | coin inscription and rim |
@@ -48,11 +65,13 @@ off-scale spacing.
 
 **Kit mapping:** rune-kit controls (Button, Switch, SegmentedControl, Select, TextInput,
 TextArea, Dialog, Menu, Tooltip, Toast, Accordion) get their colours from
-`Kit::from_palette(PaletteSeed { bg: page, fg: ink, accent })`, built once per theme. Keep it in
+`Kit::from_palette(PaletteSeed { bg: page, fg: ink, accent: ink })`. The accent seed is `ink`,
+so kit focus and selection stay neutral, as in Rune's demos. The vermilion `accent` is applied
+only by our own components., built once per theme. Keep it in
 `Theme` and cache it with a `OnceLock` per (dark) bool; don't rebuild it every frame.
 
 **Contrast requirement (tested):** `ink` on `page`/`surface` ≥ 7:1, `ink_muted` on `page` ≥
-4.5:1, `accent` on `page` ≥ 4.5:1, `accent_ink` on `accent` ≥ 4.5:1, in both themes. Compute
+4.5:1, `accent` on `page` and on `surface` ≥ 4.5:1, in both themes. Compute
 contrast with WCAG relative luminance in a unit test, `theme::palette::tests` (rune's
 `Color::luminance()` exists). If a value fails, adjust its lightness slightly and record the
 change in docs/DECISIONS.md.
@@ -79,7 +98,7 @@ Build styles with `TextStyle::new(size, weight).lh(line_height).tracking(t).fami
 | `ui` | sans | 13 / 440 / 18 | 0 | controls, rows |
 | `ui_strong` | sans | 13 / 560 / 18 | 0 | selected row, buttons |
 | `meta` | sans | 11.5 / 450 / 14 | 0 | timestamps, captions; use `font_features("tnum")` for numbers |
-| `label_caps` | sans | 11 / 600 / 14 | +0.8, uppercase text | section labels, history groups |
+| `section` | sans | 13 / 560 / 18 | 0, sentence case | section labels above cards, history groups ("Today") |
 | `symbol_display` | sans (fallback) | 44 / 400 / 52 | 0 | hexagram symbol in the detail header |
 | `symbol` | sans (fallback) | 22 / 400 / 26 | 0 | ䷂ in history rows and figure captions |
 
@@ -184,26 +203,39 @@ This is a Chinese cash coin: a round bronze disc with a square centre hole.
 
 ### 5.4 Other pieces
 
-- **Section label:** `label_caps` in `ink_muted`, 12 pt below the previous block and 12 pt above
-  its content.
-- **Text block (Judgment/Image):** a label column (`ui_strong`, `ink_muted`, 96 pt) and a serif
-  body column.
-- **Line card:** `surface` fill, `hairline` border, radius `md`, padding 16/20, `headline`
-  title. A changing card has the `accent_soft` fill, a 3 pt `accent` left edge (a child bar, not
-  a border), and a "changing" tag (`meta`, `accent`, radius `sm`, 1 pt `accent` border). A
-  "★ leads" badge uses an `accent` fill with `accent_ink` text.
-- **Guidance callout:** `surface` fill, a 3 pt `accent` left bar, `body_serif` at 15 pt, and an
-  info icon button with a tooltip.
-- **Result chip:** a pill, `surface_raised`, `e1`, padding 6/14, `ui` text. A changing result
-  gets an `accent` dot of 6 pt.
+- **Section label:** `section` style in `ink_muted`, sentence case ("Primary · Zhūn", "Changing
+  lines"). 24 pt above it, 8 pt below it to its card. Optional actions sit right-aligned on the
+  same baseline.
+- **Grouped card** (`components/section.rs::group`): a `surface` fill, radius `lg`, a 1 pt
+  `hairline` border and no shadow. It holds rows separated by 1 pt `hairline` dividers inset 16 pt
+  from the left edge (full-bleed on the right), exactly like `.reference/rune/demo/settings-light.png`.
+  Rows have 16 pt horizontal and 14 pt vertical padding.
+- **Text row (Judgment/Image):** a `ui_strong` label in `ink_muted` on its own line, then the
+  serif body 4 pt below it. They are two rows of the same group card.
+- **Line row** (inside the "Changing lines" or "All six lines" group card): a left gutter 40 pt
+  wide holds a **mini line glyph**, the actual line drawn at 28 pt wide, in `ink` or, if changing,
+  in `accent` with its ○/× marker. To the right are the label (`headline` style, `ink`) and the
+  serif text below it. On the label's line, right-aligned in `meta`:
+  - the word "changing" in `accent`, for a changing line
+  - "Leads" in `ink` at weight 600, when Zhu Xi guidance names this line; then the label text
+    also takes weight 650
+
+  There are no tinted backgrounds, badges or side bars. Everything uses typography and the glyph.
+- **Guidance:** no box. It is a single block directly under the figures, centred, max 560 pt
+  wide. A `meta` label "Traditional emphasis" in `ink_muted` sits above the guidance sentence in
+  serif italic 16/24 `ink`, with a small kit `IconButton` (info) and the tooltip text from SPEC
+  §4 beside the label.
+- **Result line (cast):** plain centred text under the coins in `ui` `ink_muted`: "3 + 2 + 2 = 7
+  · Young yang". A changing result appends " · changing" in `accent`.
+- **Errors and warnings:** the kit `Callout` component (Danger/Warning variants), never a custom
+  box.
 - **History row:** height 52, radius `md`, `hover` overlay. The selected row uses the
   `selection` fill and `ui_strong` title. The symbol is in `symbol` style.
-- **Library tile:** `surface`, radius `lg`, `hairline` border. Hover: `surface_raised`, `e2`,
-  scale 1.02 (M-hover-lift).
-- **Buttons:** kit `Button`. The one primary action per screen uses `ButtonVariant::Submit`, or
-  `Contrast` styled with the accent (check which variant renders the accent fill under
-  `Kit::from_palette`, and pick the one that shows `accent`). Others are `Ghost` or `Neutral`.
-  Destructive confirmations use `Danger`.
+- **Library tile:** `surface`, radius `lg`, 1 pt `hairline` border, no shadow at rest. Hover:
+  `e2` shadow and scale 1.02 (M-hover-lift).
+- **Buttons:** kit `Button` throughout, unstyled beyond the kit. The one primary action per
+  screen uses `ButtonVariant::Contrast` (near-black in light, near-white in dark). Others use
+  `Neutral` or `Ghost`. Destructive confirmations use `Danger`.
 
 ## 6. Motion (`theme/motion.rs`)
 
@@ -216,7 +248,7 @@ is built.
 | `instant_hover` | `Anim::INSTANT` | all hover fills (root `.hover_motion_within`) |
 | `quick` | (0.22, 0.0) | press feedback, small toggles |
 | `smooth` | (0.42, 0.08) | layout changes, route content, sidebar selection |
-| `bouncy` | (0.55, 0.32) | markers, coin landing pulse, "★ leads" badge |
+| `bouncy` | (0.55, 0.32) | markers, coin landing pulse |
 | `coin_flip` | (0.95, 0.12) | coin rotate_y |
 | `coin_rise` | (0.45, 0.0) | coin jump up/down |
 | `line_draw` | (0.5, 0.18) | new line entrance |
