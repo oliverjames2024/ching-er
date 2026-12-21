@@ -218,3 +218,21 @@ example).
 - ✅ `El::flex_wrap()` on a `row()` wraps keyed tiles; with `.motion(spring)` on each tile and a `Transition::opacity().combined(Transition::scale(0.96))` they reflow and fade as a filter changes.
 - ✅ `El::group_opacity(rest, hovered)` + `hover_group()` on the parent fades an `e2` shadow layer in on hover; `hover_scale(1.02)` lifts the tile.
 - ✅ Native shadows: the `panel` recipe is two `box_shadow` layers. `window_drag()` on the sidebar and the pane header; kit buttons inside still press.
+
+## 14. Verified in M7 (settings, menus)
+
+- `MenuItem::new(title, fn(&mut S, &mut Tx)).id(..).key_equivalent("cmd+shift+c".parse()?).menu("Reading").enabled(b)`;
+  `MenuItem::about(..)`, `MenuItem::separator().menu(..)`, `.keys_first()`. Named keys in accelerators
+  are `comma`, `bracketleft`, `bracketright`, `backspace`. Items default to the app menu. Enabled state
+  is static, so `AppHandle::set_menu(items)` replaces the whole custom set (call it when the state that
+  decides enabling changes). `App::standard_menus()` then `.menu_item(..)` per item at startup.
+- Menu key equivalents reach AppKit before any view; a disabled item does not fire. Headless runs do not
+  dispatch them: call the item's action (`item.invoke(state, tx)`).
+- `Tx::set_color_scheme(ColorScheme::{System, Light, Dark})` plus `Tx::color_motion(spring)`.
+  `rune::ColorScheme` is the type. `Cx::reduced_motion(true)` forces Reduce Motion in a view.
+- `Dialog::new(..).body_padded(true).footer(el).footer_fill(Color::TRANSPARENT).on_key(..)`;
+  `Link::new(label).variant(LinkVariant::Muted).on_press(fn).build(&kit)`; `Switch::new(on).label(..).hide_label().on_toggle(fn(&mut S))`;
+  `SegmentedControl::new(&labels, Some(i)).key(..).label(..).fit().on_pick(|s, i, tx| ..)`;
+  `SelectState::is_open()`.
+- `rt.accessibility_json()` returns Rune's own `Value` (not serde's): round-trip it through
+  `to_string()`. Nodes have `role`, `name`, `key`, `description` (the tooltip text), `children`.

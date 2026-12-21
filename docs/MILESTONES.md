@@ -75,12 +75,12 @@ Commit at the end of each milestone (`M3: cast screen with coin flip`). Tick box
   ☵ Water above × column ☳ Thunder below = 3).
 
 ## M7: Settings, menus, shortcuts, polish
-- [ ] Settings dialog and About sheet (SPEC §7), persisted via prefs, with the appearance
+- [x] Settings dialog and About sheet (SPEC §7), persisted via prefs, with the appearance
       override and colour motion.
-- [ ] Native menus (SPEC §8), all shortcuts, tooltips with shortcuts.
-- [ ] Accessibility labels and announcements (SPEC §9). Tests 11, 13, 14 and 15.
-- [ ] Reduce Motion pass: run the app with macOS Reduce Motion on and check it.
-- [ ] Remove the temporary components scene. Commit the approved scene PNGs to `docs/screens/`.
+- [x] Native menus (SPEC §8), all shortcuts, tooltips with shortcuts.
+- [x] Accessibility labels and announcements (SPEC §9). Tests 11, 13, 14 and 15.
+- [x] Reduce Motion pass: run the app with macOS Reduce Motion on and check it.
+- [x] Remove the temporary components scene. Commit the approved scene PNGs to `docs/screens/`.
 - **Done when** every TESTING §2 test passes and every scene in TESTING §3 has been reviewed in
   both themes.
 

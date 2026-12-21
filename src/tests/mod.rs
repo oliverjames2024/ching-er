@@ -1,8 +1,11 @@
 //! Headless app tests (TESTING §2): the real app, driven through Rune's `Runtime`.
 
+mod a11y;
 mod cast;
 mod library;
+mod menus;
 mod reading;
+mod settings;
 mod sidebar;
 
 use crate::app;
@@ -33,6 +36,21 @@ pub fn tap(rt: &mut Runtime<Ui>, key: &str) {
     rt.pointer_down(x, y);
     rt.pointer_up(x, y);
     rt.frame(1.0 / 60.0);
+}
+
+/// Picks the native menu item `id` as the current menu would: only if it is enabled now.
+/// Returns whether it ran. (Headless runs have no native menu bar, so tests pick items here.)
+pub fn menu(rt: &mut Runtime<Ui>, id: &str) -> bool {
+    let ran = Rc::new(Cell::new(false));
+    let out = ran.clone();
+    let id = id.to_string();
+    rt.update(move |ui, tx| {
+        let items = crate::menus::items(crate::menus::ctx(ui));
+        let item = items.iter().find(|i| i.item_id() == id).expect("menu item");
+        out.set(item.invoke(ui, tx));
+    });
+    rt.frame(1.0 / 60.0);
+    ran.get()
 }
 
 pub fn advance(rt: &mut Runtime<Ui>, secs: f32) {

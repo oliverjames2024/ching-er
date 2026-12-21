@@ -3,9 +3,11 @@
 
 mod nav;
 mod reading;
+mod settings;
 
 pub use nav::*;
 pub use reading::*;
+pub use settings::*;
 
 use crate::screens::cast::machine::{Effect, Event, Phase, step};
 use crate::state::{Dialog, Route, Ui};
@@ -22,7 +24,10 @@ fn run(ui: &mut Ui, tx: &mut Tx, fx: Effects<Effect>) {
     for e in fx {
         match e {
             Effect::WakeAt(t) => tx.wake_at(t),
-            Effect::Announce(s) => tx.announce(s, LiveRegion::Polite),
+            Effect::Announce(s) => {
+                tx.announce(s.clone(), LiveRegion::Polite);
+                ui.last_announced = Some(s);
+            }
             Effect::NextToss => toss(ui, tx),
             Effect::Complete => complete_cast(ui, tx),
         }

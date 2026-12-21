@@ -1,6 +1,7 @@
 //! The forming hexagram: six numbered slots filled from the bottom, with trigram captions.
 
 use super::machine::CastScreen;
+use crate::components::glyph::{TRIGRAM_W, lower_caption, trigram_caption};
 use crate::components::line::{LineState, MARKER_GAP, empty_slot, line, line_height};
 use crate::copy;
 use crate::theme::{Theme, metrics};
@@ -73,44 +74,25 @@ fn caption(th: &Theme, lib: &Library, c: &CastScreen) -> El {
     let n = c.partial.len();
     let label = if n >= 6 {
         let hex = lib.by_bits(bits_of(c));
-        let (u, l) = (lib.trigram(hex.upper), lib.trigram(hex.lower));
-        Some(vec![
-            (u.symbol.clone(), true),
-            (format!("{} over", u.image), false),
-            (l.symbol.clone(), true),
-            (l.image.clone(), false),
-        ])
+        Some(trigram_caption(th, lib, hex, th.t.meta, TRIGRAM_W))
     } else if n >= 3 {
         let lower = bits_of(c).0 & 0b111;
         lib.trigrams_in_matrix_order()
             .iter()
             .map(|id| lib.trigram(*id))
             .find(|t| t.bits.0 == lower)
-            .map(|t| {
-                vec![
-                    ("Lower:".to_string(), false),
-                    (t.symbol.clone(), true),
-                    (t.image.clone(), false),
-                ]
-            })
+            .map(|t| lower_caption(th, t))
     } else {
         None
     };
     let slot = row().h(28.0).items_center();
     match label {
-        Some(parts) => {
-            let mut r = row()
+        Some(caption) => slot.child(
+            caption
                 .key(format!("cast/caption/{}", n >= 6))
-                .items_center()
-                .gap(metrics::SPACE[2])
                 .transition(Transition::opacity())
-                .transition_motion(th.motion.smooth, th.motion.quick);
-            for (s, symbol) in parts {
-                let style = if symbol { th.t.symbol } else { th.t.meta };
-                r = r.child(text(s).font(style).color(th.c.ink_muted));
-            }
-            slot.child(r)
-        }
+                .transition_motion(th.motion.smooth, th.motion.quick),
+        ),
         None => slot,
     }
 }

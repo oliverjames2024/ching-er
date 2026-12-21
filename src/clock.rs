@@ -34,11 +34,6 @@ impl Clock {
             None => local_offset(ms),
         }
     }
-
-    /// The offset at the current instant.
-    pub fn offset_now(&self) -> i32 {
-        self.utc_offset(self.now_ms())
-    }
 }
 
 fn local_offset(ms: i64) -> i32 {
@@ -67,7 +62,8 @@ mod tests {
 
     #[test]
     fn system_offset_is_plausible() {
-        let off = Clock::system().offset_now();
+        let clock = Clock::system();
+        let off = clock.utc_offset(clock.now_ms());
         assert!((-14 * 3600..=14 * 3600).contains(&off));
     }
 }

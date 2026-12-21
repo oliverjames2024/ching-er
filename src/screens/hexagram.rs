@@ -4,6 +4,7 @@
 use super::pane::{Pane, stagger};
 use crate::actions;
 use crate::components::figure::{FigureRole, figure, lines_from_bits};
+use crate::components::glyph::{hexagram_glyph, trigram_caption};
 use crate::components::section::{RowFlags, group, line_row, section, text_row, use_of_row};
 use crate::copy;
 use crate::state::{Route, Ui};
@@ -81,6 +82,7 @@ pub fn pane(ui: &Ui, th: &Theme, n: u8) -> Pane {
             .key("hexagram/next"),
         Button::new(copy::COPY_FOR_CHAT)
             .variant(ButtonVariant::Contrast)
+            .shortcut(copy::COPY_FOR_CHAT_KEYS)
             .on_press(|ui: &mut Ui, tx: &mut Tx| actions::copy_hexagram(ui, tx))
             .build(k)
             .key("hexagram/copy"),
@@ -107,11 +109,7 @@ fn names(ui: &Ui, th: &Theme, h: &Hexagram) -> El {
             row()
                 .items_center()
                 .gap(metrics::SPACE[4])
-                .child(
-                    text(h.symbol.clone())
-                        .font(th.t.symbol_display)
-                        .color(c.ink),
-                )
+                .child(hexagram_glyph(h.bits, 26.0, c.ink))
                 .child(
                     text(copy::number_pinyin(h.number, &h.pinyin))
                         .font(th.t.headline)
@@ -130,11 +128,7 @@ fn names(ui: &Ui, th: &Theme, h: &Hexagram) -> El {
                 .font(th.t.ui)
                 .color(c.ink_muted),
         )
-        .child(
-            text(labels::trigram_caption(ui.lib, h))
-                .font(th.t.ui)
-                .color(c.ink_muted),
-        );
+        .child(trigram_caption(th, ui.lib, h, th.t.ui, 16.0));
     row()
         .w_full()
         .items_center()
@@ -178,6 +172,7 @@ fn footer(th: &Theme, prev: &Hexagram, next: &Hexagram) -> El {
         .child(
             Button::new(copy::prev_label(prev.number, &prev.pinyin))
                 .variant(ButtonVariant::Ghost)
+                .shortcut("\u{2318}[")
                 .on_press(|ui: &mut Ui| actions::step_hexagram(ui, -1))
                 .build(k)
                 .key("hexagram/foot-prev"),
@@ -185,6 +180,7 @@ fn footer(th: &Theme, prev: &Hexagram, next: &Hexagram) -> El {
         .child(
             Button::new(copy::next_label(next.number, &next.pinyin))
                 .variant(ButtonVariant::Ghost)
+                .shortcut("\u{2318}]")
                 .on_press(|ui: &mut Ui| actions::step_hexagram(ui, 1))
                 .build(k)
                 .key("hexagram/foot-next"),

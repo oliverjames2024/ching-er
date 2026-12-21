@@ -61,6 +61,9 @@ pub struct Persist {
     /// The danger toast shows once per session.
     warned: bool,
     writer: Option<Writer>,
+    /// Settings saves requested, and their serial writer.
+    pub settings_saves: u32,
+    pub settings_writer: Option<settings_io::Writer>,
 }
 
 fn show_failure(ui: &mut Ui, tx: &mut rune::Tx) -> bool {

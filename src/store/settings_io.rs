@@ -1,11 +1,13 @@
 //! Settings through `rune::prefs` (ARCHITECTURE §5). Loaded synchronously at startup (a tiny
 //! file, read before the first frame, as the architecture allows) and saved on a task thread.
 
-use super::Store;
+use super::{Persist, Store};
 use crate::state::{AnimationSpeed, Appearance, Settings, TextSize};
 use iching::CastMethod;
 use rune::prefs::Prefs;
 use std::path::PathBuf;
+use std::sync::mpsc::{Sender, channel};
+use std::sync::{Arc, Mutex};
 
 pub const FILE: &str = "prefs.json";
 
@@ -101,12 +103,37 @@ pub fn write(file: PathBuf, s: &Settings) -> Result<(), rune::prefs::PrefsError>
     prefs.set("text_size", text_size(s.text_size))
 }
 
-/// Saves the settings off the UI thread. `Memory` does nothing. Failures are dropped: the new
-/// values are still in effect for this run.
-pub fn save(store: &Store, settings: &Settings) {
+/// The latest settings waiting for the writer thread (latest wins, writes are serial).
+pub struct Writer {
+    slot: Arc<Mutex<Option<(PathBuf, Settings)>>>,
+    wake: Sender<()>,
+}
+
+fn spawn_writer() -> Option<Writer> {
+    let slot: Arc<Mutex<Option<(PathBuf, Settings)>>> = Arc::default();
+    let (wake, rx) = channel::<()>();
+    let worker = slot.clone();
+    rune::task::serve("settings-writer", rx, move |()| {
+        let job = worker.lock().unwrap_or_else(|e| e.into_inner()).take();
+        if let Some((file, settings)) = job {
+            // Failures are dropped: the new values are still in effect for this run.
+            let _ = write(file, &settings);
+        }
+        std::ops::ControlFlow::Continue(())
+    })
+    .ok()?;
+    Some(Writer { slot, wake })
+}
+
+/// Saves the settings off the UI thread through one serial worker. `Memory` only counts.
+pub fn schedule(persist: &mut Persist, store: &Store, settings: &Settings) {
+    persist.settings_saves += 1;
     let Some(file) = path(store) else { return };
-    let settings = settings.clone();
-    let _ = rune::task::spawn("save settings", move || {
-        let _ = write(file, &settings);
-    });
+    if persist.settings_writer.is_none() {
+        persist.settings_writer = spawn_writer();
+    }
+    if let Some(w) = &persist.settings_writer {
+        *w.slot.lock().unwrap_or_else(|e| e.into_inner()) = Some((file, settings.clone()));
+        let _ = w.wake.send(());
+    }
 }

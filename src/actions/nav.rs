@@ -2,7 +2,7 @@
 
 use super::{commit_notes, show_toast};
 use crate::copy;
-use crate::state::{Dialog, LibraryMode, Route, ToastKind, Ui};
+use crate::state::{LibraryMode, Route, ToastKind, Ui};
 use iching::export;
 use rune::Tx;
 
@@ -75,11 +75,6 @@ pub fn set_library_mode(ui: &mut Ui, mode: LibraryMode) {
 /// ⌘F: into the sidebar's search field.
 pub fn focus_search(tx: &mut Tx) {
     tx.focus_in(SEARCH_SCOPE, "input", true);
-}
-
-/// The settings gear. A placeholder dialog until M7.
-pub fn open_settings(ui: &mut Ui) {
-    ui.dialog = Some(Dialog::Settings);
 }
 
 #[cfg(test)]

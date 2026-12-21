@@ -1,4 +1,4 @@
-//! Root UI state (ARCHITECTURE §3). Later milestones add the library and search.
+//! Root UI state (ARCHITECTURE §3).
 
 use crate::clock::Clock;
 use crate::screens::cast::machine::CastScreen;
@@ -75,16 +75,14 @@ pub enum Route {
     Library,
     /// A hexagram's page, 1..=64 (`Ui::back` says where its back button goes).
     Hexagram(u8),
-    /// Temporary components gallery, removed at M7.
-    Components,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Dialog {
     ConfirmStartOver,
     ConfirmDelete(ReadingId),
-    /// A placeholder until the real dialog arrives in M7.
     Settings,
+    About,
 }
 
 /// The library's two views (SPEC §5).
@@ -182,6 +180,10 @@ pub struct Ui {
     pub settings: Settings,
     pub dialog: Option<Dialog>,
     pub method_picker: SelectState,
+    /// The casting-method select inside the settings dialog.
+    pub settings_picker: SelectState,
+    /// The menu state last sent to the native menu bar (`menus::sync`).
+    pub menu_sent: std::cell::Cell<Option<crate::menus::MenuCtx>>,
     pub store: Store,
     pub persist: Persist,
     /// For background tasks to report back (`None` in tests that don't build the app).
@@ -191,6 +193,8 @@ pub struct Ui {
     pub toast_seq: u32,
     /// The last text given to the clipboard (tests observe it; the clipboard itself is a request).
     pub last_copied: Option<String>,
+    /// The last screen-reader announcement (tests observe it).
+    pub last_announced: Option<String>,
     pub notes: NotesEditor,
     pub reading_menu: MenuState,
     /// The "All six lines" accordions of the open reading: primary, relating.
@@ -232,6 +236,8 @@ impl Ui {
             settings,
             dialog: None,
             method_picker: SelectState::default(),
+            settings_picker: SelectState::default(),
+            menu_sent: std::cell::Cell::new(None),
             store,
             persist: Persist::default(),
             handle,
@@ -239,6 +245,7 @@ impl Ui {
             toast: None,
             toast_seq: 0,
             last_copied: None,
+            last_announced: None,
             notes: NotesEditor::default(),
             reading_menu: MenuState::default(),
             expanded: [false; 2],

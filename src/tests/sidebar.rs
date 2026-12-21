@@ -152,13 +152,7 @@ fn backspace_on_a_row_asks_to_delete() {
 fn escape_clears_the_search_then_leaves_it() {
     let mut rt = runtime();
     three(&mut rt);
-    rt.key(KeyEvent {
-        key: Key::Command('f'),
-        mods: Mods {
-            cmd: true,
-            ..Mods::NONE
-        },
-    });
+    assert!(menu(&mut rt, "search"));
     advance(&mut rt, 0.2);
     rt.update(|ui, _| ui.search.sidebar.replace_text("job"));
     advance(&mut rt, 0.2);
@@ -177,18 +171,9 @@ fn nav_rows_and_shortcuts_route() {
     assert_eq!(rt.state.route, Route::Library);
     tap(&mut rt, "nav/new");
     assert_eq!(rt.state.route, Route::Cast);
-    let chord = |c| KeyEvent {
-        key: Key::Command(c),
-        mods: Mods {
-            cmd: true,
-            ..Mods::NONE
-        },
-    };
-    rt.key(chord('l'));
-    rt.frame(1.0 / 60.0);
+    assert!(menu(&mut rt, "library"));
     assert_eq!(rt.state.route, Route::Library);
-    rt.key(chord('n'));
-    rt.frame(1.0 / 60.0);
+    assert!(menu(&mut rt, "new-reading"));
     assert_eq!(rt.state.route, Route::Cast);
     tap(&mut rt, "sidebar/settings");
     assert_eq!(rt.state.dialog, Some(Dialog::Settings));

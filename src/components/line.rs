@@ -2,7 +2,7 @@
 
 use crate::theme::Theme;
 use iching::LineValue;
-use rune::{El, Transition, el, row, text};
+use rune::{Color, El, Transition, el, row, text};
 use std::f32::consts::FRAC_PI_4;
 
 /// How a line is inked.
@@ -12,7 +12,7 @@ pub enum LineState {
     Plain,
     /// Changing line in the primary figure: accent ink and a marker.
     Changing,
-    /// A line that changed, in the relating figure: accent at 55%.
+    /// A line that changed, in the relating figure: `accent_changed`.
     Changed,
 }
 
@@ -31,27 +31,12 @@ pub const MARKER_GAP: f32 = 10.0;
 
 pub fn line(th: &Theme, value: LineValue, width: f32, state: LineState) -> El {
     let h = line_height(width);
-    let r = h * 0.25;
     let ink = match state {
         LineState::Plain => th.c.ink,
         LineState::Changing => th.c.accent,
-        LineState::Changed => th.accent_at(0.55),
+        LineState::Changed => th.c.accent_changed,
     };
-    let bars = if value.is_yang() {
-        row()
-            .w(width)
-            .h(h)
-            .child(el().w_full().h(h).radius(r).fill(ink))
-    } else {
-        let gap = (width * 0.16).round();
-        let half = (width - gap) / 2.0;
-        row()
-            .w(width)
-            .h(h)
-            .gap(gap)
-            .child(el().w(half).h(h).radius(r).fill(ink))
-            .child(el().w(half).h(h).radius(r).fill(ink))
-    };
+    let bars = bar(value.is_yang(), width, h, (width * 0.16).round(), ink);
     let mut out = bars
         .transition(Transition::scale(0.4).combined(Transition::opacity()))
         .transition_motion(th.motion.line_draw, th.motion.quick);
@@ -59,6 +44,25 @@ pub fn line(th: &Theme, value: LineValue, width: f32, state: LineState) -> El {
         out = out.child(marker(th, value.is_yang(), width));
     }
     out
+}
+
+/// One yang bar or a pair of yin bars: the primitive under lines, figures and small glyphs.
+pub fn bar(yang: bool, width: f32, h: f32, yin_gap: f32, ink: Color) -> El {
+    let r = h * 0.25;
+    if yang {
+        row()
+            .w(width)
+            .h(h)
+            .child(el().w_full().h(h).radius(r).fill(ink))
+    } else {
+        let half = (width - yin_gap) / 2.0;
+        row()
+            .w(width)
+            .h(h)
+            .gap(yin_gap)
+            .child(el().w(half).h(h).radius(r).fill(ink))
+            .child(el().w(half).h(h).radius(r).fill(ink))
+    }
 }
 
 /// ○ for old yang, × for old yin, hung to the right of the line.

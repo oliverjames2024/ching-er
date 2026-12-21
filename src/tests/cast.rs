@@ -163,23 +163,10 @@ fn start_over_confirms() {
 #[test]
 fn shortcuts_toss() {
     let mut rt = runtime();
-    rt.key(KeyEvent {
-        key: Key::Command('t'),
-        mods: Mods {
-            cmd: true,
-            ..Mods::NONE
-        },
-    });
+    assert!(menu(&mut rt, "toss"));
     advance(&mut rt, 2.0);
     assert_eq!(rt.state.cast.partial.len(), 1);
-    rt.key(KeyEvent {
-        key: Key::Command('t'),
-        mods: Mods {
-            cmd: true,
-            shift: true,
-            ..Mods::NONE
-        },
-    });
+    assert!(menu(&mut rt, "toss-all"));
     advance(&mut rt, 10.0);
     assert!(matches!(rt.state.route, Route::Reading(_)));
 }

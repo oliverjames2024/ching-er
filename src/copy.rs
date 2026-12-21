@@ -223,7 +223,6 @@ pub const SEARCH_READINGS: &str = "Search readings";
 pub const SEARCH_KEYS: &str = "\u{2318}F";
 pub const HISTORY_EMPTY: &str = "Your readings will appear here.";
 pub const DELETE_MENU: &str = "Delete\u{2026}";
-pub const SETTINGS_SOON: &str = "Settings arrive in the next update.";
 pub const DONE: &str = "Done";
 
 pub fn no_matches(query: &str) -> String {
@@ -246,6 +245,31 @@ pub fn history_meta(h: &Hexagram, c: &iching::labels::Civil, today: bool) -> Str
     format!("{} \u{b7} {} \u{b7} {when}", h.number, h.english)
 }
 
+/// What a screen reader hears for a history row: the question (or "Untitled reading"), the
+/// hexagram it cast, the one it changed to, and when.
+pub fn history_row_label(
+    question: &str,
+    h: &Hexagram,
+    relating: Option<&Hexagram>,
+    c: &iching::labels::Civil,
+    today: bool,
+) -> String {
+    let title = if question.is_empty() {
+        UNTITLED
+    } else {
+        question
+    };
+    let when = if today { c.time() } else { c.short_date() };
+    let mut s = format!("{title}. Hexagram {}, {}", h.number, h.english);
+    if let Some(r) = relating {
+        s.push_str(&format!(
+            ", changing to hexagram {}, {}",
+            r.number, r.english
+        ));
+    }
+    format!("{s}. {when}")
+}
+
 // ---- Pane headers (DESIGN §7) ----
 
 pub const PANE_CAST: &str = "New reading";
@@ -262,7 +286,6 @@ pub const NO_HEXAGRAMS: &str = "No hexagrams match.";
 pub const LOWER_AXIS: &str = "Lower \u{2192}";
 pub const UPPER_AXIS: &str = "Upper \u{2193}";
 pub const LINES_HEADING: &str = "Lines";
-pub const BACK: &str = "Back";
 pub const PREVIOUS_HEXAGRAM: &str = "Previous hexagram";
 pub const NEXT_HEXAGRAM: &str = "Next hexagram";
 
@@ -299,4 +322,28 @@ pub fn trigram_header(t: &iching::Trigram) -> String {
 
 pub fn open_hexagram(number: u8) -> String {
     format!("Open hexagram {number}")
+}
+
+// ---- Settings and About (SPEC §7) ----
+
+pub const APPEARANCE: &str = "Appearance";
+pub const APPEARANCE_OPTIONS: [&str; 3] = ["System", "Light", "Dark"];
+pub const ANIMATION: &str = "Animation";
+pub const ANIMATION_OPTIONS: [&str; 3] = ["Relaxed", "Normal", "Brisk"];
+pub const EMPHASIS: &str = "Show traditional emphasis";
+pub const EMPHASIS_HELP: &str = "Highlight the text Zhu Xi\u{2019}s rules give the most weight.";
+pub const TEXT_SIZE: &str = "Reading text size";
+pub const TEXT_SIZE_OPTIONS: [&str; 3] = ["Small", "Medium", "Large"];
+pub const ABOUT_LINK: &str = "About Ching-er";
+pub const APP_NAME: &str = "Ching-er";
+pub const ABOUT_SOURCES: &str = "Each hexagram carries James Legge\u{2019}s English translation of the Yi Jing, with the traditional guidance of Zhu Xi (1130\u{2013}1200) on which text matters most when lines change. Everything is stored on this Mac, and nothing is sent anywhere.";
+pub const ABOUT_RANDOMNESS: &str = "Each toss draws fresh randomness from macOS's cryptographic random number generator at the moment you press Toss. Every coin is an independent fair coin, so the four kinds of line appear with their traditional odds: 1 in 8 for old yin and old yang, 3 in 8 for the young lines. The animation only shows a result that has already been drawn.";
+pub const ABOUT_CREDITS: [&str; 3] = [
+    "English text: James Legge, The Y\u{ee} King (Sacred Books of the East, vol. 16, 1882), public domain.",
+    "Hexagram structure checked against i-ching-hexagrams by FateTown (fatetown.com), CC BY 4.0.",
+    "Built with Rune by Anomaly (MIT).",
+];
+
+pub fn version() -> String {
+    format!("Version {}", env!("CARGO_PKG_VERSION"))
 }

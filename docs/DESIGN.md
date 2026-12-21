@@ -101,8 +101,10 @@ change in docs/DECISIONS.md.
 - UI: Inter, Rune's default embedded sans (`Family::Sans`).
 - Reading serif: `Family::Named("Iowan Old Style, Charter, Georgia")`. This is verified to render
   through Rune on macOS; see `docs/reference/spike-dark.png`.
-- Symbols (䷀–䷿ hexagrams, ☰–☷ trigrams): rendered through Rune's default font fallback
-  (verified in the spike). No Chinese text appears anywhere in the UI.
+- Symbols (䷀–䷿ hexagrams, ☰–☷ trigrams): not shown in the UI, because the fallback font renders
+  them tiny and blurry. They are drawn instead (`components/glyph.rs`: trigram 14 pt, hexagram
+  marks 12 to 26 pt). The Unicode text stays in clipboard and export text. No Chinese text appears
+  anywhere in the UI.
 
 Build styles with `TextStyle::new(size, weight).lh(line_height).tracking(t).family(f)`
 (verified).
@@ -198,7 +200,8 @@ This is a Chinese cash coin: a round bronze disc with a square centre hole.
 - **Yang:** one bar the full width.
 - **Yin:** two bars, each `(width − gap) / 2`, where `gap = width × 0.16`.
 - **Ink:** `ink` for static lines. Changing lines in the primary use `accent`. In the relating
-  figure, lines that changed are `accent` at 55% opacity.
+  figure, lines that changed use `accent_changed` (light: `accent` at 55%; dark: `accent` blended
+  halfway to `ink`, because alpha over the dark page turned muddy brown).
 - **Changing marker** (primary only), centred to the right of the line at 10 pt distance, sized
   height × 1.6:
   - ○ for old yang: a ring with 2 pt stroke in `accent`.

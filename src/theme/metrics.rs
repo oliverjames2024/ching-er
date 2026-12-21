@@ -23,11 +23,9 @@ pub const TILE_GAP: f32 = 12.0;
 pub const READING_MAX_W: f32 = 720.0;
 pub const CAST_MAX_W: f32 = 880.0;
 pub const SECTION_GAP: f32 = 32.0;
-pub const BLOCK_GAP: f32 = 16.0;
 pub const ROW_H: f32 = 52.0;
 pub const NAV_H: f32 = 32.0;
 
-pub const RADIUS_SM: f32 = 4.0;
 pub const RADIUS_MD: f32 = 8.0;
 pub const RADIUS_LG: f32 = 12.0;
 pub const RADIUS_XL: f32 = 16.0;
@@ -56,17 +54,9 @@ fn sh(x: f32, y: f32, blur: f32, spread: f32, color: Color) -> Shadow {
 }
 
 /// Elevation shadow layers, ready for `El::box_shadow` (call it once per layer).
-pub fn e1(t: &Tokens) -> [Shadow; 1] {
-    [sh(0.0, 1.0, 2.0, 0.0, t.shadow)]
-}
-
 pub fn e2(t: &Tokens) -> [Shadow; 2] {
     [
         sh(0.0, 6.0, 18.0, -6.0, t.shadow),
         sh(0.0, 1.0, 3.0, 0.0, t.shadow),
     ]
-}
-
-pub fn e3(t: &Tokens) -> [Shadow; 1] {
-    [sh(0.0, 24.0, 48.0, -12.0, t.shadow)]
 }

@@ -1,11 +1,11 @@
 //! Ching-er: a native I Ching app.
-#![allow(dead_code)] // tokens and components are consumed by later milestones
 
 mod actions;
 mod app;
 mod clock;
 mod components;
 mod copy;
+mod menus;
 mod scenes;
 mod screens;
 mod state;

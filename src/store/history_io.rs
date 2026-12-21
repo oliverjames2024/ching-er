@@ -20,7 +20,7 @@ pub enum Loaded {
     /// The file was unreadable or invalid. It was set aside as `backup` (when the rename worked)
     /// and the history starts empty.
     Corrupt {
-        reason: String,
+        #[cfg_attr(not(test), allow(dead_code))] // read by tests
         backup: Option<PathBuf>,
     },
 }
@@ -36,8 +36,7 @@ pub fn load(dir: &Path) -> Loaded {
     };
     match text.and_then(|t| history::parse(&t).map_err(|e| e.to_string())) {
         Ok(file) => Loaded::Ok(file.readings),
-        Err(reason) => Loaded::Corrupt {
-            reason,
+        Err(_) => Loaded::Corrupt {
             backup: set_aside(&file),
         },
     }

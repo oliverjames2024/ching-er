@@ -3,6 +3,7 @@
 
 use crate::actions;
 use crate::components::figure::{FigureRole, figure, lines_from_bits};
+use crate::components::glyph::trigram_glyph;
 use crate::copy;
 use crate::state::Ui;
 use crate::theme::{Theme, metrics, surface::surface};
@@ -72,7 +73,7 @@ fn column_header(th: &Theme, t: &Trigram, w: f32) -> El {
         .w(w)
         .items_center()
         .pb(metrics::SPACE[2])
-        .child(text(t.symbol.clone()).font(th.t.symbol).color(th.c.ink))
+        .child(trigram_glyph(th, t, 16.0))
         .child(text(t.image.clone()).font(th.t.ui_strong).color(th.c.ink))
         .child(text(t.pinyin.clone()).font(th.t.meta).color(th.c.ink_muted))
 }
@@ -85,7 +86,7 @@ fn row_header(th: &Theme, t: &Trigram) -> El {
         .w(HEADER_W)
         .items_center()
         .gap(metrics::SPACE[4])
-        .child(text(t.symbol.clone()).font(th.t.symbol).color(th.c.ink))
+        .child(trigram_glyph(th, t, 16.0))
         .child(
             col()
                 .child(text(t.image.clone()).font(th.t.ui_strong).color(th.c.ink))

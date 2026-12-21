@@ -176,3 +176,51 @@ Choices made where the spec was silent or inconsistent.
   snapshot tests).
 - **Scenes** `cast-*` (except `cast-empty`, which shows the empty sidebar) and `reading-*` get a seven-reading
   backdrop (`scenes/history.rs`).
+
+## M7 (settings, menus, accessibility, polish)
+
+- **Drawn glyphs replace the Unicode symbols** (`components/glyph.rs`, built on the new `line::bar`
+  primitive). Trigram: 3 bars, 14 pt wide (16 pt in matrix headers), `ink_muted`. Hexagram mark: 6 bars,
+  bar height 0.11 x width, gap 0.085 x width; 18 pt `ink` for the primary in history rows and caption
+  rows, 12 pt `ink_muted` for the relating mark, 26 pt on the hexagram page header. The `symbol` and
+  `symbol_display` type styles are gone.
+- **History rows:** the lead is a fixed 36 pt (primary 18 pt, relating 12 pt beside it, no arrow). The
+  relating mark in muted ink and smaller size reads as secondary, and titles now get about 190 pt.
+  Row accessibility labels read "{question}. Hexagram 3, Difficulty at the Beginning, changing to
+  hexagram 58, The Joyous. {time}".
+- **Changed lines in the relating figure** use a new token `accent_changed`: light stays `accent` at 55%
+  (`#B5382A8C`, a clean salmon on white); dark is `accent` blended 50% towards `ink` (`#EBAAA0`), which
+  reads as lighter and clearly secondary instead of brown. `Theme::accent_at` is gone.
+- **Dead code:** removed `Tokens::surface_raised` (nothing paints it; dialogs use the kit's surface),
+  `metrics::{BLOCK_GAP, RADIUS_SM, e1, e3}`, `Motion::fade_s`, `Clock::offset_now`, `copy::BACK`.
+  `Tokens::surface` stays for the contrast test and is `allow(dead_code)` outside tests;
+  `Loaded::Corrupt::backup` likewise (read by tests). `reason` was dropped.
+- **Appearance:** the view resolves dark itself (`actions::is_dark`: override, else `cx.system_dark()`), and
+  also calls `tx.set_color_scheme` so native chrome follows, plus `tx.color_motion(calm)`.
+- **Settings dialog** is the kit `Dialog` (460 pt, `body_padded`, transparent footer fill) holding one
+  `section::group` card of rows (label left, kit `SegmentedControl` / `Select` / `Switch` right). Footer:
+  a muted kit `Link` "About Ching-er" and the Contrast Done button. Return closes it (`on_key`), except
+  while the method select is open. The About sheet is a second kit dialog (`Dialog::About`); Done closes
+  it to the page, not back to Settings.
+- **Settings saves** go through a serial worker (`settings_io::schedule`, latest wins) like history, not
+  one task per change, so quick changes cannot land out of order. Casting method here is the default for
+  new casts; a cast under way keeps its own method. About's sources paragraph is ours (SPEC gives no
+  text); the randomness paragraph is RANDOMNESS §6 verbatim (a test compares it to the doc).
+- **Menus** (`menus.rs`): About (replaces the standard item), Settings... (app menu), a Reading menu and a
+  View menu, with the SPEC §8 shortcuts, on top of `standard_menus()`. Enabled state is per route (plus
+  "no dialog open"); `menus::sync`, called from the root view, re-sends the set with
+  `AppHandle::set_menu` only when `MenuCtx` changes. Delete Reading uses `keys_first` so a focused text
+  field keeps cmd-Backspace. "Toss Coins" and "Toss All" are enabled only when a toss can start.
+- **Shortcuts moved to the menu:** cmd-N, L, F, comma, T, shift-T, shift-C, option-C, E, delete and
+  cmd-[ / ] (removed from `on_key` and `on_key_capture`, so nothing fires twice). Still key handlers:
+  Space, 6 to 9, cmd-Return (cast) and left / right (hexagram page). AppKit never routes menu
+  equivalents through Rune's headless runtime, so tests pick items with `tests::menu(rt, id)`.
+- **Toss announcements** were already `tx.announce`; actions now also record `Ui::last_announced` so
+  tests observe them.
+- **Reduce Motion** is tested by forcing it in the root view (`cx.reduced_motion(true)`): `presented` has
+  no rotation, so test 15 asserts the cast machine never lifts the coins (`air`) and the toss completes
+  with the same result as the normal run.
+- **System material** for the sidebar stays flat (decided in M5).
+- **Needs a real window:** the native menu bar (order, separators, disabled items, key equivalents,
+  cmd-Backspace in a text field), `set_color_scheme` on native chrome, and Reduce Motion with the system
+  setting on.

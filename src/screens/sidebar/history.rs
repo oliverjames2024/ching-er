@@ -1,6 +1,7 @@
 //! The grouped history list: 52 pt rows, newest first, filtered by the search field.
 
 use crate::actions;
+use crate::components::glyph::hexagram_glyph;
 use crate::copy;
 use crate::state::{Route, Ui};
 use crate::theme::{Theme, metrics};
@@ -11,8 +12,11 @@ use rune::{
     row, text,
 };
 
-/// Room for the symbol, the arrow and the relating symbol, so titles line up across rows.
-const LEAD_W: f32 = 56.0;
+/// Widths of the drawn primary and relating hexagram marks.
+const MARK_W: f32 = 18.0;
+const REL_W: f32 = 12.0;
+/// The lead is fixed so titles line up: the primary mark, or the primary and the relating mark.
+const LEAD_W: f32 = 36.0;
 
 pub fn row_key(id: &str) -> String {
     format!("history/row/{id}")
@@ -130,12 +134,10 @@ fn history_row(ui: &Ui, th: &Theme, r: &Reading, today: bool, on: bool) -> El {
     let mut lead = row()
         .w(LEAD_W)
         .items_center()
-        .gap(metrics::SPACE[2])
-        .child(text(hex.symbol.clone()).font(th.t.symbol).color(c.ink));
+        .gap(metrics::SPACE[3])
+        .child(hexagram_glyph(hex.bits, MARK_W, c.ink));
     if let Some(rel) = r.relating_hexagram(ui.lib) {
-        lead = lead
-            .child(text("\u{2192}").font(th.t.meta).color(c.ink_faint))
-            .child(text(rel.symbol.clone()).font(th.t.ui).color(c.ink_muted));
+        lead = lead.child(hexagram_glyph(rel.bits, REL_W, c.ink_muted));
     }
     let body = col()
         .grow(1.0)
@@ -152,11 +154,7 @@ fn history_row(ui: &Ui, th: &Theme, r: &Reading, today: bool, on: bool) -> El {
     let key_id = r.id.clone();
     let menu_id = r.id.clone();
     let has_question = !question.is_empty();
-    let label = if question.is_empty() {
-        copy::UNTITLED.to_string()
-    } else {
-        question.to_string()
-    };
+    let label = copy::history_row_label(question, hex, r.relating_hexagram(ui.lib), &civil, today);
     let row = el()
         .key(row_key(&r.id.0))
         .role("listitem")

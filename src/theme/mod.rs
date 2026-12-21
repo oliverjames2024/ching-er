@@ -7,7 +7,6 @@ pub mod surface;
 pub mod typography;
 
 use crate::state::Settings;
-use rune::Color;
 use rune_kit::{Kit, PaletteSeed};
 use std::rc::Rc;
 
@@ -63,10 +62,5 @@ impl Theme {
     pub fn with_reduced_motion(mut self, on: bool) -> Theme {
         self.reduced_motion = on;
         self
-    }
-
-    /// The accent at a given opacity (for "changed" lines in the relating figure).
-    pub fn accent_at(&self, alpha: f32) -> Color {
-        self.c.accent.alpha(alpha)
     }
 }

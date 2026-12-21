@@ -4,10 +4,11 @@
 use super::Ctx;
 use crate::actions;
 use crate::components::figure::{FigureRole, figure, figure_height};
+use crate::components::glyph::{TRIGRAM_W, hexagram_glyph, trigram_caption};
 use crate::copy;
 use crate::state::Ui;
 use crate::theme::{Theme, metrics};
-use iching::{Hexagram, Library, labels};
+use iching::{Hexagram, Library};
 use rune::{Align, El, TextStyle, col, el, icon, row, text};
 use rune_kit::glyphs;
 
@@ -101,7 +102,7 @@ fn column(ctx: &Ctx, hex: &Hexagram, fig: El) -> El {
                 .items_center()
                 .gap(metrics::SPACE[3])
                 .mt(metrics::SPACE[6])
-                .child(text(hex.symbol.clone()).font(th.t.symbol).color(th.c.ink))
+                .child(hexagram_glyph(hex.bits, 18.0, th.c.ink))
                 .child(
                     text(copy::number_pinyin(hex.number, &hex.pinyin))
                         .font(th.t.ui_strong)
@@ -111,9 +112,5 @@ fn column(ctx: &Ctx, hex: &Hexagram, fig: El) -> El {
         .child(el().h(metrics::SPACE[2]))
         .child(centred(hex.english.clone(), th.t.title, th.c.ink))
         .child(el().h(metrics::SPACE[2]))
-        .child(centred(
-            labels::trigram_caption(lib, hex),
-            th.t.meta,
-            th.c.ink_muted,
-        ))
+        .child(trigram_caption(th, lib, hex, th.t.meta, TRIGRAM_W))
 }

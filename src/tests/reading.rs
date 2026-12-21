@@ -10,24 +10,6 @@ fn open_scene(rt: &mut Runtime<Ui>, f: fn(&mut Ui)) {
     rt.frame(1.0 / 60.0);
 }
 
-/// Sends ⌘ + `c` and lets the frame run it.
-fn chord(rt: &mut Runtime<Ui>, c: char, shift: bool, alt: bool) {
-    rt.key(chord_event(c, shift, alt));
-    rt.frame(1.0 / 60.0);
-}
-
-fn chord_event(c: char, shift: bool, alt: bool) -> KeyEvent {
-    KeyEvent {
-        key: Key::Command(c),
-        mods: Mods {
-            cmd: true,
-            shift,
-            alt,
-            ..Mods::NONE
-        },
-    }
-}
-
 #[test]
 fn six_tosses_complete_a_reading() {
     let mut rt = runtime();
@@ -146,10 +128,10 @@ fn copy_for_chat() {
     assert!(rt.state.toast.is_none(), "toast leaves after 2.4 s");
     // The shortcut does the same.
     rt.update(|ui, _| ui.last_copied = None);
-    chord(&mut rt, 'c', true, false);
+    menu(&mut rt, "copy-chat");
     assert_eq!(rt.state.last_copied.as_deref(), Some(expect.as_str()));
     // Option-Command-C copies the question alone.
-    chord(&mut rt, 'c', false, true);
+    menu(&mut rt, "copy-question");
     assert_eq!(
         rt.state.last_copied.as_deref(),
         Some("Should I take the new job?")
@@ -157,7 +139,7 @@ fn copy_for_chat() {
     // An untitled reading copies nothing for the question.
     open_scene(&mut rt, scene::none);
     rt.update(|ui, _| ui.last_copied = None);
-    chord(&mut rt, 'c', false, true);
+    assert!(!menu(&mut rt, "copy-question"), "disabled when untitled");
     assert_eq!(rt.state.last_copied, None);
 }
 

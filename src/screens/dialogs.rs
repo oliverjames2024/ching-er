@@ -1,5 +1,5 @@
-//! Window-level dialogs: delete confirmation (from the sidebar or a reading) and the settings
-//! placeholder that M7 replaces.
+//! Window-level dialogs: delete confirmation (from the sidebar or a reading), then settings
+//! and About.
 
 use crate::actions;
 use crate::copy;
@@ -10,7 +10,8 @@ use rune_kit::{Button, ButtonVariant, Dialog as KitDialog};
 
 pub fn mount(ui: &Ui, th: &Theme, layer: &mut Vec<El>) {
     confirm_delete(ui, th, layer);
-    settings_placeholder(ui, th, layer);
+    super::settings::mount(ui, th, layer);
+    super::about::mount(ui, th, layer);
 }
 
 fn footer(buttons: Vec<El>) -> El {
@@ -42,25 +43,6 @@ fn confirm_delete(ui: &Ui, th: &Theme, layer: &mut Vec<El>) {
         .width(400.0)
         .fit()
         .open(matches!(ui.dialog, Some(Dialog::ConfirmDelete(_))))
-        .on_close(actions::cancel_dialog)
-        .child(buttons)
-        .build(k, layer);
-}
-
-fn settings_placeholder(ui: &Ui, th: &Theme, layer: &mut Vec<El>) {
-    let k = &th.kit;
-    let buttons = footer(vec![
-        Button::new(copy::DONE)
-            .variant(ButtonVariant::Contrast)
-            .on_press(actions::cancel_dialog)
-            .build(k)
-            .key("settings/done"),
-    ]);
-    KitDialog::new("settings", copy::SETTINGS)
-        .description(copy::SETTINGS_SOON)
-        .width(400.0)
-        .fit()
-        .open(ui.dialog == Some(Dialog::Settings))
         .on_close(actions::cancel_dialog)
         .child(buttons)
         .build(k, layer);
