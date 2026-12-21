@@ -5,7 +5,7 @@
 //! the one toward the viewer shows. The cast machine owns the angle and calls [`next_angle`].
 
 use crate::copy;
-use crate::theme::{Theme, metrics};
+use crate::theme::{Theme, metrics, surface::surface};
 use iching::Coin;
 use rune::{AnimExt, Color, El, FillRule, LineCap, Path, Shadow, Shape, ShapeGradient, el, text};
 use std::f32::consts::{PI, TAU};
@@ -133,12 +133,7 @@ pub fn coin(th: &Theme, p: &CoinProps) -> El {
 
 /// The "?" coin of manual mode before a face is chosen: a flat disc with a dashed ring.
 pub fn coin_unset(th: &Theme, key: &str, n: u8) -> El {
-    el().key(key.to_string())
-        .size(D, D)
-        .radius(R)
-        .fill(th.c.surface)
-        .border(1.5, th.c.hairline)
-        .border_dash(5.0, 4.0)
+    surface(el().key(key.to_string()).size(D, D).radius(R), th)
         .center()
         .role("button")
         .label(format!("Coin {n}: {}", copy::COIN_UNSET_LABEL))

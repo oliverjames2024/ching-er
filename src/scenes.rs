@@ -4,7 +4,7 @@ use crate::components::callout::callout;
 use crate::components::coin::{CoinProps, coin, coin_unset, next_angle};
 use crate::components::figure::{FigureRole, figure, lines_from_bits};
 use crate::components::line::{LineState, empty_slot, line};
-use crate::components::section::{CardFlags, line_card, section_label, text_block};
+use crate::components::section::{RowFlags, line_row, section, section_label, text_row};
 use crate::copy;
 use crate::state::{Route, Ui};
 use crate::theme::{Theme, metrics};
@@ -120,24 +120,40 @@ pub fn components(th: &Theme) -> El {
         .child(coin(th, &CoinProps::new("c4", 4, 0.0, Coin::Plain)))
         .child(coin_unset(th, "c5", 5));
 
-    let cards = col()
-        .w_full()
-        .gap(metrics::SPACE[4])
-        .child(line_card(
-            th,
-            &iching::labels::line_label(false, 2),
-            &primary.lines[1],
-            CardFlags::default(),
-        ))
-        .child(line_card(
-            th,
-            &iching::labels::line_label(false, 4),
-            &primary.lines[3],
-            CardFlags {
-                changing: true,
-                leads: true,
-            },
-        ));
+    let changing = section(
+        th,
+        copy::changing_lines_heading(),
+        vec![
+            line_row(
+                th,
+                cast[1],
+                &iching::labels::line_label(false, 2),
+                &primary.lines[1],
+                RowFlags {
+                    changing: true,
+                    leads: false,
+                },
+            ),
+            line_row(
+                th,
+                cast[3],
+                &iching::labels::line_label(false, 4),
+                &primary.lines[3],
+                RowFlags {
+                    changing: true,
+                    leads: true,
+                },
+            ),
+        ],
+    );
+    let primary_card = section(
+        th,
+        &copy::primary_heading(primary.number, &primary.pinyin),
+        vec![
+            text_row(th, copy::JUDGMENT, &primary.judgment),
+            text_row(th, copy::IMAGE, &primary.image),
+        ],
+    );
     let guidance =
         Guidance::for_lines(&[2, 4], primary.number).copy(lib, primary.bits, Some(relating_bits));
 
@@ -154,14 +170,10 @@ pub fn components(th: &Theme) -> El {
         .child(
             col()
                 .w(metrics::READING_MAX_W)
-                .gap(metrics::SPACE[5])
-                .child(callout(th, &guidance))
-                .child(section_label(
-                    th,
-                    &copy::primary_heading(primary.number, &primary.pinyin),
-                ))
-                .child(text_block(th, copy::JUDGMENT, &primary.judgment))
-                .child(cards),
+                .gap(metrics::SPACE[8])
+                .child(col().w_full().items_center().child(callout(th, &guidance)))
+                .child(primary_card)
+                .child(changing),
         )
 }
 

@@ -85,3 +85,24 @@ Choices made where the spec was silent or inconsistent.
   lines stay; the person can only start over. Rare; revisit in M4.
 - **Placeholder reading route** shows the primary figure (168 pt, `matched("cast-figure")`) and
   "n · pinyin · English". M4 replaces it.
+
+## Restyle (borderless surfaces)
+
+- **Final surface recipe** (`theme/surface.rs`, tuned by eye with the squint test in both themes).
+  Fill: light `#FFFFFF` to `#FBFBFA`, dark `#1D1D20` to `#19191B`, angle 3π/4. Rim (1 pt,
+  `border_linear_gradient`, 3π/4): light `(0, #0000001C) (0.5, #0000000C) (1, #00000010)`, dark
+  `(0, #FFFFFF1F) (0.45, #FFFFFF0A) (1, #FFFFFF05)`. The DESIGN light stops (`0F/08/0B`) were
+  invisible at scale 2 against `#F5F5F3`, so the light rim was raised; dark is as specified.
+- **Kit accent seed is `ink`**; `accent_soft`, `accent_ink` and `hairline` are gone (`divider`
+  replaces `hairline`). The contrast test now checks `accent` on `surface` instead of `accent_ink`.
+- **Line row gutter** is 48 pt with a 26 pt glyph (DESIGN said 40 and 28): the changing marker
+  hangs 10 pt right of the glyph and collided with the label at 40.
+- **Question field** is the kit `TextArea` in `.plain()` mode inside an `El` that carries the recipe
+  (radius `md`), instead of the kit's outlined field.
+- **Guidance info button** is a kit `IconButton` (`glyphs::INFO`, GhostMuted) with the tooltip.
+- **"?" coin** keeps its place in manual mode but is now a recipe disc, not a dashed ring.
+- **Randomness failure at completion** (M3 open issue): `actions::retry_random` clears the error and,
+  if the cast is complete, retries `complete_cast`. The kit Danger callout carries a "Try again"
+  action button (`cast/random-retry`). On a failed toss it just re-enables tossing.
+- The kit's Danger `Callout` keeps its own tinted fill and outline; that is the kit's component, per
+  DESIGN §5.4 ("never a custom box").

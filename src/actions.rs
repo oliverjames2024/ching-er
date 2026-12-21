@@ -175,6 +175,15 @@ pub fn complete_cast(ui: &mut Ui, _tx: &mut Tx) {
     ui.route = Route::Reading(id);
 }
 
+/// "Try again" on the randomness notice: forget the error, and if the cast was complete (the id
+/// draw failed at the end) retry finishing it.
+pub fn retry_random(ui: &mut Ui, tx: &mut Tx) {
+    ui.cast.random_error = None;
+    if ui.cast.partial.is_complete() {
+        complete_cast(ui, tx);
+    }
+}
+
 /// "New reading": back to the cast screen, which resumes a cast under way.
 pub fn new_reading(ui: &mut Ui) {
     ui.route = Route::Cast;

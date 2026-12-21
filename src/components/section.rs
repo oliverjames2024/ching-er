@@ -1,103 +1,134 @@
-//! Section label, text block and line card (DESIGN §5.4).
+//! Section label, grouped card and its rows (DESIGN §5.4). No badges, tints or side bars.
 
+use super::line::{LineState, line};
 use crate::copy;
-use crate::theme::{Theme, metrics};
-use rune::{El, col, el, row, text};
+use crate::theme::{Theme, card, metrics};
+use iching::LineValue;
+use rune::{El, TextStyle, col, el, row, text};
 
-/// `label_caps` in `ink_muted`, upper-cased.
+const PAD_X: f32 = 16.0;
+const PAD_Y: f32 = 14.0;
+/// Width of the line glyph gutter in a line row, and of the glyph itself.
+const GUTTER: f32 = 48.0;
+const GLYPH_W: f32 = 26.0;
+
+/// A sentence-case label above a card.
 pub fn section_label(th: &Theme, label: &str) -> El {
-    text(label.to_uppercase())
-        .font(th.t.label_caps)
+    text(label)
+        .font(th.t.section)
         .color(th.c.ink_muted)
+        .pl(metrics::SPACE[2])
 }
 
-/// A labelled serif block (Judgment / Image): label column 96 pt, serif body beside it.
-pub fn text_block(th: &Theme, label: &str, body: &str) -> El {
-    row()
+/// A card of rows separated by faint inset dividers.
+pub fn group(th: &Theme, rows: Vec<El>) -> El {
+    let mut body = col().w_full();
+    for (i, r) in rows.into_iter().enumerate() {
+        if i > 0 {
+            body = body.child(
+                el().w_full()
+                    .h(1.0)
+                    .px(PAD_X)
+                    .child(el().w_full().h(1.0).fill(th.c.divider)),
+            );
+        }
+        body = body.child(r);
+    }
+    card(body, th).w_full().clip_rounded(metrics::RADIUS_LG)
+}
+
+/// A label above a card, spaced as DESIGN §5.4: 8 pt between.
+pub fn section(th: &Theme, label: &str, rows: Vec<El>) -> El {
+    col()
         .w_full()
-        .gap(metrics::SPACE[5])
-        .child(
-            text(label)
-                .font(th.t.ui_strong)
-                .color(th.c.ink_muted)
-                .w(96.0)
-                .pt(3.0),
-        )
+        .gap(metrics::SPACE[3])
+        .child(section_label(th, label))
+        .child(group(th, rows))
+}
+
+/// A Judgment / Image row: a muted label, then the serif body 4 pt below.
+pub fn text_row(th: &Theme, label: &str, body: &str) -> El {
+    col()
+        .w_full()
+        .gap(metrics::SPACE[2])
+        .px(PAD_X)
+        .py(PAD_Y)
+        .child(text(label).font(th.t.ui_strong).color(th.c.ink_muted))
         .child(
             text(body)
                 .font(th.t.body_serif)
                 .color(th.c.ink)
                 .wrap()
-                .grow(1.0)
-                .min_w(0.0),
+                .w_full(),
         )
 }
 
-/// Which extras a line card carries.
+/// Which words a line row carries.
 #[derive(Clone, Copy, Debug, Default)]
-pub struct CardFlags {
-    /// Changing line: tinted fill, accent left edge and the "changing" tag.
+pub struct RowFlags {
+    /// Changing line: accent glyph and the word "changing".
     pub changing: bool,
-    /// The line the guidance points at: "★ leads" badge.
+    /// The line the guidance names: "Leads", and a heavier label.
     pub leads: bool,
 }
 
-/// A line card: title (the line label), the line text, optional tag and badge.
-pub fn line_card(th: &Theme, title: &str, body: &str, flags: CardFlags) -> El {
+/// A line row: the mini line glyph in a gutter, the label and its serif text beside it.
+pub fn line_row(th: &Theme, value: LineValue, title: &str, body: &str, flags: RowFlags) -> El {
     let c = &th.c;
+    let state = if flags.changing {
+        LineState::Changing
+    } else {
+        LineState::Plain
+    };
+    let glyph = el()
+        .w(GUTTER)
+        .h(th.t.headline.line_height)
+        .shrink()
+        .items_center()
+        .child(line(th, value, GLYPH_W, state));
+    let label_style = if flags.leads {
+        TextStyle {
+            weight: 650.0,
+            ..th.t.headline
+        }
+    } else {
+        th.t.headline
+    };
     let mut head = row()
         .w_full()
         .items_center()
-        .gap(metrics::SPACE[3])
-        .child(text(title).font(th.t.headline).color(c.ink));
+        .child(text(title).font(label_style).color(c.ink))
+        .child(el().grow(1.0));
     if flags.leads {
         head = head.child(
-            text(copy::LEADS_BADGE)
-                .font(th.t.meta)
-                .color(c.accent_ink)
-                .px(metrics::SPACE[3])
-                .py(2.0)
-                .radius(metrics::RADIUS_SM)
-                .fill(c.accent)
-                .transition_motion(th.motion.bouncy, th.motion.quick),
+            text(copy::LEADS)
+                .font(TextStyle {
+                    weight: 600.0,
+                    ..th.t.meta
+                })
+                .color(c.ink),
         );
     }
     if flags.changing {
-        head = head.child(el().grow(1.0)).child(
+        head = head.child(
             text(copy::CHANGING_TAG)
                 .font(th.t.meta)
                 .color(c.accent)
-                .px(metrics::SPACE[2])
-                .py(2.0)
-                .radius(metrics::RADIUS_SM)
-                .border(1.0, c.accent),
+                .ml(if flags.leads { metrics::SPACE[4] } else { 0.0 }),
         );
     }
-    let body = col().w_full().gap(metrics::SPACE[3]).child(head).child(
-        text(body)
-            .font(th.t.body_serif)
-            .color(c.ink)
-            .wrap()
-            .w_full(),
-    );
-    let mut card = row()
-        .w_full()
-        .radius(metrics::RADIUS_MD)
-        .border(1.0, c.hairline)
-        .fill(if flags.changing {
-            c.accent_soft
-        } else {
-            c.surface
-        })
-        .clip_rounded(metrics::RADIUS_MD);
-    if flags.changing {
-        card = card.child(el().w(3.0).fill(c.accent).self_stretch());
-    }
-    card.child(
-        el().grow(1.0)
+    row().w_full().px(PAD_X).py(PAD_Y).child(glyph).child(
+        col()
+            .grow(1.0)
             .min_w(0.0)
-            .px(metrics::SPACE[6])
-            .py(metrics::SPACE[5])
-            .child(body),
+            .gap(metrics::SPACE[3])
+            .child(head)
+            .child(
+                text(body)
+                    .font(th.t.body_serif)
+                    .color(c.ink)
+                    .wrap()
+                    .w_full(),
+            ),
     )
 }

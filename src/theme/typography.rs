@@ -18,7 +18,7 @@ pub struct Typography {
     pub ui: TextStyle,
     pub ui_strong: TextStyle,
     pub meta: TextStyle,
-    pub label_caps: TextStyle,
+    pub section: TextStyle,
     pub symbol_display: TextStyle,
     pub symbol: TextStyle,
 }
@@ -50,7 +50,7 @@ impl Typography {
             ui: TextStyle::new(13.0, 440.0).lh(18.0),
             ui_strong: TextStyle::new(13.0, 560.0).lh(18.0),
             meta: TextStyle::new(11.5, 450.0).lh(14.0),
-            label_caps: TextStyle::new(11.0, 600.0).lh(14.0).tracking(0.8),
+            section: TextStyle::new(13.0, 560.0).lh(18.0),
             symbol_display: TextStyle::new(44.0, 400.0).lh(52.0),
             symbol: TextStyle::new(22.0, 400.0).lh(26.0),
         }

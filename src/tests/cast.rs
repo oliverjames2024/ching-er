@@ -212,3 +212,39 @@ fn completed_cast_flies_the_figure_into_the_reading() {
         "the figure should fly from {before:?} through {start:?} to {end:?}"
     );
 }
+
+/// A source that deals bytes for the tosses, then fails for the reading id.
+struct FailsAfter(usize, SeededRandom);
+
+impl RandomSource for FailsAfter {
+    fn fill(&mut self, buf: &mut [u8]) -> Result<(), RandomError> {
+        if self.0 == 0 {
+            return Err(RandomError("id draw failed".into()));
+        }
+        self.0 -= 1;
+        self.1.fill(buf)
+    }
+}
+
+#[test]
+fn completion_failure_offers_retry() {
+    let mut rt = runtime();
+    rt.update(|ui, _| ui.random_override = Some(Box::new(FailsAfter(6, SeededRandom::new(5)))));
+    tap(&mut rt, "cast/toss-all");
+    advance(&mut rt, 10.0);
+    assert!(rt.state.cast.partial.is_complete(), "six lines stay");
+    assert!(rt.state.cast.random_error.is_some());
+    assert!(rt.state.history.readings.is_empty());
+    assert!(
+        rt.find("cast/random-error").is_some(),
+        "danger callout shown"
+    );
+    // Randomness comes back; "Try again" finishes the reading.
+    rt.update(|ui, _| ui.random_override = Some(Box::new(SeededRandom::new(9))));
+    rt.frame(1.0 / 60.0);
+    tap(&mut rt, "cast/random-retry");
+    advance(&mut rt, 1.0);
+    assert!(rt.state.cast.random_error.is_none());
+    assert_eq!(rt.state.history.readings.len(), 1);
+    assert!(matches!(rt.state.route, Route::Reading(_)));
+}

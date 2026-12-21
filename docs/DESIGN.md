@@ -186,8 +186,8 @@ This is a Chinese cash coin: a round bronze disc with a square centre hole.
 - **Landing:** a scale pulse 1.0 → 1.06 → 1.0 with `bouncy`.
 - **Idle (before the first toss):** plain face at 40% opacity, with no hover effect.
 - **Manual mode:** the coin is a button (`role("button")`, label "Coin 1: unset"). A press
-  flips it one half-turn to the next state. The "?" state is a flat `surface` disc with a dashed
-  `ink_faint` ring at 40% and a "?" in `ink_faint`.
+  flips it one half-turn to the next state. The "?" state is a flat disc with the card surface recipe (faint
+  gradient rim, no dashes) and a "?" in `ink_faint`.
 - **Reduced motion:** no spin and no jump. The face content cross-fades (opacity 0 → 1, 0.2 s).
 
 ### 5.2 Line (`components/line.rs`)
@@ -202,8 +202,8 @@ This is a Chinese cash coin: a round bronze disc with a square centre hole.
   height × 1.6:
   - ○ for old yang: a ring with 2 pt stroke in `accent`.
   - × for old yin: two crossed rounded bars in `accent`.
-- **Empty slot (cast forming):** a dashed `ink_faint` 1.5 pt outline of a yang bar at 50%
-  opacity, with the slot number on the left in `meta` `ink_faint`.
+- **Empty slot (cast forming):** a faint filled yang bar (`ink_faint` at 16%, no outline) with
+  the slot number on the left in `meta` `ink_faint`.
 - **Line draw (M-line-draw):** a new line mounts with `Transition::scale(0.4)` combined with
   `Transition::opacity()`, using `motion.line_draw`. Scale it from the line's centre on the x
   axis only if `scale_xy`/`Transition::scale_anchor` allows, otherwise uniformly. Make the
@@ -231,8 +231,8 @@ This is a Chinese cash coin: a round bronze disc with a square centre hole.
   layout pattern is `.reference/rune/demo/settings-light.png`, but borderless.
 - **Text row (Judgment/Image):** a `ui_strong` label in `ink_muted` on its own line, then the
   serif body 4 pt below it. They are two rows of the same group card.
-- **Line row** (inside the "Changing lines" or "All six lines" group card): a left gutter 40 pt
-  wide holds a **mini line glyph**, the actual line drawn at 28 pt wide, in `ink` or, if changing,
+- **Line row** (inside the "Changing lines" or "All six lines" group card): a left gutter 48 pt
+  wide holds a **mini line glyph**, the actual line drawn at 26 pt wide, in `ink` or, if changing,
   in `accent` with its ○/× marker. To the right are the label (`headline` style, `ink`) and the
   serif text below it. On the label's line, right-aligned in `meta`:
   - the word "changing" in `accent`, for a changing line

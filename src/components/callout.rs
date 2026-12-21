@@ -1,44 +1,40 @@
-//! The guidance callout (DESIGN §5.4).
+//! The guidance block (DESIGN §5.4): unboxed, centred, under the figures.
 
 use crate::copy;
 use crate::theme::{Theme, metrics};
-use rune::{El, el, row, text};
+use rune::{El, col, row, text};
+use rune_kit::{IconButton, IconButtonVariant, glyphs};
 
-/// `surface` fill, 3 pt accent bar on the left, 15 pt serif text and an info button.
+/// A small muted label with an info button, above the guidance sentence in serif italic.
 pub fn callout(th: &Theme, body: &str) -> El {
-    let c = &th.c;
-    let info = el()
-        .key("callout/info")
-        .role("button")
+    let info = IconButton::new(&glyphs::INFO)
+        .variant(IconButtonVariant::GhostMuted)
         .label(copy::GUIDANCE_INFO_LABEL)
         .help(copy::GUIDANCE_INFO_TIP)
-        .size(20.0, 20.0)
-        .radius(10.0)
-        .border(1.0, c.ink_faint)
-        .center()
-        .hover_fill(c.hover)
-        .child(text("i").font(th.t.meta).color(c.ink_muted).a11y_hidden());
-    row()
+        .build(&th.kit)
+        .key("callout/info");
+    col()
         .w_full()
-        .radius(metrics::RADIUS_MD)
-        .fill(c.surface)
-        .clip_rounded(metrics::RADIUS_MD)
-        .child(el().w(3.0).fill(c.accent).self_stretch())
+        .max_w(560.0)
+        .items_center()
+        .gap(metrics::SPACE[2])
         .child(
             row()
-                .grow(1.0)
-                .min_w(0.0)
-                .gap(metrics::SPACE[5])
-                .px(metrics::SPACE[6])
-                .py(metrics::SPACE[4])
+                .items_center()
+                .gap(metrics::SPACE[2])
                 .child(
-                    text(body)
-                        .font(th.t.callout)
-                        .color(c.ink)
-                        .wrap()
-                        .grow(1.0)
-                        .min_w(0.0),
+                    text(copy::GUIDANCE_LABEL)
+                        .font(th.t.meta)
+                        .color(th.c.ink_muted),
                 )
                 .child(info),
+        )
+        .child(
+            text(body)
+                .font(th.t.callout.italic())
+                .color(th.c.ink)
+                .wrap()
+                .w_full()
+                .align(rune::Align::Center),
         )
 }

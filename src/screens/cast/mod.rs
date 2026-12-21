@@ -5,11 +5,12 @@ mod header;
 pub mod machine;
 mod stage;
 
+use crate::actions;
 use crate::copy;
 use crate::state::Ui;
-use crate::theme::{Theme, metrics};
+use crate::theme::{Theme, metrics, surface::surface};
 use rune::{Cx, El, ScrollSpec, col, row, text};
-use rune_kit::{Callout, CalloutVariant, TextArea};
+use rune_kit::{Button, ButtonVariant, Callout, CalloutVariant, TextArea};
 
 const SP: [f32; 12] = metrics::SPACE;
 
@@ -78,13 +79,16 @@ fn question(ui: &Ui, th: &Theme) -> El {
         .gap(SP[3])
         .child(text(copy::QUESTION_LABEL).font(th.t.title).color(th.c.ink))
         .child(
-            TextArea::new(&ui.cast.question)
-                .placeholder(copy::QUESTION_PLACEHOLDER)
-                .auto_grow(1, 4)
-                .width(None)
-                .on_edit(|s: &mut Ui| &mut s.cast.question)
-                .build(&th.kit)
-                .key("cast/question"),
+            surface(col().w_full().radius(metrics::RADIUS_MD), th).child(
+                TextArea::new(&ui.cast.question)
+                    .placeholder(copy::QUESTION_PLACEHOLDER)
+                    .plain()
+                    .auto_grow(1, 4)
+                    .width(None)
+                    .on_edit(|s: &mut Ui| &mut s.cast.question)
+                    .build(&th.kit)
+                    .key("cast/question"),
+            ),
         )
 }
 
@@ -93,6 +97,13 @@ fn error_callout(th: &Theme, detail: &str) -> El {
     Callout::new()
         .variant(CalloutVariant::Danger)
         .description(copy::RANDOM_ERROR)
+        .action(
+            Button::new(copy::TRY_AGAIN)
+                .variant(ButtonVariant::Neutral)
+                .on_press(actions::retry_random)
+                .build(&th.kit)
+                .key("cast/random-retry"),
+        )
         .build(&th.kit)
         .key("cast/random-error")
         .help(detail.to_string())

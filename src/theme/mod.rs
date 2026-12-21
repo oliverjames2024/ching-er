@@ -3,6 +3,7 @@
 pub mod metrics;
 pub mod motion;
 pub mod palette;
+pub mod surface;
 pub mod typography;
 
 use crate::state::Settings;
@@ -12,6 +13,7 @@ use std::rc::Rc;
 
 pub use motion::Motion;
 pub use palette::Tokens;
+pub use surface::card;
 pub use typography::Typography;
 
 /// Everything a view needs to style itself. Cheap to build: tokens are `Copy` and the kit is
@@ -39,7 +41,7 @@ fn cached_kit(dark: bool) -> Rc<Kit> {
                 Rc::new(Kit::from_palette(PaletteSeed {
                     bg: t.page,
                     fg: t.ink,
-                    accent: t.accent,
+                    accent: t.ink,
                 }))
             })
             .clone()

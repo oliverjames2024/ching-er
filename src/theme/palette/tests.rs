@@ -14,7 +14,7 @@ fn contrast_requirements_hold_in_both_themes() {
             ("ink on surface", t.ink, t.surface, 7.0),
             ("ink_muted on page", t.ink_muted, t.page, 4.5),
             ("accent on page", t.accent, t.page, 4.5),
-            ("accent_ink on accent", t.accent_ink, t.accent, 4.5),
+            ("accent on surface", t.accent, t.surface, 4.5),
         ];
         for (what, fg, bg, min) in checks {
             let r = contrast(fg, bg);

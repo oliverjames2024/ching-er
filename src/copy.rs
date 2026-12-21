@@ -7,7 +7,8 @@ use iching::{Coin, Hexagram, LineValue};
 pub const JUDGMENT: &str = "Judgment";
 pub const IMAGE: &str = "Image";
 pub const CHANGING_TAG: &str = "changing";
-pub const LEADS_BADGE: &str = "\u{2605} leads";
+pub const LEADS: &str = "Leads";
+pub const GUIDANCE_LABEL: &str = "Traditional emphasis";
 pub const GUIDANCE_INFO_LABEL: &str = "About this guidance";
 pub const GUIDANCE_INFO_TIP: &str = "Zhu Xi\u{2019}s (1130\u{2013}1200) rules for which text carries the most weight. All of the text is shown either way.";
 pub const COIN_UNSET_HINT: &str = "?";
@@ -93,6 +94,8 @@ pub const FORMING_LABEL: &str = "Hexagram forming";
 pub const YARROW_LABEL: &str = "Yarrow stalks";
 pub const RANDOM_ERROR: &str =
     "System randomness is unavailable, so coins can\u{2019}t be tossed. Manual entry still works.";
+
+pub const TRY_AGAIN: &str = "Try again";
 
 pub fn line_n_of_6(n: usize) -> String {
     format!("Line {n} of 6")
