@@ -100,12 +100,13 @@ pub fn pane(ui: &Ui, th: &Theme, n: u8) -> Pane {
             .on_press(|ui: &mut Ui| actions::step_hexagram(ui, 1))
             .build(k)
             .key("hexagram/next"),
-        Button::new(copy::COPY_FOR_CHAT)
+        Button::new(copy::COPY)
             .variant(ButtonVariant::Contrast)
             .shortcut(crate::keys::copy_for_chat())
             .on_press(|ui: &mut Ui, tx: &mut Tx| actions::copy_hexagram(ui, tx))
             .build(k)
-            .key("hexagram/copy"),
+            .key("hexagram/copy")
+            .label(copy::COPY_HEXAGRAM),
     ];
     pane
 }

@@ -145,7 +145,10 @@ pub const COIN_HELP: &str = "Click to turn the coin";
 
 pub const UNTITLED: &str = "Untitled reading";
 pub const NO_CHANGING: &str = "No changing lines";
-pub const COPY_FOR_CHAT: &str = "Copy for chat";
+/// The primary button on a reading and on a hexagram page. Its accessible names are below.
+pub const COPY: &str = "Copy";
+pub const COPY_READING: &str = "Copy reading";
+pub const COPY_HEXAGRAM: &str = "Copy hexagram";
 pub const EXPORT: &str = "Export\u{2026}";
 pub const COPY_QUESTION: &str = "Copy question";
 pub const CAST_AGAIN: &str = "Cast again";

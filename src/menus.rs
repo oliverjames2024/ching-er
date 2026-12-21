@@ -105,7 +105,7 @@ pub fn items(c: MenuCtx) -> Vec<MenuItem<Ui>> {
         ),
         MenuItem::separator().menu("Reading"),
         item(
-            "Copy for Chat",
+            "Copy Reading",
             "copy-chat",
             "mod+shift+c",
             reading || hexagram,

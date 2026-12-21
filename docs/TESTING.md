@@ -74,7 +74,7 @@ random source. Required scenes:
 | `reading-two` | `7 6 8 6 7 8` (3 → 58), question + notes |
 | `reading-four` | Four changing lines (guidance points into the relating hexagram) |
 | `reading-six-qian` | All nines on 1 → use of nines |
-| `reading-copied` | `reading-two` just after Copy for chat (toast visible) |
+| `reading-copied` | `reading-two` just after Copy (toast visible) |
 | `library` | King Wen grid |
 | `library-matrix` | Trigram matrix |
 | `library-search` | Query "kun" |

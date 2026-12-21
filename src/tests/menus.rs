@@ -37,7 +37,7 @@ fn every_item_and_shortcut_of_spec_8_exists() {
         ("new-reading", "New Reading", "mod+n"),
         ("toss", "Toss Coins", "mod+t"),
         ("toss-all", "Toss All", "mod+shift+t"),
-        ("copy-chat", "Copy for Chat", "mod+shift+c"),
+        ("copy-chat", "Copy Reading", "mod+shift+c"),
         ("copy-question", "Copy Question", "mod+alt+c"),
         ("export", "Export Reading\u{2026}", "mod+e"),
         ("delete", "Delete Reading\u{2026}", "mod+backspace"),

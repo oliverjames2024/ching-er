@@ -180,7 +180,7 @@ fn history_row(ui: &Ui, th: &Theme, r: &Reading, today: bool, on: bool) -> El {
         })
         .on_secondary_press(move |_ui: &mut Ui, p: PointerPress, tx: &mut Tx| {
             let menu = PopupMenu::new()
-                .item(PopupItem::new("copy-chat", copy::COPY_FOR_CHAT))
+                .item(PopupItem::new("copy-chat", copy::COPY_READING))
                 .item(PopupItem::new("copy-question", copy::COPY_QUESTION).enabled(has_question))
                 .separator()
                 .item(PopupItem::new("delete", copy::DELETE_MENU).destructive(true));

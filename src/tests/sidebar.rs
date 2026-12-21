@@ -89,7 +89,7 @@ fn context_menu_delete_asks_then_removes() {
             _ => None,
         })
         .collect();
-    assert_eq!(titles, ["Copy for chat", "Copy question", "Delete\u{2026}"]);
+    assert_eq!(titles, ["Copy reading", "Copy question", "Delete\u{2026}"]);
     rt.resolve_popup(Some("delete")).unwrap();
     advance(&mut rt, 0.3);
     assert_eq!(rt.state.dialog, Some(Dialog::ConfirmDelete(id.clone())));

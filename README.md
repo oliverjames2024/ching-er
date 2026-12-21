@@ -36,7 +36,7 @@
 - **Plain English text.** The default text is a modern English translation of Richard Wilhelm's
   classic 1924 edition, with Wilhelm's own commentary a click away. James Legge's 1882
   translation is available as an alternative.
-- **Copy for chat.** One click puts your question and the whole reading on the clipboard,
+- **Copy.** One click puts your question and the whole reading on the clipboard,
   formatted to paste into ChatGPT, Claude or any chat to talk it over.
 - **Keep a journal.** Every reading is saved with your question and notes, grouped by date and
   searchable.
@@ -129,7 +129,7 @@ The reading screen shows:
 
 ### 3. Take it to a chat
 
-**Copy for chat** (⇧⌘C) copies a ready-to-paste summary: your question, the date and method,
+**Copy** (⇧⌘C) copies a ready-to-paste summary: your question, the date and method,
 the lines cast, both hexagrams, the traditional emphasis, and the full text of the Judgments and
 changing lines. Paste it into any AI chat and ask about it. **Copy question** (⌥⌘C) copies just
 the question, and **Export…** (⌘E) saves the reading, with commentary, as a Markdown file.
@@ -147,7 +147,7 @@ Search (⌘F) matches questions, notes and hexagram names. Open the **Library** 
 | New reading | ⌘N | Ctrl+N |
 | Toss the coins | Space or ⌘T | Space or Ctrl+T |
 | Toss all remaining lines | ⇧⌘T | Ctrl+Shift+T |
-| Copy for chat | ⇧⌘C | Ctrl+Shift+C |
+| Copy (the reading) | ⇧⌘C | Ctrl+Shift+C |
 | Copy question | ⌥⌘C | Ctrl+Alt+C |
 | Export reading… | ⌘E | Ctrl+E |
 | Delete reading… | ⌘⌫ | Ctrl+Backspace |

@@ -173,7 +173,7 @@ Both formats are pure functions in `crates/iching/src/export.rs` with snapshot t
 every value from the reading; the examples below are for the `7 8 8 6 7 8` cast (3 → 17,
 line 4 changing).
 
-### 7.1 Chat format ("Copy for chat"): the main way to share a reading
+### 7.1 Chat format (the "Copy" button, "Copy Reading" in the menu): the main way to share a reading
 
 The aim is that someone can paste this into any chat window (ChatGPT, Claude, Messages and
 similar) and the reader, human or AI, has everything needed to talk it through: the question,
@@ -237,7 +237,7 @@ Rules:
 - Chat text never includes commentary.
 - End with a single trailing newline.
 - **"Copy question"** copies only the trimmed question text, with no decoration.
-- **"Copy for chat" on the hexagram detail screen** (no cast) uses the heading line `I'm
+- **"Copy" on the hexagram detail screen** (no cast) uses the heading line `I'm
   looking at I Ching hexagram {n}, {english} {symbol} ({pinyin}; {upper image} over {lower
   image}).`, then the Judgment, the Image, all six lines from the bottom up (each as
   `**{label}:** {text}`), the use-of text for 1 and 2, and the credit line.

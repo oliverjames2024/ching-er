@@ -90,7 +90,7 @@ A route change cross-fades with an 8 pt rise (DESIGN §Motion M-route). `Hexagra
     ellipsis.
   - meta: "3 · Difficulty at the Beginning · 9:41 AM" for today, and "Mar 4" for older readings.
   - Selecting a row opens `Reading(id)`. ↑/↓ move the selection when the list has focus. ⌫
-    asks to delete it (see §6). Right-click opens a context menu with "Copy for chat", "Copy
+    asks to delete it (see §6). Right-click opens a context menu with "Copy reading", "Copy
     question" (disabled when there's no question) and "Delete…".
   - Empty history shows centred muted text: "Your readings will appear here."
   - No search results shows: "No readings match “{query}”."
@@ -177,7 +177,7 @@ resumes it. Quitting the app loses it, without a prompt.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ “Should I take the new job?”          [⎘ Copy for chat]  Export  ⋯  │
+│ “Should I take the new job?”          [⎘ Copy]        Export  ⋯  │
 │ Thursday, March 4, 2027 · 9:41 AM · Three coins                       │
 │                                                                      │
 │   ─────  ─────            ─────  ─────    (line 6)                   │
@@ -223,7 +223,7 @@ section labels, one grouped card per section with faint dividers between rows, n
 - Meta line: the full date and time, then the method ("Three coins" / "Yarrow odds" / "Manual
   entry").
 - Actions on the right:
-  - **"Copy for chat"** (⇧⌘C) is the screen's one primary button. It copies the chat format
+  - **"Copy"** (⇧⌘C; the menu item is "Copy Reading", since plain Copy is Edit → Copy; accessible name "Copy reading") is the screen's one primary button. It copies the chat format
     (DOMAIN §7.1, the question plus the whole reading) to the clipboard via `Tx::copy`, and
     shows the toast "Copied. Paste it into a chat to talk it over."
   - "Export…" (⌘E) is a ghost button. It opens a native save dialog with the default name
@@ -292,7 +292,7 @@ from a cast, the primary figure flies in instead (M-matched).
 **Hexagram detail (`Hexagram(n)`)**
 - Back button, then the large figure (200 pt wide), and the names block (number, the hexagram
   symbol at 44 pt, the English name large, then a muted "{pinyin} · Legge: {legge_name}"), and the trigram caption.
-- Actions: "Copy for chat" (copies this hexagram's full text in the chat format's hexagram
+- Actions: "Copy" (accessible name "Copy hexagram"; copies this hexagram's full text in the chat format's hexagram
   section, DOMAIN §7.1, under the heading "I'm looking at I Ching hexagram {n}, {english} {symbol} ({pinyin}; …)").
 - Sections: Judgment, Image, then **all six lines from the top line down** (cards, each
   labelled), and for 1 and 2 the use-of card.
@@ -350,7 +350,7 @@ Use `App::standard_menus()` plus a **Reading** menu with these items:
 | New Reading | ⌘N | Ctrl+N |
 | Toss Coins | ⌘T | Ctrl+T |
 | Toss All | ⇧⌘T | Ctrl+Shift+T |
-| Copy for Chat | ⇧⌘C | Ctrl+Shift+C |
+| Copy Reading | ⇧⌘C | Ctrl+Shift+C |
 | Copy Question | ⌥⌘C | Ctrl+Alt+C |
 | Export Reading… | ⌘E | Ctrl+E |
 | Delete Reading… | ⌘⌫ | Ctrl+Backspace |

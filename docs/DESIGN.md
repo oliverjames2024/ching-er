@@ -317,7 +317,7 @@ native title bar**. The window chrome is part of the design.
 ```
 ┌──────────────┬───────────────────────────────────────────────────────┐
 │ ● ● ●        │ ╭───────────────────────────────────────────────────╮ │
-│              │ │ Reading            [Copy for chat] Export…  ⋯     │ │ ← pane header (56 pt, drag area)
+│              │ │ Reading            [Copy] Export…      ⋯     │ │ ← pane header (56 pt, drag area)
 │ ＋ New reading│ │                                                   │ │
 │ ▦ Library    │ │   “Should I take the new job?”                    │ │
 │ ⌕ Search     │ │   …page content scrolls under the header…         │ │
@@ -334,7 +334,7 @@ native title bar**. The window chrome is part of the design.
   over the sidebar at `(14, 14)`. On Windows Rune draws the three caption buttons (46 pt wide,
   40 pt tall) at the window's trailing edge, over the panel's top-right corner. On Linux it draws
   its own frame with the desktop's buttons. The pane header reads `cx.chrome_insets().trailing`
-  and pads its right side so its actions (Copy for chat, Export, overflow) clear the buttons;
+  and pads its right side so its actions (Copy, Export, overflow) clear the buttons;
   on macOS the inset is 0 and the header is unchanged.
   The whole window background is the `sidebar` token (the deep tone).
 - **Sidebar:** sits directly on the window background with no surface of its own. Its content
@@ -361,9 +361,9 @@ native title bar**. The window chrome is part of the design.
   | Route | Title | Beside title | Right side |
   |---|---|---|---|
   | Cast | "New reading" | none | method select, "Start over" |
-  | Reading | "Reading" | none | **Copy for chat** (Contrast), Export… (Ghost), ⋯ menu |
+  | Reading | "Reading" | none | **Copy** (Contrast), Export… (Ghost), ⋯ menu |
   | Library | "Library" | segmented "King Wen order" / "By trigrams" | search field (220 pt) |
-  | Hexagram(n) | "{n} · {English name}" with a back IconButton (‹) placed before the title | none | ‹ › prev/next IconButtons, **Copy for chat** (Contrast) |
+  | Hexagram(n) | "{n} · {English name}" with a back IconButton (‹) placed before the title | none | ‹ › prev/next IconButtons, **Copy** (Contrast) |
 
   The page content under the header begins with that page's own heading block, for example the
   reading's question and meta line, or the hexagram detail's names block. Those headings no

@@ -51,15 +51,16 @@ pub fn header(ctx: &Ctx) -> El {
         .child(meta)
 }
 
-/// The pane header's actions: Copy for chat (the one primary), Export, and the overflow menu.
+/// The pane header's actions: Copy (the one primary), Export, and the overflow menu.
 pub fn actions(ui: &Ui, th: &Theme, has_question: bool, layer: &mut Vec<El>) -> Vec<El> {
     let k = &th.kit;
-    let copy_btn = Button::new(copy::COPY_FOR_CHAT)
+    let copy_btn = Button::new(copy::COPY)
         .variant(ButtonVariant::Contrast)
         .shortcut(crate::keys::copy_for_chat())
         .on_press(actions::copy_for_chat)
         .build(k)
-        .key("reading/copy");
+        .key("reading/copy")
+        .label(copy::COPY_READING);
     let export_btn = Button::new(copy::EXPORT)
         .variant(ButtonVariant::Ghost)
         .shortcut(crate::keys::export())
