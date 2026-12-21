@@ -1,6 +1,7 @@
 //! Headless app tests (TESTING §2): the real app, driven through Rune's `Runtime`.
 
 mod cast;
+mod reading;
 
 use crate::app;
 use crate::state::Ui;
@@ -14,6 +15,13 @@ pub const SIZE: (f32, f32) = (1120.0, 780.0);
 pub fn runtime() -> Runtime<Ui> {
     let mut rt = app::build().headless_runtime(SIZE, Env::new(false, 1.0));
     rt.update(|ui, _| ui.random_override = Some(Box::new(SeededRandom::new(7))));
+    rt.frame(0.0);
+    rt
+}
+
+/// A runtime tall enough that a whole reading is on screen (so every control can be tapped).
+pub fn tall_runtime() -> Runtime<Ui> {
+    let mut rt = app::build().headless_runtime((1120.0, 2600.0), Env::new(false, 1.0));
     rt.frame(0.0);
     rt
 }
@@ -55,4 +63,35 @@ impl RandomSource for Failing {
     fn fill(&mut self, _: &mut [u8]) -> Result<(), RandomError> {
         Err(RandomError("test failure".into()))
     }
+}
+
+/// A fresh temp folder for a disk store.
+pub fn temp_dir(name: &str) -> std::path::PathBuf {
+    let n = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos());
+    let dir = std::env::temp_dir().join(format!("ching-er-{name}-{}-{n}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+/// A runtime on `store`, with the load run as `on_ready` does in the app.
+pub fn runtime_on(store: crate::store::Store) -> Runtime<Ui> {
+    let mut rt = app::build_with(store).headless_runtime_with_on_ready(SIZE, Env::new(false, 1.0));
+    rt.update(|ui, _| ui.random_override = Some(Box::new(SeededRandom::new(7))));
+    rt.frame(0.0);
+    rt.frame(1.0 / 60.0);
+    rt
+}
+
+/// Waits (briefly) for a condition that a background task makes true.
+pub fn wait_for(rt: &mut Runtime<Ui>, what: &str, mut ok: impl FnMut(&Runtime<Ui>) -> bool) {
+    for _ in 0..400 {
+        rt.frame(1.0 / 60.0);
+        if ok(rt) {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    panic!("timed out waiting for {what}");
 }

@@ -139,7 +139,74 @@ pub fn manual_sum(coins: &[Option<Coin>; 3]) -> String {
     )
 }
 
-pub fn reading_placeholder_title(number: u8, pinyin: &str, english: &str) -> String {
-    format!("{number} \u{b7} {pinyin} \u{b7} {english}")
-}
 pub const COIN_HELP: &str = "Click to turn the coin";
+
+// ---- Reading screen (SPEC §4, §6) ----
+
+pub const UNTITLED: &str = "Untitled reading";
+pub const NO_CHANGING: &str = "No changing lines";
+pub const COPY_FOR_CHAT: &str = "Copy for chat";
+pub const COPY_FOR_CHAT_KEYS: &str = "\u{21e7}\u{2318}C";
+pub const EXPORT: &str = "Export\u{2026}";
+pub const EXPORT_KEYS: &str = "\u{2318}E";
+pub const COPY_QUESTION: &str = "Copy question";
+pub const COPY_QUESTION_KEYS: &str = "\u{2325}\u{2318}C";
+pub const CAST_AGAIN: &str = "Cast again";
+pub const DELETE_READING: &str = "Delete reading\u{2026}";
+pub const MORE_ACTIONS: &str = "More actions";
+pub const DELETE_TITLE: &str = "Delete this reading?";
+pub const DELETE_BODY: &str = "It will be removed from your history. This can\u{2019}t be undone.";
+pub const DELETE: &str = "Delete";
+pub const NOTES_LABEL: &str = "Notes";
+pub const NOTES_PLACEHOLDER: &str = "Your reflections";
+pub const SAVED: &str = "Saved";
+pub const EXPORT_TITLE: &str = "Export reading";
+
+pub const TOAST_COPIED: &str = "Copied. Paste it into a chat to talk it over.";
+pub const TOAST_QUESTION_COPIED: &str = "Question copied";
+pub const TOAST_EXPORTED: &str = "Exported";
+pub const TOAST_EXPORT_FAILED: &str = "Couldn\u{2019}t export the reading.";
+pub const TOAST_SAVE_FAILED: &str =
+    "Couldn\u{2019}t save your history. Changes are kept until you quit.";
+pub const TOAST_HISTORY_CORRUPT: &str =
+    "Couldn\u{2019}t read your history file. A backup was kept and a new history started.";
+
+/// "Thursday, March 4, 2027 \u{b7} 9:41 AM \u{b7} Three coins".
+pub fn reading_meta(c: &iching::labels::Civil, method: iching::CastMethod) -> String {
+    format!(
+        "{} \u{b7} {} \u{b7} {}",
+        c.long_date(),
+        c.time(),
+        iching::labels::method_title(method)
+    )
+}
+
+/// The default export file name: `Reading 2027-03-04 0941.md`.
+pub fn export_file_name(c: &iching::labels::Civil) -> String {
+    format!(
+        "Reading {:04}-{:02}-{:02} {:02}{:02}.md",
+        c.year, c.month, c.day, c.hour, c.minute
+    )
+}
+
+pub fn quoted(question: &str) -> String {
+    format!("\u{201c}{question}\u{201d}")
+}
+
+pub fn all_six_lines(pinyin: &str) -> String {
+    format!("All six lines of {pinyin}")
+}
+
+pub fn unchanging_in(label: &str, pinyin: &str) -> String {
+    format!("{label} (unchanging, in {pinyin})")
+}
+
+pub fn use_of_title(hexagram: u8) -> String {
+    let word = if hexagram == 1 { "nines" } else { "sixes" };
+    format!("All lines changing: the use of {word}")
+}
+
+/// "3 \u{b7} Zh\u{16b}n" under a figure, after the symbol.
+pub fn number_pinyin(number: u8, pinyin: &str) -> String {
+    format!("{number} \u{b7} {pinyin}")
+}

@@ -1,9 +1,12 @@
-//! Root UI state (ARCHITECTURE §3). Later milestones add the library, search, notes and toasts.
+//! Root UI state (ARCHITECTURE §3). Later milestones add the library and search.
 
+use crate::clock::Clock;
 use crate::screens::cast::machine::CastScreen;
+use crate::store::{Persist, Store, settings_io};
 use iching::{CastMethod, RandomError, RandomSource, Reading, ReadingId};
 use rune::machine::Seq;
-use rune_kit::SelectState;
+use rune::{AppHandle, TextEdit};
+use rune_kit::{MenuState, SelectState};
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -76,19 +79,56 @@ pub enum Route {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Dialog {
     ConfirmStartOver,
+    ConfirmDelete(ReadingId),
 }
 
-/// Where history lives. M3 keeps it in memory; M4 adds the disk variant.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Store {
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum HistoryStatus {
+    /// The startup load is running (disk stores only; it takes a few milliseconds).
+    Loading,
     #[default]
-    Memory,
+    Ready,
 }
 
 #[derive(Default)]
 pub struct History {
     /// Newest last; views reverse.
     pub readings: Vec<Reading>,
+    pub status: HistoryStatus,
+}
+
+impl History {
+    pub fn find(&self, id: &ReadingId) -> Option<&Reading> {
+        self.readings.iter().find(|r| &r.id == id)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ToastKind {
+    Info,
+    Warning,
+    Danger,
+}
+
+/// The one toast on screen (SPEC §6). It leaves at `due` (seconds on the Rune clock).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Toast {
+    pub id: u32,
+    pub kind: ToastKind,
+    pub text: String,
+    pub due: f64,
+}
+
+/// The notes field of the open reading, with its autosave timers (SPEC §4).
+#[derive(Default)]
+pub struct NotesEditor {
+    pub edit: TextEdit,
+    /// The reading whose notes `edit` holds.
+    pub for_id: Option<ReadingId>,
+    /// When the pending edit is written (600 ms after the last keystroke); `None` if clean.
+    pub due: Option<f64>,
+    /// The faint "Saved" in the meta line stays until then.
+    pub flash_until: Option<f64>,
 }
 
 /// The one place the random source is chosen (RANDOMNESS §2): the OS, unless a scene or test
@@ -117,6 +157,18 @@ pub struct Ui {
     pub dialog: Option<Dialog>,
     pub method_picker: SelectState,
     pub store: Store,
+    pub persist: Persist,
+    /// For background tasks to report back (`None` in tests that don't build the app).
+    pub handle: Option<AppHandle<Ui>>,
+    pub clock: Clock,
+    pub toast: Option<Toast>,
+    pub toast_seq: u32,
+    /// The last text given to the clipboard (tests observe it; the clipboard itself is a request).
+    pub last_copied: Option<String>,
+    pub notes: NotesEditor,
+    pub reading_menu: MenuState,
+    /// The "All six lines" accordions of the open reading: primary, relating.
+    pub expanded: [bool; 2],
     /// Scenes and tests only; `None` in the app.
     pub random_override: Option<Box<dyn RandomSource>>,
     pub seq: Seq,
@@ -126,17 +178,40 @@ pub struct Ui {
 
 impl Default for Ui {
     fn default() -> Self {
-        let settings = Settings::default();
+        Ui::with_store(Store::Memory, None)
+    }
+}
+
+impl Ui {
+    /// The state for a store: its saved settings, and a history still loading for a disk store.
+    pub fn with_store(store: Store, handle: Option<AppHandle<Ui>>) -> Ui {
+        let settings = settings_io::load(&store);
+        let status = match store {
+            Store::Disk(_) => HistoryStatus::Loading,
+            Store::Memory => HistoryStatus::Ready,
+        };
         Ui {
             lib: iching::Library::bundled(),
             route: Route::Cast,
             cast: CastScreen::new(settings.method),
-            history: History::default(),
+            history: History {
+                readings: Vec::new(),
+                status,
+            },
             selected: None,
             settings,
             dialog: None,
             method_picker: SelectState::default(),
-            store: Store::Memory,
+            store,
+            persist: Persist::default(),
+            handle,
+            clock: Clock::system(),
+            toast: None,
+            toast_seq: 0,
+            last_copied: None,
+            notes: NotesEditor::default(),
+            reading_menu: MenuState::default(),
+            expanded: [false; 2],
             random_override: None,
             seq: Seq::new(),
             reduced_motion: Rc::new(Cell::new(false)),

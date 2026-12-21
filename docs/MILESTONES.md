@@ -47,15 +47,15 @@ Commit at the end of each milestone (`M3: cast screen with coin flip`). Tick box
   themes, and tests 1, 3, 4, 5, 6, 7 and 8 from TESTING §2 pass.
 
 ## M4: Reading screen + persistence
-- [ ] `actions::complete_cast`, `Reading` creation, route change with the M-matched flight.
-- [ ] Reading header, figures, guidance callout, sections, line cards, accordions, relating
+- [x] `actions::complete_cast`, `Reading` creation, route change with the M-matched flight.
+- [x] Reading header, figures, guidance callout, sections, line cards, accordions, relating
       section, the relating-static-line cards for k = 4 and 5, use-of card, notes with
       debounced autosave.
-- [ ] **Copy for chat** (primary button, ⇧⌘C; `Tx::copy` with `export::chat`), Copy question,
+- [x] **Copy for chat** (primary button, ⇧⌘C; `Tx::copy` with `export::chat`), Copy question,
       Export… (`Tx::save_file`, verified to exist), Delete (confirm). Paste a copied reading
       into a real chat window once and check that it reads well.
-- [ ] `store/` disk persistence with async load and save, the corrupt-file backup, and toasts.
-- [ ] Scenes `reading-*`.
+- [x] `store/` disk persistence with async load and save, the corrupt-file backup, and toasts.
+- [x] Scenes `reading-*`.
 - **Done when** a full cast persists across an app restart (check it manually and report the
   path), and tests 2, 9, 10 and 16 pass.
 

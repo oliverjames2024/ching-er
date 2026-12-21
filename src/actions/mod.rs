@@ -1,6 +1,10 @@
 //! Every state mutation as a plain function (ARCHITECTURE §3). Views only wire handlers to these,
 //! so tests call them directly too.
 
+mod reading;
+
+pub use reading::*;
+
 use crate::screens::cast::machine::{Effect, Event, Phase, step};
 use crate::state::{Dialog, Route, Ui};
 use crate::theme::Motion;
@@ -72,8 +76,14 @@ pub fn toss_all(ui: &mut Ui, tx: &mut Tx) {
     feed(ui, tx, Event::TossAll);
 }
 
-/// Poll hook: feeds the machine's timer back in when it comes due. Returns true when state moved.
+/// Poll hook: feeds the cast machine's timer back in when it comes due, and runs the reading
+/// screen's timers (notes autosave, toasts). Returns true when state moved.
 pub fn poll(ui: &mut Ui, now: f64, tx: &mut Tx) -> bool {
+    let cast = poll_cast(ui, now, tx);
+    poll_timers(ui, now, tx) | cast
+}
+
+fn poll_cast(ui: &mut Ui, now: f64, tx: &mut Tx) -> bool {
     match ui.cast.phase.next_wake() {
         Some((attempt, at)) if now >= at => {
             feed(ui, tx, Event::Due { attempt, now });
@@ -150,12 +160,6 @@ pub fn add_value(ui: &mut Ui, tx: &mut Tx, value: u8) {
     }
 }
 
-fn now_ms() -> i64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_millis() as i64)
-}
-
 /// The sixth line has landed and the hold has elapsed: build the reading, keep it, open it.
 pub fn complete_cast(ui: &mut Ui, _tx: &mut Tx) {
     let id = match iching::new_id(&mut ui.random()) {
@@ -166,13 +170,17 @@ pub fn complete_cast(ui: &mut Ui, _tx: &mut Tx) {
         }
     };
     let question = ui.cast.question.text.clone();
-    let Some(reading) = ui.cast.partial.finish(id.clone(), now_ms(), &question) else {
+    let Some(reading) = ui
+        .cast
+        .partial
+        .finish(id.clone(), ui.clock.now_ms(), &question)
+    else {
         return;
     };
     ui.history.readings.push(reading);
-    ui.selected = Some(id.clone());
     ui.cast = crate::screens::cast::machine::CastScreen::new(ui.settings.method);
-    ui.route = Route::Reading(id);
+    crate::store::schedule_save(ui);
+    open_reading(ui, &id);
 }
 
 /// "Try again" on the randomness notice: forget the error, and if the cast was complete (the id
@@ -186,5 +194,6 @@ pub fn retry_random(ui: &mut Ui, tx: &mut Tx) {
 
 /// "New reading": back to the cast screen, which resumes a cast under way.
 pub fn new_reading(ui: &mut Ui) {
+    commit_notes(ui);
     ui.route = Route::Cast;
 }

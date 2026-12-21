@@ -1,9 +1,11 @@
 //! App assembly (ARCHITECTURE §6): the spec, the root view, polling and global keys.
 
 use crate::actions;
+use crate::components::toast;
 use crate::scenes;
 use crate::screens::{cast, reading, sidebar};
 use crate::state::{Route, Ui};
+use crate::store::{self, Store};
 use crate::theme::Theme;
 use iching::CastMethod;
 use rune::{Anim, App, AppSpec, Cx, El, Key, KeyEvent, Tx, row};
@@ -18,11 +20,23 @@ pub fn spec() -> AppSpec<Ui> {
     }
 }
 
+/// The app on the in-memory store: tests and anything that must not touch the disk.
 pub fn build() -> App<Ui> {
-    App::new(spec()).chrome(rune::Chrome {
+    build_with(Store::Memory)
+}
+
+/// The app on `store`. A disk store loads its history once the window is ready.
+pub fn build_with(store: Store) -> App<Ui> {
+    let app = App::new(spec()).chrome(rune::Chrome {
         traffic_lights: Some((14.0, 14.0)),
         ..rune::Chrome::DEFAULT
-    })
+    });
+    let handle = app.handle();
+    let ready = handle.clone();
+    let loading = store.clone();
+    app.on_key_capture(capture)
+        .init(move || Ui::with_store(store, Some(handle)))
+        .on_ready(move |_| store::begin_load(&ready, &loading))
 }
 
 pub fn view(ui: &Ui, cx: &mut Cx<Ui>) -> El {
@@ -31,7 +45,7 @@ pub fn view(ui: &Ui, cx: &mut Cx<Ui>) -> El {
     let mut layer = Vec::new();
     let content = match &ui.route {
         Route::Cast => cast::view(ui, cx, &th, &mut layer),
-        Route::Reading(id) => reading::view(ui, &th, id),
+        Route::Reading(id) => reading::view(ui, cx, &th, id, &mut layer),
         Route::Components => scenes::components(&th),
     };
     let body = row()
@@ -41,6 +55,7 @@ pub fn view(ui: &Ui, cx: &mut Cx<Ui>) -> El {
         .hover_motion_within(Anim::INSTANT, Anim::INSTANT)
         .child(sidebar::sidebar(&th))
         .child(content);
+    layer.extend(toast::region(ui, &th));
     rune_kit::root(body, layer)
 }
 
@@ -61,6 +76,34 @@ fn on_key(ui: &mut Ui, e: &KeyEvent, tx: &mut Tx) -> bool {
             _ => return false,
         },
         _ => return false,
+    }
+    true
+}
+
+/// Window-wide chords, heard before the focused control (a focused button or text field would
+/// otherwise take ⌘C for itself).
+fn capture(ui: &mut Ui, e: &KeyEvent, tx: &mut Tx) -> bool {
+    matches!(ui.route, Route::Reading(_)) && reading_key(ui, e, tx)
+}
+
+/// Is this ⌘ + `c` (any shift/alt state is checked by the caller)?
+fn is_chord(e: &KeyEvent, c: char) -> bool {
+    e.mods.cmd && matches!(e.key, Key::Command(k) if k.eq_ignore_ascii_case(&c))
+}
+
+/// Reading shortcuts: ⇧⌘C copy for chat, ⌥⌘C copy question, ⌘E export.
+fn reading_key(ui: &mut Ui, e: &KeyEvent, tx: &mut Tx) -> bool {
+    if ui.dialog.is_some() {
+        return false;
+    }
+    if is_chord(e, 'c') && e.mods.shift {
+        actions::copy_for_chat(ui, tx);
+    } else if is_chord(e, 'c') && e.mods.alt {
+        actions::copy_question(ui, tx);
+    } else if is_chord(e, 'e') && !e.mods.shift && !e.mods.alt {
+        actions::export_reading(ui, tx);
+    } else {
+        return false;
     }
     true
 }

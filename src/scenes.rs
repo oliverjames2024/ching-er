@@ -1,5 +1,7 @@
 //! Headless fixture scenes (TESTING §3). The `components` scene is temporary (removed at M7).
 
+pub mod reading;
+
 use crate::components::callout::callout;
 use crate::components::coin::{CoinProps, coin, coin_unset, next_angle};
 use crate::components::figure::{FigureRole, figure, lines_from_bits};
@@ -132,6 +134,7 @@ pub fn components(th: &Theme) -> El {
                 RowFlags {
                     changing: true,
                     leads: false,
+                    ..Default::default()
                 },
             ),
             line_row(
@@ -142,6 +145,7 @@ pub fn components(th: &Theme) -> El {
                 RowFlags {
                     changing: true,
                     leads: true,
+                    ..Default::default()
                 },
             ),
         ],
@@ -150,8 +154,8 @@ pub fn components(th: &Theme) -> El {
         th,
         &copy::primary_heading(primary.number, &primary.pinyin),
         vec![
-            text_row(th, copy::JUDGMENT, &primary.judgment),
-            text_row(th, copy::IMAGE, &primary.image),
+            text_row(th, copy::JUDGMENT, &primary.judgment, false),
+            text_row(th, copy::IMAGE, &primary.image, false),
         ],
     );
     let guidance =
@@ -214,6 +218,13 @@ pub const SCENES: &[Scene] = &[
         seed(ui);
         ui.cast.random_error = Some(iching::RandomError("getentropy failed".into()).to_string());
     }),
+    ("reading-none", reading::none),
+    ("reading-one", reading::one),
+    ("reading-two", reading::two),
+    ("reading-four", reading::four),
+    ("reading-six-qian", reading::six_qian),
+    ("reading-copied", reading::copied),
+    ("reading-open", reading::all_open),
 ];
 
 fn seed(ui: &mut Ui) {

@@ -195,3 +195,14 @@ example).
 - ✅ Headless: `App::headless_runtime(size, Env::new(false, 1.0))` runs `poll` and `on_key`; `rt.key(KeyEvent)`, `rt.find`, `rt.presented`, `rt.accessibility_json()`, `rt.update(|s, tx| ..)`.
 - ✅ `El::window_drag()`, `El::focus_ring(0.0, 0.0, transparent)` hides a ring, `El::scroll(ScrollSpec { stick_bottom: false })`.
 - ✅ `--strip` writes a 10 x 2 grid of cells (one per `--every`th frame, 20 maximum) at `--scale 2`; crop and tile it with PIL for review.
+
+## 12. Verified in M4 (reading screen, persistence)
+
+- ✅ `Menu`/`MenuItem`/`MenuState` need the `menu` feature of `rune-kit`. `Menu::new(key).trigger(el).open_state(&state, |s| &mut s.m).item(MenuItem::new(..).key(..).disabled(b).danger(true).on_select(..)).build(&k, &mut layer)`; item keys given with `.key` are the element keys (tappable in tests while open).
+- ✅ `Collapsible::new(title, open).arrow_always().arrow_end().control_size(..).title_with(move |_, _| el).child(content).on_toggle(..).build_parts(&k)` gives `(header, Option<content>)` to mount inside your own card.
+- ✅ `Toast::new(key, title).lead(el).wrap_title(true).width(w).role("alert")`; `ToastRegion::new().pin(Some(0.0), None, Some(0.0), Some(24.0)).toast(t).build(&k).items_center()` is bottom centre.
+- ✅ `TextArea ... .return_inserts_newline(true).on_change(|s, tx| ..)` fires on user edits only. Headless: typing needs the field on screen (use a tall `Runtime`).
+- ✅ `App::on_key_capture` hears chords before a focused control; a modal (open menu) blocks it. `rt.key` takes effect on the next `rt.frame`.
+- ✅ `App::headless_runtime_with_on_ready` runs `on_ready`; `handle.update_if` results apply on the next frame. `App::init(|| ..)` plus `app.handle()` gives state an `AppHandle`.
+- ✅ `rune::task::serve(name, rx, |msg| ControlFlow::Continue(()))` is a single serial worker. `Prefs::at(path)` is what `Prefs::open` uses (`<config>/prefs.json`). `AppDirs::rooted(root, id)`.
+- ✅ `rune::is_headless()` is true for `--snap`, `--script` and listings. `FileDialogOptions { title, file_name, ..FileDialogOptions::new() }.filter("Markdown", &["md"])`.

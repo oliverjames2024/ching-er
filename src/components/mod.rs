@@ -5,3 +5,4 @@ pub mod coin;
 pub mod figure;
 pub mod line;
 pub mod section;
+pub mod toast;

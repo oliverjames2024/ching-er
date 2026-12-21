@@ -106,3 +106,33 @@ Choices made where the spec was silent or inconsistent.
   action button (`cast/random-retry`). On a failed toss it just re-enables tossing.
 - The kit's Danger `Callout` keeps its own tinted fill and outline; that is the kit's component, per
   DESIGN §5.4 ("never a custom box").
+
+## M4 (reading screen and persistence)
+
+- **Production data path.** `AppDirs::new("app.ching-er")`: history is
+  `~/Library/Application Support/app.ching-er/history.json`, settings `.../app.ching-er/prefs.json`
+  (macOS config and data share the folder). `RUNE_DIRS_ROOT` moves both.
+- **Headless never touches real data.** `Store::production()` returns `Memory` when
+  `rune::is_headless()`; `app::build()` (tests) is always `Memory`. A disk store loads from
+  `App::on_ready`, which headless runs skip. Disk tests use `AppDirs::rooted(tmp, ..)`.
+- **Saves.** One `rune::task::serve` worker per session; `schedule_save` replaces a shared "latest
+  snapshot" slot and pings the worker, so writes are serial and the latest wins. Temp file, fsync,
+  rename, then a best-effort folder sync. The danger toast shows once per session. `Persist`
+  counts requests (`requested`, `last_json`) so tests observe saves on any store.
+- **Unreadable history file** (not just invalid JSON) is treated like a corrupt one: set aside as
+  `history.json.bad-<ms>`, empty history, warning toast.
+- **Settings** load synchronously in `Ui::with_store` (ARCHITECTURE allows it); `settings_io::save`
+  is asynchronous and awaits its caller, the M7 settings dialog.
+- **Clock.** `Clock` (fixed in scenes, at UTC offset 0) replaces `now_ms()`. The local offset comes
+  from `libc::localtime_r` (new direct dependency, already in the lock file).
+- **Shortcuts** for the reading (⇧⌘C, ⌥⌘C, ⌘E) use `App::on_key_capture`, because a focused button
+  or text field otherwise takes ⌘C first. The kit `menu` feature is now enabled.
+- **Export failure** has its own danger toast, "Couldn’t export the reading." (SPEC lists none).
+- **Reading layout.** The use-of text is a row of the Changing lines card (title weight 650,
+  "Leads"), not a separate card. Judgment rows also carry "Leads" when the guidance names them.
+  "All six lines" is a kit `Collapsible` header inside its own card (`build_parts`), and in the
+  relating list the changed lines have the softened accent glyph and no "changing" word.
+- **Test 2 partly deferred.** The sidebar row `history/row/{id}` arrives with M5; the test checks
+  the route, history, saved file request and the figure key now.
+- **Extra scene** `reading-open` (both accordions expanded) for review.
+- Figure clicks are a no-op with a TODO until M6.
