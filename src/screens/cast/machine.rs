@@ -16,8 +16,6 @@ pub enum Phase {
     Flipping {
         attempt: Attempt,
         due: f64,
-        /// When the coins start to come down (`None` once they have, or without a jump).
-        fall_at: Option<f64>,
         toss: Toss,
     },
     /// Chip shown and the line drawing; a brief beat before the next toss.
@@ -40,12 +38,7 @@ impl Phase {
     pub fn next_wake(&self) -> Option<(Attempt, f64)> {
         match *self {
             Phase::Ready => None,
-            Phase::Flipping {
-                attempt,
-                due,
-                fall_at,
-                ..
-            } => Some((attempt, fall_at.unwrap_or(due))),
+            Phase::Flipping { attempt, due, .. } => Some((attempt, due)),
             Phase::Settling {
                 attempt,
                 due,
@@ -77,6 +70,10 @@ pub struct CastScreen {
     pub faces: [Coin; 3],
     /// Coins (or the yarrow bundle) are in the air.
     pub air: bool,
+    /// Tosses started so far; each one plays its own hop.
+    pub serial: u32,
+    /// The latest toss was a "Toss all" one (its pace, kept after the cast ends).
+    pub fast: bool,
     /// Landing pulse.
     pub pulse: bool,
 }
@@ -123,6 +120,8 @@ impl CastScreen {
             angles: [0.0; 3],
             faces: [Coin::Plain; 3],
             air: false,
+            serial: 0,
+            fast: false,
             pulse: false,
         }
     }
@@ -206,15 +205,11 @@ pub fn step(seq: &mut Seq, s: &mut CastScreen, ev: Event, tm: &Timings) -> Effec
             }
             s.air = t.jump;
             s.pulse = false;
+            s.serial = s.serial.wrapping_add(1);
+            s.fast = s.auto;
             let (attempt, due) = (seq.next(), now + t.landing);
-            let fall_at = t.jump.then_some(now + t.fall_at);
-            s.phase = Phase::Flipping {
-                attempt,
-                due,
-                fall_at,
-                toss,
-            };
-            Effects::one(Effect::WakeAt(fall_at.unwrap_or(due)))
+            s.phase = Phase::Flipping { attempt, due, toss };
+            Effects::one(Effect::WakeAt(due))
         }
         Event::Add { now, toss } => {
             if s.phase != Phase::Ready || s.partial.is_complete() {
@@ -241,6 +236,7 @@ pub fn step(seq: &mut Seq, s: &mut CastScreen, ev: Event, tm: &Timings) -> Effec
             s.auto = false;
             s.manual = [None; 3];
             s.air = false;
+            s.fast = false;
             s.pulse = false;
             for i in 0..3 {
                 s.angles[i] = next_angle(s.angles[i], Coin::Plain, 0);
@@ -298,18 +294,8 @@ fn due(
         Phase::Flipping {
             attempt: a,
             due,
-            fall_at,
             toss,
         } if a == attempt => {
-            if fall_at.is_some_and(|f| now >= f) {
-                s.air = false;
-                s.phase = Phase::Flipping {
-                    attempt: a,
-                    due,
-                    fall_at: None,
-                    toss,
-                };
-            }
             if now >= due {
                 land(seq, s, toss, now, tm, &mut fx);
             } else {

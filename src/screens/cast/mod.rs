@@ -10,36 +10,28 @@ use crate::actions;
 use crate::copy;
 use crate::state::Ui;
 use crate::theme::{Theme, metrics, surface::surface};
-use rune::{Cx, El, col, row, text};
+use rune::{Cx, El, col, text};
 use rune_kit::{Button, ButtonVariant, Callout, CalloutVariant, TextArea};
 
 const SP: [f32; 12] = metrics::SPACE;
 
 pub fn pane(ui: &Ui, cx: &Cx<Ui>, th: &Theme, layer: &mut Vec<El>) -> Pane {
-    let narrow = cx.window_size().0 < 980.0;
-    let figure = col()
-        .w(240.0)
+    // One centred column: the forming hexagram leads, the coins sit right under it.
+    let work = col()
+        .w_full()
         .items_center()
-        .child(forming::forming(th, ui.lib, &ui.cast));
-    let stage = stage::stage(ui, th);
-    let work = if narrow {
-        col()
-            .w_full()
-            .items_center()
-            .gap(SP[8])
-            .child(stage)
-            .child(figure)
-    } else {
-        row()
-            .w_full()
-            .items_center()
-            .child(row().grow(1.0).justify_center().child(stage))
-            .child(figure)
-    };
+        .gap(SP[4])
+        .child(forming::forming(
+            th,
+            ui.lib,
+            &ui.cast,
+            figure_width(cx.window_size().1),
+        ))
+        .child(stage::stage(ui, th));
     let mut content = col()
         .w_full()
         .max_w(metrics::CAST_MAX_W)
-        .gap(SP[8])
+        .gap(SP[7])
         .child(question(ui, th));
     if let Some(msg) = &ui.cast.random_error {
         content = content.child(error_callout(th, msg));
@@ -56,6 +48,18 @@ pub fn pane(ui: &Ui, cx: &Cx<Ui>, th: &Theme, layer: &mut Vec<El>) -> Pane {
     pane.actions = header::actions(ui, th, layer);
     pane
 }
+
+/// The forming figure's width: the reading figure's `fig_md` when the window is tall, shrinking
+/// toward `fig_sm` in a short one (the page scrolls if even that does not fit).
+fn figure_width(window_h: f32) -> f32 {
+    let room = window_h - FIXED_H;
+    ((room / FIGURE_ASPECT / 4.0).floor() * 4.0).clamp(metrics::FIG_SM, metrics::FIG_MD)
+}
+
+/// Everything in the column but the figure, with the window chrome, in points (measured).
+const FIXED_H: f32 = 530.0;
+/// A figure's height over its width: six lines and five gaps.
+const FIGURE_ASPECT: f32 = 0.915;
 
 fn question(ui: &Ui, th: &Theme) -> El {
     col()

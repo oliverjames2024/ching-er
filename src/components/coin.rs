@@ -9,20 +9,18 @@
 use crate::copy;
 use crate::theme::{Theme, metrics};
 use iching::Coin;
-use rune::{AnimExt, Color, El, FillRule, Path, Shape, el, text};
+use rune::{Anim, Color, El, FillRule, Path, Sequence, Shape, el, text};
 use std::f32::consts::{PI, TAU};
 
 const D: f32 = metrics::COIN;
 const R: f32 = D / 2.0;
-/// Side of the square hole.
-const HOLE: f32 = 22.0;
+/// Side of the square hole (22 pt on a 96 pt coin).
+const HOLE: f32 = D * (22.0 / 96.0);
 /// Weight of the ring on the yin face (outer ring and the square outline).
-const RING: f32 = 7.0;
-/// The tallest jump (negative y); the stage reserves this much room above the coins.
-pub const JUMP: f32 = 52.0;
-/// Scale at the top of the jump: a little closer to the viewer.
-pub const APEX_SCALE: f32 = 1.1;
-/// Per-coin jump height as a fraction of `JUMP`, so the three never move in lockstep.
+const RING: f32 = D * (7.0 / 96.0);
+/// The tallest hop (points); the stage reserves this much room above the coins.
+pub const JUMP: f32 = 28.0;
+/// Per-coin hop height as a fraction of `JUMP`, so the three never move in lockstep.
 pub const HEIGHTS: [f32; 3] = [0.88, 1.0, 0.76];
 
 /// How a face is drawn.
@@ -54,7 +52,7 @@ pub fn next_angle(old: f32, target: Coin, pairs: u32) -> f32 {
     base + (want - base).rem_euclid(TAU)
 }
 
-/// Everything a coin draws from. The cast machine fills it in per frame.
+/// Everything a coin draws from. The cast screen fills it in per frame.
 #[derive(Clone, Debug)]
 pub struct CoinProps {
     pub key: String,
@@ -64,29 +62,23 @@ pub struct CoinProps {
     pub angle: f32,
     /// The face that is (or will be) toward the viewer, for the label and Reduce Motion.
     pub shown: Coin,
-    /// Vertical offset: 0 on the table, `-JUMP` at the top of the jump.
-    pub lift: f32,
-    /// Landing pulse scale (1.0 at rest).
-    pub scale: f32,
     pub opacity: f32,
-    /// Seconds to hold this coin's motion (its start delay).
-    pub delay: f32,
-    /// "Toss all" pace.
-    pub fast: bool,
+    /// How the angle animates (one tween over the whole flight).
+    pub spin: Anim,
+    /// The hop while a toss plays; `None` at rest.
+    pub hop: Option<Sequence>,
 }
 
 impl CoinProps {
-    pub fn new(key: impl Into<String>, n: u8, angle: f32, shown: Coin) -> CoinProps {
+    pub fn new(key: impl Into<String>, n: u8, angle: f32, shown: Coin, spin: Anim) -> CoinProps {
         CoinProps {
             key: key.into(),
             n,
             angle,
             shown,
-            lift: 0.0,
-            scale: 1.0,
             opacity: 1.0,
-            delay: 0.0,
-            fast: false,
+            spin,
+            hop: None,
         }
     }
 }
@@ -106,41 +98,30 @@ pub fn coin(th: &Theme, p: &CoinProps) -> El {
     } else {
         (1.0, 1.0)
     };
-    let spin = if p.fast {
-        th.motion.coin_spin_fast
-    } else {
-        th.motion.coin_spin
-    };
     let face = |key: &str, face: Face, angle: f32, op: f32| {
         face_shape(th.c.ink, face)
             .key(format!("{}/{key}", p.key))
             .rotate_y(angle)
-            .rotate_y_motion(spin.delay(p.delay))
+            .rotate_y_motion(p.spin)
             .opacity(op)
             .opacity_motion(th.motion.quick)
     };
-    let hop = if p.fast {
-        th.motion.coin_hop_fast
-    } else {
-        th.motion.coin_hop
-    };
+    let mut body = el()
+        .key(format!("{}/body", p.key))
+        .size(D, D)
+        .absolute(0.0, 0.0)
+        .opacity(p.opacity)
+        .opacity_motion(th.motion.quick)
+        .child(face("plain", Face::Solid, solid_angle, solid_op))
+        .child(face("inscribed", Face::Ring, ring_angle, ring_op));
+    if let Some(hop) = p.hop {
+        body = body.sequence(hop);
+    }
     el().key(p.key.clone())
         .size(D, D)
         .role("image")
         .label(copy::coin_label(p.n, p.shown))
-        .child(
-            el().key(format!("{}/body", p.key))
-                .size(D, D)
-                .absolute(0.0, 0.0)
-                .offset(0.0, p.lift)
-                .offset_motion(hop.delay(p.delay))
-                .scale(p.scale)
-                .scale_motion(hop.delay(p.delay))
-                .opacity(p.opacity)
-                .opacity_motion(th.motion.quick)
-                .child(face("plain", Face::Solid, solid_angle, solid_op))
-                .child(face("inscribed", Face::Ring, ring_angle, ring_op)),
-        )
+        .child(body)
 }
 
 /// The "?" coin of manual mode before a face is chosen: a faint ring and a "?".
@@ -181,7 +162,7 @@ fn circle(path: Path, r: f32) -> Path {
 
 /// A square of side `side` centred on the coin with slightly rounded corners.
 fn square(path: Path, side: f32) -> Path {
-    let (lo, hi, k) = (R - side / 2.0, R + side / 2.0, 1.2);
+    let (lo, hi, k) = (R - side / 2.0, R + side / 2.0, side * 0.055);
     path.move_to([lo + k, lo])
         .line_to([hi - k, lo])
         .line_to([hi, lo + k])

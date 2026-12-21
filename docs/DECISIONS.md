@@ -339,3 +339,27 @@ Choices made where the spec was silent or inconsistent.
 - The spoken announcement keeps the full `chip_text` ("Young yang", "changing"); only the visible
   caption is lowercase with the accented label (`copy::caption`).
 - Coin accessible labels now say "solid side" / "ring side".
+
+## Time-driven toss and the vertical cast column (M12)
+
+- **Cause of the jank.** The hop was two spring retargets (rise on the press, then a "fall" wake at
+  0.22 s) with an underdamped spring. A per-frame trace (`presented("cast/coin/N/body")`) showed the
+  retarget at the wake did not animate: every coin snapped from its apex straight to the table in one
+  frame. The spring also overshot, and the apex scale rode the same spring.
+- **Fix.** Each hop is one `El::sequence` (Rune keyframes on the shared render clock): a single
+  parabola, up on `cubic(1/3, 2/3, 2/3, 1)` (y = 2s - s^2) and down on `cubic(1/3, 0, 2/3, 1/3)`
+  (y = s^2), meeting at the top at rest and ending exactly at 0. No landing bounce. The spin is one
+  `Curve::tween` (ease-out) over the whole flight, with `AnimExt::delay` for the stagger. Nothing
+  is retargeted mid-air; the machine no longer has a "fall" wake (`fall_at` removed).
+  `Motion::hop`/`spin`/`flip` build them (`Sequence` needs `'static` beats, so each distinct hop is
+  built once and cached). The sequence is attached only while a thrown toss is on screen (phase not
+  Ready), and consecutive hops differ by 1 microsecond of delay so a repeated hop restarts.
+- Timings: flight 0.50 s, delays 40 / 100 / 0 ms, last coin lands at 0.60 s; "Toss all" flight 0.36 s,
+  delays 10 / 40 / 0 ms, lands at 0.40 s. Heights 28 pt times 0.88 / 1.0 / 0.76. No apex scale (the
+  yarrow bundle keeps 1.04). `coin_spin`, `coin_hop` springs removed.
+- **Layout.** One centred column under the question: forming figure (`fig_md` 168, shrinking to
+  `fig_sm` 120 in short windows, by `figure_width`), then coins (64 pt, 24 pt apart, 32 pt of hop
+  headroom), caption, buttons, count. Manual and yarrow use the same spot. At 880x600 the whole
+  column fits with the 120 pt figure. The side-by-side layout and its 980 pt breakpoint are gone.
+- A new line enters with an offset rise (2 line heights) plus the existing scale and fade, so it
+  appears to come up from the coins. It starts when the last coin lands.

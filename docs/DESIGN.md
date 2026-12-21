@@ -146,8 +146,8 @@ Base unit 4 pt. Allowed spacing: **2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64**.
 | `row_h` | 52 | history row |
 | `nav_h` | 32 | sidebar nav item |
 | `radius_sm` / `md` / `lg` / `xl` | 4 / 8 / 12 / 16 | chips / inputs, rows / cards, tiles / dialogs |
-| `coin` | 96 | coin diameter (cast stage) |
-| `fig_lg` / `fig_md` / `fig_sm` / `fig_xs` | 200 / 168 / 120 / 56 | figure widths: detail / reading / cast forming / tiles |
+| `coin` | 64 | coin diameter (cast stage) |
+| `fig_lg` / `fig_md` / `fig_sm` / `fig_xs` | 200 / 168 / 120 / 56 | figure widths: detail / reading and cast forming (shrinks to `fig_sm` in a short window) / minimum / tiles |
 
 **Elevation** (`box_shadow`):
 - `e1`: 0 1 2 `shadow`
@@ -162,20 +162,21 @@ A cash coin in the app's flat language: a disc in `ink` (the same token as the f
 lines, so near-black in light and near-white in dark) with a true square hole cut out with an
 even-odd path, so the page shows through. No gradient, rim, shadow or bronze.
 
-- **Size:** `coin` (96). Two stacked faces of the same size are absolutely positioned at (0, 0).
-  The square hole is 22 pt.
+- **Size:** `coin` (64). Two stacked faces of the same size are absolutely positioned at (0, 0).
+  The square hole is 14.7 pt (22/96 of the diameter).
 - **Yang face (3):** the solid disc with the hole.
-- **Yin face (2):** a ring of 7 pt weight with the hole outlined by a 7 pt square ring (hole still
-  22 pt). Hollow against solid echoes broken against unbroken lines, so the result reads at a
+- **Yin face (2):** a ring of 4.7 pt weight (7/96 of the diameter) with the hole outlined by a square ring of the same weight. Hollow against solid echoes broken against unbroken lines, so the result reads at a
   glance. `Face::of(Coin)` maps 3 to `Solid` and 2 to `Ring`.
 - **Spin (verified approach):** Rune culls faces turned past ±90° about Y. The coin keeps a
   cumulative angle θ; the solid face renders at `rotate_y(θ)`, the ring face at
   `rotate_y(θ + π)`. `θ_new = θ_old + 2π·n + adjust`, `adjust ∈ {0, π}`, n = 1 or 2 full turns
-  (cosmetic, RANDOMNESS §3; "Toss all": 1). Spring `coin_spin`.
-- **Hop:** the coin pops up (`JUMP` 52 pt times a per-coin factor 0.88 / 1.0 / 0.76) and scales to
-  1.1 at the apex for depth, then falls back with a tiny settle bounce (`coin_hop`, bounce 0.2).
-  Rise and fall are two retargets driven by the cast machine. Start delays per coin 30 / 90 / 0 ms
-  (`AnimExt::delay`), so the three never move in lockstep. Total about 0.6 s.
+  (cosmetic, RANDOMNESS §3; "Toss all": 1). One `Curve::tween` over the whole flight, ease-out
+  `cubic(0.2, 0.55, 0.35, 1)`, so it is fast off the hand and never lingers edge-on.
+- **Hop:** one time-driven parabola per coin (`El::sequence`, `Motion::hop`): up on `cubic(1/3, 2/3,
+  2/3, 1)`, down on `cubic(1/3, 0, 2/3, 1/3)`, zero speed at the top, ending exactly at rest. No
+  bounce, no apex scale. Height `JUMP` 28 pt times 0.88 / 1.0 / 0.76; flight 0.50 s; start delays
+  40 / 100 / 0 ms (`AnimExt::delay`); the last coin lands at 0.60 s. The stage reserves 32 pt of
+  headroom above the coins. Nothing is retargeted mid-air.
 - **Idle (before the first toss):** the solid face at 30% opacity, no hover effect.
 - **Manual mode:** the coin is a button (`role("button")`, label "Coin 1: unset"). A press turns
   it to the next face. The unset state is a faint 3 pt ring in `ink_faint` with a "?" in
@@ -264,9 +265,7 @@ is built.
 | `instant_hover` | `Anim::INSTANT` | all hover fills (root `.hover_motion_within`) |
 | `quick` | (0.22, 0.0) | press feedback, small toggles |
 | `smooth` | (0.42, 0.08) | layout changes, route content, sidebar selection |
-| `bouncy` | (0.55, 0.32) | markers, coin landing pulse |
-| `coin_spin` | (0.44, 0.04) | coin rotate_y (Toss all: 0.30) |
-| `coin_hop` | (0.30, 0.2) | coin jump, apex scale, landing bounce (Toss all: (0.21, 0.15)) |
+| `bouncy` | (0.55, 0.32) | markers |
 | `line_draw` | (0.5, 0.18) | new line entrance |
 | `matched` | (0.65, 0.14) | cast figure → reading figure flight |
 | `calm` | `tok::motion::CALM` | theme colour change (`tx.color_motion`) |
@@ -276,8 +275,8 @@ Named motions (referenced from SPEC as M-*):
 | ID | Description |
 |---|---|
 | M-route | Route content keyed by route; `Transition::opacity().combined(Transition::offset(0.0, 8.0))` enter with `smooth`, exit opacity 0.15 s |
-| M-coin-flip | §5.1; three coins, start delays 30 / 90 / 0 ms, fall at 0.22 s, landed at 0.60 s |
-| M-toss-fast | Toss all: `coin_spin` / `coin_hop` faster, one full turn, landed at 0.40 s |
+| M-coin-flip | §5.1; three coins, one parabola and one tween each, start delays 40 / 100 / 0 ms, landed at 0.60 s |
+| M-toss-fast | Toss all: flight 0.36 s, one full turn, landed at 0.40 s |
 | M-line-draw | §5.2 |
 | M-marker | §5.2, `enter_delay(0.18)` + `bouncy` |
 | M-complete-hold | 0.5 s pause, then M-matched |

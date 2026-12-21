@@ -1,17 +1,33 @@
 //! Springs (DESIGN §6). The only place `Spring::new` appears.
 
 use crate::state::AnimationSpeed;
-use rune::Spring;
+use rune::{Anim, AnimExt, Beat, Curve, Easing, Sequence, Spring};
+use std::sync::Mutex;
+
+/// Rising half of a hop: `y = 2s - s^2`, the exact parabola (a cubic Bezier whose x control
+/// points are evenly spaced is linear in x), so the coin leaves fast and reaches the top at rest.
+const HOP_RISE: Easing = Easing::cubic(1.0 / 3.0, 2.0 / 3.0, 2.0 / 3.0, 1.0);
+/// Falling half: `y = s^2`, gravity from rest at the top to full speed at the table.
+const HOP_FALL: Easing = Easing::cubic(1.0 / 3.0, 0.0, 2.0 / 3.0, 1.0 / 3.0);
+/// Spin: fast off the hand, slowing into the landing face. It never lingers edge-on.
+const SPIN: Easing = Easing::cubic(0.2, 0.55, 0.35, 1.0);
+/// A flip entered by hand (manual coins).
+const FLIP_SECS: f32 = 0.28;
+
+type HopKey = [u32; 3];
+/// `Sequence` wants `'static` beats; each distinct hop is built once and kept (a handful at most:
+/// three heights, two paces, a few animation speeds).
+static HOPS: Mutex<Vec<(HopKey, &'static [Beat])>> = Mutex::new(Vec::new());
 
 /// Durations (seconds) that drive the cast state machine. Spring durations are the same numbers.
 #[derive(Clone, Copy, Debug)]
 pub struct Timing {
-    /// Toss pressed until the last coin has landed (flight plus the two stagger gaps).
+    /// Toss pressed until the last coin has landed (one flight plus the longest start delay).
     pub landing: f64,
+    /// One coin's time in the air (seconds): the length of its hop and of its spin.
+    pub flight: f32,
     /// Start delay of each coin (seconds), so the three never move in lockstep.
     pub delays: [f32; 3],
-    /// When the coins start to come down, from the toss.
-    pub fall_at: f64,
     /// Landing pulse: how long the coins stay enlarged.
     pub pulse: f64,
     /// Landing until the next toss is allowed.
@@ -43,14 +59,6 @@ pub struct Motion {
     pub quick: Spring,
     pub smooth: Spring,
     pub bouncy: Spring,
-    /// Coin rotate_y: a quick spin that settles without a visible wobble.
-    pub coin_spin: Spring,
-    /// `coin_spin` for "Toss all".
-    pub coin_spin_fast: Spring,
-    /// Coin hop (offset and apex scale): pops up, lands with a tiny settle bounce.
-    pub coin_hop: Spring,
-    /// `coin_hop` for "Toss all".
-    pub coin_hop_fast: Spring,
     pub line_draw: Spring,
     pub matched: Spring,
     pub calm: Spring,
@@ -67,10 +75,6 @@ impl Motion {
             quick: s(0.22, 0.0),
             smooth: s(0.42, 0.08),
             bouncy: s(0.55, 0.32),
-            coin_spin: s(0.44, 0.04),
-            coin_spin_fast: s(0.30, 0.04),
-            coin_hop: s(0.30, 0.2),
-            coin_hop_fast: s(0.21, 0.15),
             line_draw: s(0.5, 0.18),
             matched: s(0.65, 0.14),
             calm: rune::tok::motion::CALM,
@@ -82,23 +86,28 @@ impl Motion {
     /// The cast machine's timings (ARCHITECTURE §4), scaled by the animation speed.
     pub fn timings(&self, reduced: bool) -> Timings {
         let k = self.speed as f64;
-        let t =
-            |landing: f64, delays: [f32; 3], fall: f64, settle: f64, spins: (u32, u32)| Timing {
-                landing: landing / k,
+        // Landing is one flight plus the longest start delay.
+        let t = |flight: f32, delays: [f32; 3], settle: f64, spins: (u32, u32)| {
+            let last = delays.iter().fold(0.0f32, |a, b| a.max(*b));
+            Timing {
+                landing: (flight + last) as f64 / k,
+                flight: flight / self.speed,
                 delays: delays.map(|d| d / self.speed),
-                fall_at: fall / k,
                 pulse: 0.14 / k,
                 settle: settle / k,
                 hold: 0.5,
                 spins,
                 jump: true,
-            };
+            }
+        };
         if reduced {
             let r = |landing: f64, settle: f64| Timing {
+                landing,
+                flight: 0.0,
                 jump: false,
                 delays: [0.0; 3],
                 spins: (0, 0),
-                ..t(landing, [0.0; 3], landing, settle, (0, 0))
+                ..t(0.0, [0.0; 3], settle, (0, 0))
             };
             return Timings {
                 normal: r(0.25, 0.35),
@@ -106,8 +115,57 @@ impl Motion {
             };
         }
         Timings {
-            normal: t(0.60, [0.03, 0.09, 0.0], 0.22, 0.30, (1, 2)),
-            fast: t(0.40, [0.01, 0.04, 0.0], 0.14, 0.16, (1, 1)),
+            normal: t(0.50, [0.04, 0.10, 0.0], 0.30, (1, 2)),
+            fast: t(0.36, [0.01, 0.04, 0.0], 0.16, (1, 1)),
         }
     }
+
+    /// One hop as a keyframe sequence: a single time-driven parabola (up on `HOP_RISE`, down on
+    /// `HOP_FALL`, meeting at the top with zero speed) that starts and ends exactly at rest, so
+    /// there is nothing to retarget and nothing to overshoot. `apex_scale` swells the element at
+    /// the top (1.0 for none). `serial` makes consecutive hops differ by a microsecond, so a
+    /// repeat of the same hop restarts the track instead of being taken for the one playing.
+    pub fn hop(
+        &self,
+        height: f32,
+        apex_scale: f32,
+        flight: f32,
+        delay: f32,
+        serial: u32,
+    ) -> Sequence {
+        let key = [height.to_bits(), apex_scale.to_bits(), flight.to_bits()];
+        let beats = {
+            let mut cache = HOPS.lock().unwrap_or_else(|e| e.into_inner());
+            match cache.iter().find(|(k, _)| *k == key) {
+                Some((_, beats)) => *beats,
+                None => {
+                    let half = flight as f64 / 2.0;
+                    let beats: &'static [Beat] = Box::leak(Box::new([
+                        Beat::new(0.0),
+                        Beat::new(half)
+                            .translate(0.0, -height)
+                            .scale(apex_scale)
+                            .easing(HOP_RISE),
+                        Beat::new(2.0 * half).easing(HOP_FALL),
+                    ]));
+                    cache.push((key, beats));
+                    beats
+                }
+            }
+        };
+        Sequence::new(beats).delay(delay as f64 + (serial % 2) as f64 * 1e-6)
+    }
+
+    /// The spin of a tossed coin: one tween over its whole flight (a single target, no retarget).
+    pub fn spin(&self, flight: f32, delay: f32) -> Anim {
+        Curve::tween(flight, SPIN).delay(delay)
+    }
+
+    /// The turn of a manual coin when its face is chosen.
+    pub fn flip(&self) -> Anim {
+        Curve::tween(FLIP_SECS / self.speed, SPIN).into()
+    }
 }
+
+#[cfg(test)]
+mod tests;

@@ -194,8 +194,9 @@ fn completed_cast_flies_the_figure_into_the_reading() {
     let start = rt.presented(&key).expect("figure mounted").0;
     advance(&mut rt, 2.0);
     let end = rt.presented(&key).unwrap().0;
+    // Both figures are 168 pt wide on one centre axis now: the flight is a short rise.
     assert!(
-        (start[0] - before[0]).abs() < 30.0 && (start[2] - end[2]).abs() > 20.0,
+        (start[1] - before[1]).abs() < 30.0 && (start[1] - end[1]).abs() > 20.0,
         "the figure should fly from {before:?} through {start:?} to {end:?}"
     );
 }
@@ -265,4 +266,126 @@ fn question_field_is_multi_line() {
         "the primary key with Return tosses"
     );
     assert_eq!(rt.state.cast.question.text, "a\nb ", "and adds no newline");
+}
+
+/// The y of a coin's body, per frame, from the press until `frames` have passed.
+fn coin_trace(rt: &mut Runtime<Ui>, frames: usize) -> [Vec<f32>; 3] {
+    let mut out: [Vec<f32>; 3] = Default::default();
+    for _ in 0..frames {
+        for (i, trace) in out.iter_mut().enumerate() {
+            let r = rt.presented(&format!("cast/coin/{i}/body")).expect("coin");
+            trace.push(r.0[1]);
+        }
+        rt.frame(1.0 / 60.0);
+    }
+    out
+}
+
+/// The toss is one continuous arc per coin: no frame-to-frame jump, up once and down once, never
+/// below the table, and exactly at rest when it ends.
+#[test]
+fn toss_arc_is_continuous_and_lands_at_rest() {
+    for fast in [false, true] {
+        let mut rt = runtime();
+        let rest = rt.presented("cast/coin/0/body").unwrap().0[1];
+        tap(&mut rt, if fast { "cast/toss-all" } else { "cast/toss" });
+        // "Toss all" starts the next toss 0.56 s in; look at the first only.
+        let traces = coin_trace(&mut rt, if fast { 32 } else { 40 });
+        for (i, y) in traces.iter().enumerate() {
+            let lift: Vec<f32> = y.iter().map(|v| rest - v).collect();
+            let peak = lift.iter().cloned().fold(0.0, f32::max);
+            assert!(
+                (10.0..=crate::components::coin::JUMP + 0.5).contains(&peak),
+                "coin {i} peak {peak}"
+            );
+            let top = lift.iter().position(|v| *v == peak).unwrap();
+            for w in lift.windows(2) {
+                assert!(
+                    (w[1] - w[0]).abs() < 5.4,
+                    "coin {i} jumps {w:?} (fast {fast})"
+                );
+            }
+            let first_air = lift.iter().position(|v| *v > 0.01).unwrap();
+            let landed = lift.iter().rposition(|v| *v > 0.01).unwrap() + 1;
+            assert!(
+                lift[first_air..=top]
+                    .windows(2)
+                    .all(|w| w[1] >= w[0] - 1e-3)
+            );
+            assert!(lift[top..landed].windows(2).all(|w| w[1] <= w[0] + 1e-3));
+            assert!(
+                lift.iter().all(|v| *v >= -1e-3),
+                "coin {i} dips below the table"
+            );
+            assert!(lift[landed..].iter().all(|v| v.abs() < 1e-3), "rests at 0");
+        }
+        // The three start at different moments.
+        let starts: Vec<usize> = traces
+            .iter()
+            .map(|y| y.iter().position(|v| (v - y[0]).abs() > 0.01).unwrap())
+            .collect();
+        assert!(
+            starts[0] != starts[1] || starts[1] != starts[2],
+            "{starts:?}"
+        );
+        advance(&mut rt, 4.0);
+    }
+}
+
+/// The last coin touches down at the moment the machine lands the line (cause, then effect).
+#[test]
+fn the_line_lands_with_the_last_coin() {
+    let mut rt = runtime();
+    tap(&mut rt, "cast/toss");
+    let traces = coin_trace(&mut rt, 40);
+    let rest = traces[0][0];
+    let landed = traces
+        .iter()
+        .map(|y| y.iter().rposition(|v| (rest - v).abs() > 0.01).unwrap() + 1)
+        .max()
+        .unwrap();
+    // 0.60 s at 60 fps, give or take two frames.
+    assert!(
+        (34..=38).contains(&landed),
+        "last coin lands on frame {landed}"
+    );
+    assert_eq!(rt.state.cast.partial.len(), 1);
+}
+
+/// The new column: the figure leads, the coins sit below it, everything on one centre axis.
+#[test]
+fn coins_sit_below_the_figure_on_one_axis() {
+    let rt = runtime();
+    let fig = rt.presented("cast/figure").unwrap().0;
+    let centre = |r: [f32; 4]| r[0] + r[2] / 2.0;
+    let mid = rt.presented("cast/coin/1").unwrap().0;
+    assert!(
+        mid[1] > fig[1] + fig[3],
+        "coins below the figure: {fig:?} {mid:?}"
+    );
+    assert!((centre(fig) - centre(mid)).abs() < 1.0);
+    let (l, r) = (
+        rt.presented("cast/coin/0").unwrap().0,
+        rt.presented("cast/coin/2").unwrap().0,
+    );
+    assert!(((l[0] + r[0] + r[2]) / 2.0 - centre(mid)).abs() < 1.0);
+    assert!(l[2] <= 64.0 && l[2] >= 56.0, "coin size {}", l[2]);
+    let toss = rt.presented("cast/toss").unwrap().0;
+    assert!(toss[1] > mid[1] + mid[3]);
+    // Default size: the whole column is on screen.
+    let count = rt.presented("cast/count").unwrap().0;
+    assert!(count[1] + count[3] < SIZE.1 - 8.0, "{count:?}");
+}
+
+/// At the minimum window nothing is wider than the pane and the figure shrinks, not the coins.
+#[test]
+fn the_column_fits_the_minimum_window() {
+    let mut rt = app::build().headless_runtime((880.0, 600.0), Env::new(false, 1.0));
+    rt.frame(0.0);
+    let fig = rt.presented("cast/figure").unwrap().0;
+    assert_eq!(fig[2], crate::theme::metrics::FIG_SM);
+    for key in ["cast/coin/0", "cast/coin/2", "cast/toss", "cast/toss-all"] {
+        let r = rt.presented(key).unwrap().0;
+        assert!(r[0] > 248.0 && r[0] + r[2] < 880.0, "{key} {r:?}");
+    }
 }

@@ -8,20 +8,18 @@ use crate::theme::{Theme, metrics};
 use iching::{Bits, Library};
 use rune::{El, Transition, col, el, row, text};
 
-/// The 120 pt forming figure of DESIGN §4 (`fig_sm`).
-const W: f32 = metrics::FIG_SM;
-
-fn gap() -> f32 {
-    (W * 0.075).round()
+fn gap(w: f32) -> f32 {
+    (w * 0.075).round()
 }
 
-pub fn forming(th: &Theme, lib: &Library, c: &CastScreen) -> El {
-    let h = line_height(W);
+/// The forming figure at width `w` (DESIGN §4: `fig_md` down to `fig_sm`).
+pub fn forming(th: &Theme, lib: &Library, c: &CastScreen, w: f32) -> El {
+    let h = line_height(w);
     let tosses = c.partial.tosses();
     let mut stack = col()
         .key("cast/figure")
-        .w(W)
-        .gap(gap())
+        .w(w)
+        .gap(gap(w))
         .matched("cast-figure")
         .matched_motion(th.motion.matched)
         .role("image")
@@ -39,17 +37,20 @@ pub fn forming(th: &Theme, lib: &Library, c: &CastScreen) -> El {
                 } else {
                     LineState::Plain
                 };
+                // The line rises into its slot from the coins below.
                 el().key(format!("cast/slot/{pos}/line"))
-                    .w(W)
+                    .w(w)
                     .h(h)
-                    .child(line(th, t.value, W, state))
+                    .child(line(th, t.value, w, state))
                     .child(number)
+                    .transition(Transition::offset(0.0, h * 2.0).combined(Transition::opacity()))
+                    .transition_motion(th.motion.line_draw, th.motion.quick)
             }
             None => el()
                 .key(format!("cast/slot/{pos}/empty"))
-                .w(W)
+                .w(w)
                 .h(h)
-                .child(empty_slot(th, pos as u8, W)),
+                .child(empty_slot(th, pos as u8, w)),
         };
         stack = stack.child(cell);
     }

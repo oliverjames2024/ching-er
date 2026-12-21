@@ -1,8 +1,8 @@
 //! The coin stage: coins (or the yarrow bundle), the result chip, the buttons and the line count.
 
-use super::machine::CastScreen;
+use super::machine::{CastScreen, Phase};
 use crate::actions;
-use crate::components::coin::{APEX_SCALE, CoinProps, HEIGHTS, JUMP, coin, coin_unset};
+use crate::components::coin::{CoinProps, HEIGHTS, JUMP, coin, coin_unset};
 use crate::copy;
 use crate::state::Ui;
 use crate::theme::{Theme, metrics};
@@ -21,31 +21,46 @@ pub fn stage(ui: &Ui, th: &Theme) -> El {
     col()
         .key("cast/stage")
         .items_center()
-        .gap(SP[5])
+        .gap(SP[4])
         .child(body)
         .child(chip_slot(th, c))
         .child(buttons(th, c))
         .child(count(th, c))
 }
 
+/// A thrown toss is on screen: from the press until the line is down and the next toss may start.
+fn playing(th: &Theme, c: &CastScreen) -> bool {
+    c.method() != CastMethod::Manual
+        && c.phase != Phase::Ready
+        && th.motion.timings(th.reduced_motion).pick(c.fast).jump
+}
+
 fn coins(ui: &Ui, th: &Theme) -> El {
     let c = &ui.cast;
     let manual = c.method() == CastMethod::Manual;
-    let tm = th.motion.timings(th.reduced_motion);
-    let t = tm.pick(c.auto);
+    let t = *th.motion.timings(th.reduced_motion).pick(c.fast);
     let untouched = c.partial.is_empty() && c.last.is_none() && !c.in_flight();
-    let mut r = row().gap(SP[7]).pt(JUMP + 8.0);
+    let playing = playing(th, c);
+    // The headroom the hop needs, plus a little clearance below the caption above.
+    let mut r = row().gap(SP[7]).pt(JUMP + SP[2]);
     for (i, height) in HEIGHTS.iter().enumerate() {
         let key = format!("cast/coin/{i}");
         let slot = if manual && c.manual[i].is_none() {
             coin_unset(th, &key, i as u8 + 1)
         } else {
-            let mut p = CoinProps::new(key.clone(), i as u8 + 1, c.angles[i], c.faces[i]);
-            p.lift = if c.air { -JUMP * height } else { 0.0 };
-            p.scale = if c.air { APEX_SCALE } else { 1.0 };
+            let spin = if manual {
+                th.motion.flip()
+            } else {
+                th.motion.spin(t.flight, t.delays[i])
+            };
+            let mut p = CoinProps::new(key.clone(), i as u8 + 1, c.angles[i], c.faces[i], spin);
             p.opacity = if untouched && !manual { 0.3 } else { 1.0 };
-            p.delay = t.delays[i];
-            p.fast = c.auto;
+            if playing {
+                p.hop = Some(
+                    th.motion
+                        .hop(JUMP * height, 1.0, t.flight, t.delays[i], c.serial),
+                );
+            }
             coin(th, &p)
         };
         let mut slot = el().key(format!("cast/slot/{i}")).child(slot);
@@ -59,50 +74,44 @@ fn coins(ui: &Ui, th: &Theme) -> El {
     r
 }
 
-/// Yarrow odds: one stalk bundle that rises a little and pulses on each draw.
+/// Yarrow odds: one stalk bundle that rises a little and swells on each draw.
 fn bundle(th: &Theme, c: &CastScreen) -> El {
+    const F: f32 = 0.8;
     let ink = th.c.ink_muted;
-    let mut fan = el().size(112.0, 72.0);
+    let mut fan = el().size(112.0 * F, 72.0 * F);
     let n = 13;
     for i in 0..n {
         let t = i as f32 / (n - 1) as f32 - 0.5;
-        let h = 68.0 - 10.0 * (t * 2.0).abs();
+        let h = (68.0 - 10.0 * (t * 2.0).abs()) * F;
         fan = fan.child(
-            el().size(3.0, h)
+            el().size(3.0 * F, h)
                 .radius(1.5)
                 .fill(ink)
-                .absolute(54.5 + t * 64.0, 2.0 + (68.0 - h) * 0.5)
+                .absolute((54.5 + t * 64.0) * F, (2.0 + (68.0 - h / F) * 0.5) * F)
                 .rotate(t * 0.3),
         );
     }
     let band = el()
-        .size(26.0, 6.0)
+        .size(26.0 * F, 6.0)
         .radius(3.0)
         .fill(th.c.ink_faint)
-        .absolute(43.0, 33.0)
+        .absolute(43.0 * F, 33.0 * F)
         .opacity(0.9);
-    let lift = if c.air && !th.reduced_motion {
-        -16.0
-    } else {
-        0.0
-    };
-    let scale = if c.pulse || c.air { 1.04 } else { 1.0 };
-    el().key("cast/bundle").pt(JUMP - 12.0).child(
-        col()
-            .key("cast/bundle/card")
-            .w(metrics::COIN * 2.0)
-            .h(metrics::COIN)
-            .items_center()
-            .justify_center()
-            .gap(SP[3])
-            .role("image")
-            .label(copy::YARROW_LABEL)
-            .offset(0.0, lift)
-            .offset_motion(th.motion.coin_hop)
-            .scale(scale)
-            .scale_motion(th.motion.bouncy)
-            .child(fan.child(band).a11y_hidden()),
-    )
+    let t = *th.motion.timings(th.reduced_motion).pick(c.fast);
+    let mut card = col()
+        .key("cast/bundle/card")
+        .w(metrics::COIN * 2.0)
+        .h(metrics::COIN)
+        .items_center()
+        .justify_center()
+        .gap(SP[3])
+        .role("image")
+        .label(copy::YARROW_LABEL)
+        .child(fan.child(band).a11y_hidden());
+    if playing(th, c) {
+        card = card.sequence(th.motion.hop(JUMP * 0.5, 1.04, t.flight, 0.0, c.serial));
+    }
+    el().key("cast/bundle").pt(JUMP + SP[2]).child(card)
 }
 
 fn chip_slot(th: &Theme, c: &CastScreen) -> El {

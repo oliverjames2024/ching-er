@@ -101,25 +101,29 @@ A route change cross-fades with an 8 pt rise (DESIGN §Motion M-route). `Hexagra
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
 │                                            Three coins ▾   Start over│
-│                                                                      │
 │      What is your question?                                          │
 │      ┌──────────────────────────────────────────────────────┐        │
 │      │ Hold it in mind as you toss. (optional)               │        │
 │      └──────────────────────────────────────────────────────┘        │
+│                          6  ─────────                                │
+│                          5  ─────────                                │
+│                          4  ─────────                                │
+│                          3  ───   ───                                │
+│                          2  ───   ─── ✕                              │
+│                          1  ─────────                                │
+│                         Lower: ☳ Thunder                             │
 │                                                                      │
-│            ◎        ◎        ◎             6 ─────  ─────            │
-│          (coin)   (coin)   (coin)           5 ─────  ─────           │
-│                                             4 ───────────── ○        │
-│          3 + 2 + 2 = 7 · Young yang         3 ─────────────          │
-│                                             2 ─────  ─────  ×        │
-│        [  Toss the coins  ]  Toss all       1 ─────────────          │
-│              Line 4 of 6                                             │
+│                          ●    ●    ◎                                 │
+│                   3 + 3 + 2 = 8 · young yin                          │
+│                [ Toss the coins ]  Toss all                          │
+│                        Line 4 of 6                                   │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-**Layout.** The content is centred with a maximum width of 880 pt. The question block is on
-top. Below it, the **coin stage** (left) and the **forming hexagram** (right) sit side by side.
-Under 980 pt of window width, the hexagram stacks below the coins.
+**Layout.** One centred column (maximum width 880 pt) on a single axis: the question, then the
+**forming hexagram** (the hero, 168 pt wide, shrinking to 120 pt in a short window; the page
+scrolls if it still does not fit), then the **coin stage** directly under it. Each new line rises
+out of the toss below it.
 
 **Header (right aligned).**
 - A method select showing "Three coins", "Yarrow odds" or "Manual entry". The default comes
@@ -133,7 +137,7 @@ multi-line text area (3 rows to start, growing to 10, then scrolling inside) wit
 (optional)". It stays editable during the cast and is saved with the reading. Return in the
 field inserts a new line and never tosses; ⌘Return (Ctrl+Return off macOS) tosses.
 
-**Coin stage.** There are three coins (DESIGN §Coin), 96 pt each, 24 pt apart.
+**Coin stage.** There are three coins (DESIGN §Coin), 64 pt each, 24 pt apart.
 - Before the first toss, all three show the plain (yang) face at rest, at 40% opacity.
 - **"Toss the coins"** is the screen's single primary button (Space or ⌘T when the question
   field isn't focused; ⌘T always works). It is disabled while coins are in the air.
@@ -158,7 +162,7 @@ field inserts a new line and never tosses; ⌘Return (Ctrl+Return off macOS) tos
   disabled until all three are set. The keys 6, 7, 8 and 9 add a line with that value directly.
   The chip shows the live sum. This is for people casting physical coins.
 
-**Forming hexagram (right).** It has six slots, numbered 1 to 6 from the bottom (small faint
+**Forming hexagram (above the coins).** It has six slots, numbered 1 to 6 from the bottom (small faint
 numbers on the left). Empty slots show a faint dashed placeholder line. Cast lines are drawn as
 in DESIGN §Line. Under the figure, once three lines are down, a muted caption names the lower
 trigram: "Lower: ☳ Thunder". Once six are down it names both: "☵ Water over ☳ Thunder".

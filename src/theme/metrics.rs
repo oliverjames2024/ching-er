@@ -34,7 +34,7 @@ pub const RADIUS_LG: f32 = 12.0;
 pub const RADIUS_XL: f32 = 16.0;
 
 /// Coin diameter on the cast stage.
-pub const COIN: f32 = 96.0;
+pub const COIN: f32 = 64.0;
 pub const FIG_LG: f32 = 200.0;
 pub const FIG_MD: f32 = 168.0;
 pub const FIG_SM: f32 = 120.0;

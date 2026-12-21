@@ -58,14 +58,8 @@ fn one_toss_runs_flip_land_settle_ready() {
     assert!(matches!(s.phase, Phase::Flipping { .. }));
     assert!(s.air && s.partial.is_empty());
     assert_eq!(fx.len(), 1);
-    assert!(matches!(fx[0], Effect::WakeAt(w) if (w - 1.22).abs() < 1e-9));
+    assert!(matches!(fx[0], Effect::WakeAt(w) if (w - 1.6).abs() < 1e-6));
     assert_eq!(s.faces, [Coin::Plain, Coin::Inscribed, Coin::Inscribed]);
-
-    // The coins come down first.
-    let (a, w) = s.phase.next_wake().unwrap();
-    step(&mut seq, &mut s, Event::Due { attempt: a, now: w }, &tm);
-    assert!(!s.air && s.partial.is_empty());
-    assert!(matches!(s.phase, Phase::Flipping { fall_at: None, .. }));
 
     // Landing: the line goes down, the chip result is announced.
     let (a, w) = s.phase.next_wake().unwrap();
