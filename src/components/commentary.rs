@@ -32,7 +32,7 @@ pub fn prose(th: &Theme, s: &str) -> El {
     for p in s.split("\n\n") {
         c = c.child(
             text(p)
-                .font(th.t.body_serif)
+                .font(th.t.body)
                 .color(th.c.ink_muted)
                 .wrap()
                 .w_full(),

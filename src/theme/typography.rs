@@ -1,21 +1,17 @@
 //! Text styles (DESIGN §3).
 
 use crate::state::TextSize;
-use rune::tok::{Family, TextStyle};
+use rune::tok::TextStyle;
 
-/// Iowan Old Style (macOS), Charter (macOS), Georgia (Windows, and macOS), then the embedded
-/// Source Serif 4 (`theme::fonts`) for Linux and anywhere else none of them is installed.
-const SERIF: Family = Family::Named("Iowan Old Style, Charter, Georgia, Source Serif 4");
-
-/// Every text style. `body_serif` depends on the reading text size setting.
+/// Every text style. `body` depends on the reading text size setting.
 #[derive(Clone, Copy, Debug)]
 pub struct Typography {
     pub display: TextStyle,
-    pub display_italic: TextStyle,
+    pub question: TextStyle,
     pub title: TextStyle,
     pub headline: TextStyle,
-    pub body_serif: TextStyle,
-    /// The 15 pt serif used by the guidance callout (fixed, independent of the text size).
+    pub body: TextStyle,
+    /// The 15 pt text used by the guidance callout (fixed, independent of the text size).
     pub callout: TextStyle,
     pub ui: TextStyle,
     pub ui_strong: TextStyle,
@@ -33,22 +29,12 @@ impl Typography {
             TextSize::Large => TextStyle::new(18.0, 400.0).lh(29.0),
         };
         Typography {
-            display: TextStyle::new(30.0, 500.0)
-                .lh(38.0)
-                .tracking(-0.3)
-                .family(SERIF),
-            display_italic: TextStyle::new(26.0, 400.0)
-                .lh(34.0)
-                .tracking(-0.2)
-                .family(SERIF)
-                .italic(),
-            title: TextStyle::new(20.0, 500.0)
-                .lh(28.0)
-                .tracking(-0.1)
-                .family(SERIF),
+            display: TextStyle::new(30.0, 600.0).lh(38.0).tracking(-0.5),
+            question: TextStyle::new(26.0, 600.0).lh(34.0).tracking(-0.4),
+            title: TextStyle::new(20.0, 600.0).lh(28.0).tracking(-0.2),
             headline: TextStyle::new(15.0, 600.0).lh(20.0),
-            body_serif: body.family(SERIF),
-            callout: TextStyle::new(15.0, 400.0).lh(24.0).family(SERIF),
+            body,
+            callout: TextStyle::new(15.0, 400.0).lh(24.0),
             ui: TextStyle::new(13.0, 440.0).lh(18.0),
             ui_strong: TextStyle::new(13.0, 560.0).lh(18.0),
             meta: TextStyle::new(11.5, 450.0).lh(14.0),

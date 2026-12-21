@@ -21,11 +21,11 @@ pub fn header(ctx: &Ctx) -> El {
     let question = r.question.trim();
     let title = if question.is_empty() {
         text(copy::UNTITLED)
-            .font(th.t.display_italic)
+            .font(th.t.question)
             .color(th.c.ink_muted)
     } else {
         text(copy::quoted(question))
-            .font(th.t.display_italic)
+            .font(th.t.question)
             .color(th.c.ink)
     };
     let offset = ctx.ui.clock.utc_offset(r.created_at_ms);

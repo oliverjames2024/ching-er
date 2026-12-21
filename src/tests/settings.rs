@@ -42,7 +42,7 @@ fn settings_apply() {
         actions::set_animation(ui, AnimationSpeed::Brisk);
     });
     let th = crate::theme::Theme::new(true, &rt.state.settings);
-    assert_eq!(th.t.body_serif.size, 18.0);
+    assert_eq!(th.t.body.size, 18.0);
     assert_ne!(
         th.motion.smooth,
         crate::theme::Motion::new(AnimationSpeed::Normal).smooth
@@ -76,7 +76,7 @@ fn about_opens_from_settings_and_holds_the_copy() {
         "FateTown (fatetown.com), CC BY 4.0",
         "Built with Rune by Anomaly (MIT)",
         "James Legge",
-        "Source Serif 4 by Adobe",
+        "Inter by Rasmus Andersson",
         "Simple I Ching",
         "Jess Hewitt",
     ] {

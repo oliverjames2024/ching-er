@@ -344,7 +344,7 @@ pub const ABOUT_CREDITS: [&str; 5] = [
     "Default English text: Simple I Ching (simpleiching.netlify.app), Richard Wilhelm\u{2019}s 1924 German edition with his commentary, translated by Claude (Anthropic), 2026, edited by Jess Hewitt. CC0 1.0.",
     "Alternative English text: James Legge, The Y\u{ee} King (Sacred Books of the East, vol. 16, 1882), public domain.",
     "Hexagram structure checked against i-ching-hexagrams by FateTown (fatetown.com), CC BY 4.0.",
-    "Serif typeface where the system has none: Source Serif 4 by Adobe (SIL Open Font License 1.1).",
+    "Typeface: Inter by Rasmus Andersson (SIL Open Font License 1.1), bundled with Rune.",
     "Built with Rune by Anomaly (MIT).",
 ];
 

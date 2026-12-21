@@ -67,7 +67,7 @@ fn leads_tag(th: &Theme) -> El {
         .color(th.c.ink)
 }
 
-/// A Judgment / Image row: a muted label, then the serif body 4 pt below. `leads` adds the
+/// A Judgment / Image row: a muted label, then the body 4 pt below. `leads` adds the
 /// "Leads" mark at the right of the label line.
 pub fn text_row(th: &Theme, label: &str, body: &str, leads: bool, note: Option<El>) -> El {
     let mut head = row()
@@ -83,7 +83,7 @@ pub fn text_row(th: &Theme, label: &str, body: &str, leads: bool, note: Option<E
         .px(PAD_X)
         .py(PAD_Y)
         .child(head)
-        .child(verse(th.t.body_serif, th.c.ink, body))
+        .child(verse(th.t.body, th.c.ink, body))
         .children(note)
 }
 
@@ -98,7 +98,7 @@ pub struct RowFlags {
     pub leads: bool,
 }
 
-/// A line row: the mini line glyph in a gutter, the label and its serif text beside it.
+/// A line row: the mini line glyph in a gutter, the label and its text beside it.
 pub fn line_row(
     th: &Theme,
     value: LineValue,
@@ -151,12 +151,12 @@ pub fn line_row(
             .min_w(0.0)
             .gap(metrics::SPACE[3])
             .child(head)
-            .child(verse(th.t.body_serif, c.ink, body))
+            .child(verse(th.t.body, c.ink, body))
             .children(note),
     )
 }
 
-/// The use-of row (all six lines changing on hexagram 1 or 2): a title and the serif text, with
+/// The use-of row (all six lines changing on hexagram 1 or 2): a title and the text, with
 /// no line glyph.
 pub fn use_of_row(th: &Theme, title: &str, body: &str, leads: bool, note: Option<El>) -> El {
     let label = TextStyle {
@@ -176,6 +176,6 @@ pub fn use_of_row(th: &Theme, title: &str, body: &str, leads: bool, note: Option
         .px(PAD_X)
         .py(PAD_Y)
         .child(head)
-        .child(verse(th.t.body_serif, th.c.ink, body))
+        .child(verse(th.t.body, th.c.ink, body))
         .children(note)
 }

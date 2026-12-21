@@ -5,7 +5,7 @@ use crate::theme::{Theme, metrics};
 use rune::{El, col, row, text};
 use rune_kit::{IconButton, IconButtonVariant, glyphs};
 
-/// A small muted label with an info button, above the guidance sentence in serif italic.
+/// A small muted label with an info button, above the guidance sentence in italic.
 pub fn callout(th: &Theme, body: &str) -> El {
     let info = IconButton::new(&glyphs::INFO)
         .variant(IconButtonVariant::GhostMuted)
