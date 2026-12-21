@@ -99,3 +99,10 @@ pub fn six_qian(ui: &mut Ui) {
         "",
     );
 }
+
+/// Several paragraphs, as someone describing a situation would write them.
+pub const LONG_QUESTION: &str = "I have two offers and I can\u{2019}t tell which to take.\n\nThe first pays more and the team is strong, but it means travelling most weeks, and I have only just started to feel settled at home. The second is ten minutes from the house, a smaller company and a smaller salary, with real say over what I build.\n\nI keep asking myself what I would regret. What is the situation asking of me?";
+
+pub fn long_question(ui: &mut Ui) {
+    add(ui, 3, [7, 6, 8, 6, 7, 8], LONG_QUESTION, NOTES);
+}

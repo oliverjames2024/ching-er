@@ -87,7 +87,7 @@ A route change cross-fades with an 8 pt rise (DESIGN §Motion M-route). `Hexagra
   - leading: the primary hexagram's Unicode symbol (䷂) at 22 pt. If the reading has changing
     lines, a small "→ ䷇" of the relating hexagram follows in muted colour.
   - title: the question, or "Untitled reading" in muted italic when empty, in one line with an
-    ellipsis.
+    ellipsis. A multi-line question shows its first line.
   - meta: "3 · Difficulty at the Beginning · 9:41 AM" for today, and "Mar 4" for older readings.
   - Selecting a row opens `Reading(id)`. ↑/↓ move the selection when the list has focus. ⌫
     asks to delete it (see §6). Right-click opens a context menu with "Copy reading", "Copy
@@ -129,9 +129,9 @@ Under 980 pt of window width, the hexagram stacks below the coins.
   The lines cast so far will be discarded." with the buttons Cancel / "Start over" (danger).
 
 **Question.** The label is "What is your question?" (DESIGN `title`). Below it is a
-multi-line text area (1 to 4 rows, growing) with the placeholder "Hold it in mind as you toss
+multi-line text area (3 rows to start, growing to 10, then scrolling inside) with the placeholder "Hold it in mind as you toss
 (optional)". It stays editable during the cast and is saved with the reading. Return in the
-field doesn't toss; ⌘Return does.
+field inserts a new line and never tosses; ⌘Return (Ctrl+Return off macOS) tosses.
 
 **Coin stage.** There are three coins (DESIGN §Coin), 96 pt each, 24 pt apart.
 - Before the first toss, all three show the plain (yang) face at rest, at 40% opacity.
@@ -219,7 +219,9 @@ section labels, one grouped card per section with faint dividers between rows, n
 
 **Header**
 - The question in `question` (sans, semibold), inside curly quotes. If there's no question, the
-  header shows "Untitled reading" in muted colour.
+  header shows "Untitled reading" in muted colour. A long question (more than 80 characters or
+  any line break) is not a title: it is shown as body text under a small muted "Your question"
+  label, paragraphs and line breaks kept, without quotes.
 - Meta line: the full date and time, then the method ("Three coins" / "Yarrow odds" / "Manual
   entry").
 - Actions on the right:

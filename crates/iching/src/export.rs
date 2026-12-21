@@ -81,6 +81,21 @@ fn question_text(r: &Reading) -> &str {
     r.question.trim()
 }
 
+/// A multi-line question as a Markdown blockquote: every line kept, paragraph breaks as bare `>`.
+fn quote(text: &str) -> String {
+    text.lines()
+        .map(|l| {
+            let l = l.trim_end();
+            if l.is_empty() {
+                ">".to_string()
+            } else {
+                format!("> {l}")
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 fn body(r: &Reading, lib: &Library, st: Style, offset: i32, blocks: &mut Vec<String>) {
     let primary = r.primary_hexagram(lib);
     let relating = r.relating_hexagram(lib);
@@ -180,7 +195,12 @@ pub fn chat(r: &Reading, lib: &Library, tr: Translation, utc_offset_secs: i32) -
     blocks.push(if q.is_empty() {
         "**My question:** I didn't write one down; I just held the situation in mind.".into()
     } else {
-        format!("**My question:** {q}")
+        // One line stays inline; a longer description goes below the label, paragraphs intact.
+        if q.contains('\n') {
+            format!("**My question:**\n\n{}", quote(q))
+        } else {
+            format!("**My question:** {q}")
+        }
     });
     body(r, lib, st, utc_offset_secs, &mut blocks);
     blocks.push(tr.chat_credit().into());
@@ -191,8 +211,16 @@ pub fn chat(r: &Reading, lib: &Library, tr: Translation, utc_offset_secs: i32) -
 pub fn markdown(r: &Reading, lib: &Library, tr: Translation, utc_offset_secs: i32) -> String {
     let st = Style { tr, markdown: true };
     let q = question_text(r);
-    let title = if q.is_empty() { "Untitled reading" } else { q };
+    // The title is the first line; the rest of a long question follows it as a blockquote.
+    let (title, rest) = match q.split_once('\n') {
+        _ if q.is_empty() => ("Untitled reading", ""),
+        Some((first, rest)) => (first.trim_end(), rest.trim()),
+        None => (q, ""),
+    };
     let mut blocks = vec![format!("# {title}")];
+    if !rest.is_empty() {
+        blocks.push(quote(rest));
+    }
     body(r, lib, st, utc_offset_secs, &mut blocks);
     blocks.push(tr.file_credit().into());
     join(&blocks)

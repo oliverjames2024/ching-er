@@ -23,6 +23,10 @@ pub const SCENES: &[Scene] = &[
             ],
         );
     }),
+    ("cast-long-question", |ui| {
+        history::backdrop(ui);
+        ui.cast.question.replace_text(reading::LONG_QUESTION);
+    }),
     ("cast-manual", |ui| {
         history::backdrop(ui);
         method(ui, CastMethod::Manual);
@@ -73,6 +77,10 @@ pub const SCENES: &[Scene] = &[
     ("reading-commentary", |ui| {
         history::backdrop(ui);
         reading::commentary(ui);
+    }),
+    ("reading-long-question", |ui| {
+        history::backdrop(ui);
+        reading::long_question(ui);
     }),
     ("reading-legge", |ui| {
         history::backdrop(ui);

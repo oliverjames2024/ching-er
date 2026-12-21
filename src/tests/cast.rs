@@ -235,3 +235,34 @@ fn completion_failure_offers_retry() {
     assert_eq!(rt.state.history.readings.len(), 1);
     assert!(matches!(rt.state.route, Route::Reading(_)));
 }
+
+#[test]
+fn question_field_is_multi_line() {
+    let mut rt = runtime();
+    tap(&mut rt, "cast/question");
+    press(&mut rt, Key::Text("a".into()));
+    press(&mut rt, Key::Enter);
+    press(&mut rt, Key::Text("b".into()));
+    assert_eq!(rt.state.cast.question.text, "a\nb", "Return adds a line");
+    assert!(
+        rt.state.cast.partial.is_empty(),
+        "plain Return does not toss"
+    );
+    // Space types while the field has focus; it does not toss either.
+    press(&mut rt, Key::Text(" ".into()));
+    assert!(rt.state.cast.partial.is_empty());
+    rt.key(KeyEvent {
+        key: Key::Enter,
+        mods: Mods {
+            cmd: true,
+            ..Mods::NONE
+        },
+    });
+    advance(&mut rt, 2.0);
+    assert_eq!(
+        rt.state.cast.partial.len(),
+        1,
+        "the primary key with Return tosses"
+    );
+    assert_eq!(rt.state.cast.question.text, "a\nb ", "and adds no newline");
+}

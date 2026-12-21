@@ -198,3 +198,19 @@ fn verse_breaks_and_commentary() {
     let chat_l = chat(&r, lib, Translation::Legge, 0);
     assert!(!chat_l.contains("Wilhelm"));
 }
+
+#[test]
+fn multi_line_question_keeps_its_paragraphs() {
+    let q = "I have two offers.\n\nOne pays more but travels.\nThe other is close to home.\n";
+    let r = reading([7, 8, 8, 6, 7, 8], CastMethod::ThreeCoins, q, "");
+    both("k7-long-question", &r);
+    let lib = Library::bundled();
+    let chat = chat(&r, lib, Translation::Wilhelm, 0);
+    assert!(chat.contains(
+        "**My question:**\n\n> I have two offers.\n>\n> One pays more but travels.\n> The other is close to home.\n\n"
+    ));
+    let md = markdown(&r, lib, Translation::Wilhelm, 0);
+    assert!(md.starts_with(
+        "# I have two offers.\n\n> One pays more but travels.\n> The other is close to home.\n\n"
+    ));
+}

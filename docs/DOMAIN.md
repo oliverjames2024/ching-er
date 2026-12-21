@@ -219,6 +219,10 @@ I consulted the I Ching and would like to talk the reading over with you.
 ```
 
 Rules:
+- A multi-line question is written below its label as a Markdown blockquote with every line
+  kept (paragraph breaks as a bare `>`): `**My question:**`, a blank line, then `> …` lines. In
+  the Markdown file the first line is the `#` title and the remaining lines follow as the
+  blockquote. "Copy question" copies the whole text, trimmed.
 - If the question is empty: `**My question:** I didn't write one down; I just held the
   situation in mind.`
 - Use "Changing line:" for one line and "Changing lines: 2 and 4" / "1, 3 and 5" for several.

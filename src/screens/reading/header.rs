@@ -2,6 +2,7 @@
 
 use super::Ctx;
 use crate::actions;
+use crate::components::commentary::verse;
 use crate::copy;
 use crate::state::Ui;
 use crate::theme::{Theme, metrics};
@@ -16,17 +17,46 @@ static MORE: Icon = Icon {
     body: r#"<circle cx="3.5" cy="8" r="1.25" fill="currentColor"/><circle cx="8" cy="8" r="1.25" fill="currentColor"/><circle cx="12.5" cy="8" r="1.25" fill="currentColor"/>"#,
 };
 
+/// A question that would make a giant title: several lines, or more than a sentence or two.
+fn is_long(question: &str) -> bool {
+    question.contains('\n') || question.chars().count() > LONG_QUESTION
+}
+
+const LONG_QUESTION: usize = 80;
+
+/// A long question as quiet body text under a small label, its paragraphs and line breaks kept.
+fn long_question(th: &Theme, question: &str) -> El {
+    let mut body = col().w_full().gap(metrics::SPACE[4]);
+    for para in question.split("\n\n").filter(|p| !p.trim().is_empty()) {
+        body = body.child(verse(th.t.body, th.c.ink, para.trim()));
+    }
+    col()
+        .w_full()
+        .gap(metrics::SPACE[2])
+        .mb(metrics::SPACE[2])
+        .child(
+            text(copy::YOUR_QUESTION)
+                .font(th.t.meta)
+                .color(th.c.ink_muted),
+        )
+        .child(body)
+}
+
 pub fn header(ctx: &Ctx) -> El {
     let (th, r) = (ctx.th, ctx.r);
     let question = r.question.trim();
-    let title = if question.is_empty() {
+    let title = if is_long(question) {
+        long_question(th, question)
+    } else if question.is_empty() {
         text(copy::UNTITLED)
             .font(th.t.question)
             .color(th.c.ink_muted)
+            .wrap()
     } else {
         text(copy::quoted(question))
             .font(th.t.question)
             .color(th.c.ink)
+            .wrap()
     };
     let offset = ctx.ui.clock.utc_offset(r.created_at_ms);
     let civil = Civil::from_ms(r.created_at_ms, offset);
@@ -47,7 +77,7 @@ pub fn header(ctx: &Ctx) -> El {
         .key("reading/header")
         .w_full()
         .gap(metrics::SPACE[3])
-        .child(title.wrap().w_full().key("reading/title"))
+        .child(title.w_full().key("reading/title"))
         .child(meta)
 }
 

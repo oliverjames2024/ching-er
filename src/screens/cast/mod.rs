@@ -67,7 +67,16 @@ fn question(ui: &Ui, th: &Theme) -> El {
                 TextArea::new(&ui.cast.question)
                     .placeholder(copy::QUESTION_PLACEHOLDER)
                     .plain()
-                    .auto_grow(1, 4)
+                    .return_inserts_newline(true)
+                    // Plain Return writes a new line; the primary key with Return tosses.
+                    .on_key_preview(|ui: &mut Ui, e: &rune::KeyEvent, tx: &mut rune::Tx| {
+                        let toss = e.key == rune::Key::Enter && e.mods.cmd;
+                        if toss {
+                            actions::toss(ui, tx);
+                        }
+                        toss
+                    })
+                    .auto_grow(3, 10)
                     .width(None)
                     .on_edit(|s: &mut Ui| &mut s.cast.question)
                     .build(&th.kit)

@@ -143,6 +143,7 @@ pub const COIN_HELP: &str = "Click to turn the coin";
 
 // ---- Reading screen (SPEC §4, §6) ----
 
+pub const YOUR_QUESTION: &str = "Your question";
 pub const UNTITLED: &str = "Untitled reading";
 pub const NO_CHANGING: &str = "No changing lines";
 /// The primary button on a reading and on a hexagram page. Its accessible names are below.

@@ -121,7 +121,8 @@ fn history_row(ui: &Ui, th: &Theme, r: &Reading, today: bool, on: bool) -> El {
     let c = &th.c;
     let hex = r.primary_hexagram(ui.lib);
     let civil = Civil::from_ms(r.created_at_ms, ui.clock.utc_offset(r.created_at_ms));
-    let question = r.question.trim();
+    // A long, multi-line question shows its first line; the row truncates it.
+    let question = r.question.trim().lines().next().unwrap_or("").trim();
     let title = if question.is_empty() {
         text(copy::UNTITLED)
             .font(th.t.ui.italic())
