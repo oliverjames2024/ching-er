@@ -30,7 +30,7 @@ pub trait RandomSource {
 pub struct RandomError(pub String);
 
 /// The OS CSPRNG via `getrandom` 0.3 (`getrandom::fill`). On macOS this is
-/// `getentropy(2)` / the kernel's Fortuna-based generator.
+/// `getentropy(2)`, on Windows `ProcessPrng`, on Linux `getrandom(2)`.
 pub struct OsRandom;
 
 /// SplitMix64, for tests and headless scenes only. Deterministic from `seed`.
@@ -96,7 +96,7 @@ the outcome.
 
 ## 6. User-facing explanation (About sheet; keep this copy)
 
-> Each toss draws fresh randomness from macOS's cryptographic random number generator at the
+> Each toss draws fresh randomness from your operating system's cryptographic random number generator at the
 > moment you press Toss. Every coin is an independent fair coin, so the four kinds of line appear
 > with their traditional odds: 1 in 8 for old yin and old yang, 3 in 8 for the young lines. The
 > animation only shows a result that has already been drawn.
