@@ -68,6 +68,15 @@ jobs:
           echo "APPIMAGE_EXTRACT_AND_RUN=1" >> "$GITHUB_ENV"
           echo "ARCH=x86_64" >> "$GITHUB_ENV"
 
+      - name: Windows SDK tools on PATH (makeappx, for the .msix)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $tool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\makeappx.exe" |
+            Sort-Object FullName | Select-Object -Last 1
+          "Using $($tool.FullName)"
+          $tool.DirectoryName | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
       - name: Rust toolchain
         shell: bash
         run: |
