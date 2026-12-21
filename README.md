@@ -73,7 +73,7 @@ Ching-er needs a desktop with Wayland or X11, and Vulkan graphics drivers (any r
 proprietary driver). 64-bit x86.
 
 - **AppImage:** `chmod +x ching-er-linux-x86_64.AppImage`, then run it.
-- **Debian, Ubuntu and relatives:** `sudo apt install ./ching_er_0.2.0_amd64.deb` (use the exact
+- **Debian, Ubuntu and relatives:** `sudo apt install ./ching_er_0.3.0_amd64.deb` (use the exact
   file name you downloaded).
 - **Tarball:** `ching-er-linux-x86_64.tar.gz` unpacks to a folder with `usr/bin/ching-er`.
 

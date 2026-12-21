@@ -3,7 +3,7 @@ members = ["crates/iching", "crates/ching-pdf"]
 
 [package]
 name = "ching-er"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 authors = ["Oliver James"]
 license = "MIT"
