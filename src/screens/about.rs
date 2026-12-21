@@ -40,7 +40,8 @@ fn body(th: &Theme) -> El {
             col()
                 .gap(metrics::SPACE[1])
                 .child(text(copy::APP_NAME).font(th.t.title).color(th.c.ink))
-                .child(text(copy::version()).font(th.t.meta).color(th.c.ink_muted)),
+                .child(text(copy::version()).font(th.t.meta).color(th.c.ink_muted))
+                .child(text(copy::MADE_BY).font(th.t.meta).color(th.c.ink_muted)),
         )
         .child(block(
             th,

@@ -185,7 +185,7 @@ Delete the folder to start fresh. The app never connects to the internet.
 | | |
 |---|---|
 | ![Casting](docs/screens/m10-question-cast-light.png) | ![Library](docs/screens/m10-library-light.png) |
-| ![Hexagram page](docs/screens/m10-hexagram-3-dark.png) | ![Settings](docs/screens/m9-settings-light.png) |
+| ![Hexagram page](docs/screens/m10-hexagram-3-dark.png) | ![Settings](docs/screens/m10-settings-light.png) |
 
 ## Build from source
 
@@ -253,6 +253,7 @@ The app was specified in full before it was built. These docs describe every scr
 
 ## Credits
 
+- **Made by** [Oliver James](https://github.com/oliverjames2024).
 - **Default English text:** [Simple I Ching](https://simpleiching.netlify.app/about), an English
   translation of Richard Wilhelm's 1924 German edition *I Ging: Das Buch der Wandlungen*, with
   his commentary. Translated by Claude (Anthropic), 2026, edited by Jess Hewitt. CC0 1.0.

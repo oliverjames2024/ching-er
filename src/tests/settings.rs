@@ -75,6 +75,7 @@ fn about_opens_from_settings_and_holds_the_copy() {
         "fresh randomness from your operating system's cryptographic random number generator",
         "FateTown (fatetown.com), CC BY 4.0",
         "Built with Rune by Anomaly (MIT)",
+        "Made by Oliver James",
         "James Legge",
         "Inter by Rasmus Andersson",
         "Simple I Ching",

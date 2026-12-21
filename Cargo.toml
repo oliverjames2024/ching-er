@@ -5,6 +5,7 @@ members = ["crates/iching"]
 name = "ching-er"
 version = "0.2.0"
 edition = "2024"
+authors = ["Oliver James"]
 license = "MIT"
 
 [dependencies]
@@ -34,5 +35,6 @@ id = "app.ching-er"
 name = "Ching-er"
 category = "public.app-category.lifestyle"
 icon = "assets/AppIcon.icns"
+publisher = "CN=Oliver James"
 min_macos = "13.0"
-copyright = "Ching-er. Text: James Legge, The Yi King (1882), public domain."
+copyright = "\u00a9 2026 Oliver James"

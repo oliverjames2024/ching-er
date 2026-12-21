@@ -353,6 +353,8 @@ pub const ABOUT_CREDITS: [&str; 5] = [
     "Built with Rune by Anomaly (MIT).",
 ];
 
+pub const MADE_BY: &str = "Made by Oliver James";
+
 pub fn version() -> String {
     format!("Version {}", env!("CARGO_PKG_VERSION"))
 }
