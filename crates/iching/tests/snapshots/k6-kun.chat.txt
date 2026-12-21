@@ -6,12 +6,12 @@ I consulted the I Ching and would like to talk the reading over with you.
 **Lines, bottom to top:** 6, 6, 6, 6, 6, 6
 (6 = old yin, changing · 7 = young yang · 8 = young yin · 9 = old yang, changing)
 
-**Primary hexagram:** 2 Kūn ䷁, The Receptive (Earth over Earth)
+**Primary hexagram:** 2 The Receptive ䷁ (Kūn; Earth over Earth)
 **Changing lines:** 1, 2, 3, 4, 5 and 6
-**Relating hexagram:** 1 Qián ䷀, The Creative (Heaven over Heaven)
-**Traditional emphasis (Zhu Xi):** All six lines change. Read the use of sixes, the special text for Kūn.
+**Relating hexagram:** 1 The Creative ䷀ (Qián; Heaven over Heaven)
+**Traditional emphasis (Zhu Xi):** All six lines change. Read the use of sixes, the special text for The Receptive.
 
-## 2 Kūn: The Receptive
+## 2 The Receptive (Kūn)
 
 **Judgment:** The Receptive effects sublime success, furthered by the perseverance of a mare. If the noble one has something to undertake and tries to lead, they go astray; but if they follow, they find guidance. It is favorable to find friends in the west and south, to forgo friends in the east and north. Quiet perseverance brings good fortune.
 
@@ -35,7 +35,7 @@ I consulted the I Ching and would like to talk the reading over with you.
 
 Lasting perseverance furthers.
 
-## 1 Qián: The Creative
+## 1 The Creative (Qián)
 
 **Judgment:** The Creative effects sublime success, furthered by perseverance.
 

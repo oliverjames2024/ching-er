@@ -282,12 +282,16 @@ Choices made where the spec was silent or inconsistent.
   integrated header looks the same as on GNOME Wayland (where Rune always draws it) instead of
   stacking a native title bar over our own. `RUNE_LINUX_FRAME=0` restores the native frame if a
   desktop misbehaves.
-- **Serif fallback is appended, not prepended** (`Iowan Old Style, Charter, Georgia, Source Serif
-  4`), so macOS is unchanged and Windows keeps Georgia. Source Serif 4 is bundled as three static
-  OTFs (Regular, Italic, Semibold; about 660 KB) with its OFL text, registered with
-  `rune::text::add_static_font` in `main` rather than `AppSpec::fonts`, because `fonts` replaces
-  Rune's built-in Inter. The sans UI face is that Inter on every OS, so nothing changed there.
-  Weight 500 (display, titles) resolves to the nearest bundled face.
+- **No serif; sans everywhere** (user preference, later in the port). Question, verse, commentary,
+  names and guidance use Rune's embedded Inter, which is the same on all three OSes, so nothing
+  is bundled and the serif investigation (Source Serif 4, `Tx::add_static_font`) was removed.
+  Weights: display 600, question 600, title 600; body 400 at 15/16/18 pt with 1.6 line height.
+  The guidance sentence stays italic (Inter's oblique reads well).
+- **English name first, pinyin quiet.** Pane titles, section headings, footer buttons, the
+  guidance sentences, chat/Markdown export headings and accessibility labels lead with the English
+  name. Pinyin survives as a small `meta` line under the name (figures, tiles, detail page) and
+  in parentheses in exports ("## 3 Difficulty at the Beginning (Zhūn)"; summary lines
+  "3 Difficulty at the Beginning ䷂ (Zhūn; Water over Thunder)"). Search still matches pinyin.
 - **Time zone offset on Windows** uses the UCRT's `_localtime64_s` (declared locally) instead of
   `libc::localtime_r`, which doesn't exist there; the offset is the local calendar fields minus
   the instant. The one test that makes writes fail with a read-only directory is unix-only.

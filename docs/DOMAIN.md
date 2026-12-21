@@ -134,15 +134,15 @@ pub enum Guidance {
 
 | k | Copy for the callout (use exactly this; `{…}` filled from labels §6) |
 |---|---|
-| 0 | "No changing lines. The Judgment of {pinyin} speaks for the whole situation." |
+| 0 | "No changing lines. The Judgment of {English name} speaks for the whole situation." |
 | 1 | "One changing line. Its text, {label}, carries the reading." |
 | 2 | "Two changing lines. Read both; the upper one, {label of upper}, leads." |
-| 3 | "Three changing lines. Read the Judgments of both hexagrams; {primary pinyin} describes the present and {relating pinyin} where it is heading. Traditions differ for this case." |
-| 4 | "Four changing lines. Look to the two lines that did not change, read in {relating pinyin}; the lower one, {label}, leads." |
-| 5 | "Five changing lines. Look to the one line that did not change, read in {relating pinyin}: {label}." |
-| 6, hex 1 | "All six lines change. Read the use of nines, the special text for Qián." |
-| 6, hex 2 | "All six lines change. Read the use of sixes, the special text for Kūn." |
-| 6, other | "All six lines change. The Judgment of {relating pinyin} carries the reading." |
+| 3 | "Three changing lines. Read the Judgments of both hexagrams; {primary English name} describes the present and {relating English name} where it is heading. Traditions differ for this case." |
+| 4 | "Four changing lines. Look to the two lines that did not change, read in {relating English name}; the lower one, {label}, leads." |
+| 5 | "Five changing lines. Look to the one line that did not change, read in {relating English name}: {label}." |
+| 6, hex 1 | "All six lines change. Read the use of nines, the special text for The Creative." |
+| 6, hex 2 | "All six lines change. Read the use of sixes, the special text for The Receptive." |
+| 6, other | "All six lines change. The Judgment of {relating English name} carries the reading." |
 
 For k = 4 and 5, the "unchanging" lines are the positions that were *not* changing. Their text
 and label come from the **relating** hexagram. Because those lines didn't change, their nature is
@@ -190,12 +190,12 @@ I consulted the I Ching and would like to talk the reading over with you.
 **Lines, bottom to top:** 7, 8, 8, 6, 7, 8
 (6 = old yin, changing · 7 = young yang · 8 = young yin · 9 = old yang, changing)
 
-**Primary hexagram:** 3 Zhūn ䷂, Difficulty at the Beginning (Water over Thunder)
+**Primary hexagram:** 3 Difficulty at the Beginning ䷂ (Zhūn; Water over Thunder)
 **Changing line:** 4
-**Relating hexagram:** 17 Suí ䷐, Following (Lake over Thunder)
+**Relating hexagram:** 17 Following ䷐ (Suí; Lake over Thunder)
 **Traditional emphasis (Zhu Xi):** One changing line. Its text, six in the fourth place, carries the reading.
 
-## 3 Zhūn: Difficulty at the Beginning
+## 3 Difficulty at the Beginning (Zhūn)
 
 **Judgment:** …
 
@@ -205,7 +205,7 @@ I consulted the I Ching and would like to talk the reading over with you.
 
 **Six in the fourth place:** …
 
-## 17 Suí: Following
+## 17 Following (Suí)
 
 **Judgment:** …
 
@@ -225,7 +225,7 @@ Rules:
   With no changing lines, write `**Changing lines:** none` and omit the relating hexagram, its
   section and the "Changing line(s)" section.
 - For k = 4 or 5, add after the relating Image a section `## Unchanging lines (read in 17
-  Suí)` with each named static line as `**{label}:** {text}`.
+  Following)` with each named static line as `**{label}:** {text}`.
 - For k = 6 on hexagram 1 or 2, add `## All lines changing: the use of nines` (or sixes) with
   the `use_of` text after the changing lines.
 - Omit `## My notes` when the notes are empty.
@@ -238,7 +238,7 @@ Rules:
 - End with a single trailing newline.
 - **"Copy question"** copies only the trimmed question text, with no decoration.
 - **"Copy for chat" on the hexagram detail screen** (no cast) uses the heading line `I'm
-  looking at I Ching hexagram {n}, {pinyin} {symbol}, {english} ({upper image} over {lower
+  looking at I Ching hexagram {n}, {english} {symbol} ({pinyin}; {upper image} over {lower
   image}).`, then the Judgment, the Image, all six lines from the bottom up (each as
   `**{label}:** {text}`), the use-of text for 1 and 2, and the credit line.
 

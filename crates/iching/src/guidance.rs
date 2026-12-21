@@ -44,13 +44,13 @@ impl Guidance {
     pub fn copy(&self, lib: &Library, primary: Bits, relating: Option<Bits>) -> String {
         let p = lib.by_bits(primary);
         let r = relating.map(|b| lib.by_bits(b));
-        let rp = r.map(|h| h.pinyin.as_str()).unwrap_or("");
+        let rp = r.map(|h| h.english.as_str()).unwrap_or("");
         // Natures: before-change nature in the primary; static lines are the same in both.
         let label = |pos: u8| line_label_lower(primary.line(pos), pos);
         match *self {
             Guidance::PrimaryJudgment => format!(
                 "No changing lines. The Judgment of {} speaks for the whole situation.",
-                p.pinyin
+                p.english
             ),
             Guidance::OneLine { line } => format!(
                 "One changing line. Its text, {}, carries the reading.",
@@ -63,7 +63,7 @@ impl Guidance {
             Guidance::BothJudgments => format!(
                 "Three changing lines. Read the Judgments of both hexagrams; {} describes the \
                  present and {rp} where it is heading. Traditions differ for this case.",
-                p.pinyin
+                p.english
             ),
             Guidance::RelatingStaticLines { lower, .. } => format!(
                 "Four changing lines. Look to the two lines that did not change, read in {rp}; \
@@ -75,10 +75,12 @@ impl Guidance {
                 label(line)
             ),
             Guidance::UseOf { hexagram: 1 } => {
-                "All six lines change. Read the use of nines, the special text for Qián.".into()
+                "All six lines change. Read the use of nines, the special text for The Creative."
+                    .into()
             }
             Guidance::UseOf { .. } => {
-                "All six lines change. Read the use of sixes, the special text for Kūn.".into()
+                "All six lines change. Read the use of sixes, the special text for The Receptive."
+                    .into()
             }
             Guidance::RelatingJudgment => {
                 format!("All six lines change. The Judgment of {rp} carries the reading.")

@@ -13,13 +13,13 @@ pub const GUIDANCE_INFO_LABEL: &str = "About this guidance";
 pub const GUIDANCE_INFO_TIP: &str = "Zhu Xi\u{2019}s (1130\u{2013}1200) rules for which text carries the most weight. All of the text is shown either way.";
 pub const COIN_UNSET_HINT: &str = "?";
 
-/// "PRIMARY · 3 ZHŪN" (the caller's label component upper-cases it).
-pub fn primary_heading(number: u8, pinyin: &str) -> String {
-    format!("Primary \u{b7} {number} {pinyin}")
+/// "PRIMARY · 3 DIFFICULTY AT THE BEGINNING" (the caller's label component upper-cases it).
+pub fn primary_heading(number: u8, english: &str) -> String {
+    format!("Primary \u{b7} {number} {english}")
 }
 
-pub fn relating_heading(number: u8, pinyin: &str) -> String {
-    format!("Relating \u{b7} {number} {pinyin}")
+pub fn relating_heading(number: u8, english: &str) -> String {
+    format!("Relating \u{b7} {number} {english}")
 }
 
 pub fn changing_lines_heading() -> &'static str {
@@ -47,7 +47,7 @@ pub fn figure_label(
     plain: bool,
 ) -> String {
     let head = match hex {
-        Some(h) => format!("Hexagram {}, {}, {}.", h.number, h.pinyin, h.english),
+        Some(h) => format!("Hexagram {}, {}, {}.", h.number, h.english, h.pinyin),
         None => "Hexagram.".to_string(),
     };
     let parts: Vec<String> = lines
@@ -190,12 +190,12 @@ pub fn quoted(question: &str) -> String {
     format!("\u{201c}{question}\u{201d}")
 }
 
-pub fn all_six_lines(pinyin: &str) -> String {
-    format!("All six lines of {pinyin}")
+pub fn all_six_lines(english: &str) -> String {
+    format!("All six lines of {english}")
 }
 
-pub fn unchanging_in(label: &str, pinyin: &str) -> String {
-    format!("{label} (unchanging, in {pinyin})")
+pub fn unchanging_in(label: &str, english: &str) -> String {
+    format!("{label} (unchanging, in {english})")
 }
 
 pub fn use_of_title(hexagram: u8) -> String {
@@ -203,7 +203,7 @@ pub fn use_of_title(hexagram: u8) -> String {
     format!("All lines changing: the use of {word}")
 }
 
-/// "3 \u{b7} Zh\u{16b}n" under a figure, after the symbol.
+/// "3 \u{b7} Zh\u{16b}n": the quiet line with a hexagram's number and pinyin.
 pub fn number_pinyin(number: u8, pinyin: &str) -> String {
     format!("{number} \u{b7} {pinyin}")
 }
@@ -290,22 +290,23 @@ pub fn back_to(library: bool) -> String {
     }
 }
 
-/// "3 \u{b7} Zh\u{16b}n": the pane title of a hexagram page.
-pub fn hexagram_title(number: u8, pinyin: &str) -> String {
-    format!("{number} \u{b7} {pinyin}")
+/// "3 \u{b7} Difficulty at the Beginning": the pane title of a hexagram page.
+pub fn hexagram_title(number: u8, english: &str) -> String {
+    format!("{number} \u{b7} {english}")
 }
 
-pub fn legge(name: &str) -> String {
-    format!("Legge: {name}")
+/// The quiet line under a hexagram's English name: "Zh\u{16b}n \u{b7} Legge: Chun".
+pub fn pinyin_legge(pinyin: &str, legge: &str) -> String {
+    format!("{pinyin} \u{b7} Legge: {legge}")
 }
 
-/// "\u{2039} 2 K\u{16b}n" and "4 M\u{e1}ng \u{203a}": the footer buttons.
-pub fn prev_label(number: u8, pinyin: &str) -> String {
-    format!("\u{2039} {number} {pinyin}")
+/// "\u{2039} 2 The Receptive" and "4 Youthful Folly \u{203a}": the footer buttons.
+pub fn prev_label(number: u8, english: &str) -> String {
+    format!("\u{2039} {number} {english}")
 }
 
-pub fn next_label(number: u8, pinyin: &str) -> String {
-    format!("{number} {pinyin} \u{203a}")
+pub fn next_label(number: u8, english: &str) -> String {
+    format!("{number} {english} \u{203a}")
 }
 
 /// A trigram column or row header: "\u{2630} Heaven \u{b7} Qi\u{e1}n".

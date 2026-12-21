@@ -71,7 +71,7 @@ pub fn pane(ui: &Ui, th: &Theme, n: u8) -> Pane {
     }
     let mut pane = Pane::new(
         format!("hexagram/{n}"),
-        copy::hexagram_title(n, &h.pinyin),
+        copy::hexagram_title(n, &h.english),
         page,
     );
     pane.lead = Some(
@@ -131,7 +131,7 @@ fn names(ui: &Ui, th: &Theme, h: &Hexagram) -> El {
                 .gap(metrics::SPACE[4])
                 .child(hexagram_glyph(h.bits, 26.0, c.ink))
                 .child(
-                    text(copy::number_pinyin(h.number, &h.pinyin))
+                    text(h.number.to_string())
                         .font(th.t.headline)
                         .color(c.ink_muted),
                 ),
@@ -144,7 +144,7 @@ fn names(ui: &Ui, th: &Theme, h: &Hexagram) -> El {
                 .w_full(),
         )
         .child(
-            text(copy::legge(&h.legge_name))
+            text(copy::pinyin_legge(&h.pinyin, &h.legge_name))
                 .font(th.t.ui)
                 .color(c.ink_muted),
         )
@@ -210,7 +210,7 @@ fn footer(th: &Theme, prev: &Hexagram, next: &Hexagram) -> El {
         .w_full()
         .justify_between()
         .child(
-            Button::new(copy::prev_label(prev.number, &prev.pinyin))
+            Button::new(copy::prev_label(prev.number, &prev.english))
                 .variant(ButtonVariant::Ghost)
                 .shortcut(crate::keys::previous_hexagram())
                 .on_press(|ui: &mut Ui| actions::step_hexagram(ui, -1))
@@ -218,7 +218,7 @@ fn footer(th: &Theme, prev: &Hexagram, next: &Hexagram) -> El {
                 .key("hexagram/foot-prev"),
         )
         .child(
-            Button::new(copy::next_label(next.number, &next.pinyin))
+            Button::new(copy::next_label(next.number, &next.english))
                 .variant(ButtonVariant::Ghost)
                 .shortcut(crate::keys::next_hexagram())
                 .on_press(|ui: &mut Ui| actions::step_hexagram(ui, 1))

@@ -60,7 +60,7 @@ pub fn primary(ctx: &Ctx) -> El {
     );
     section(
         th,
-        &copy::primary_heading(h.number, &h.pinyin),
+        &copy::primary_heading(h.number, &h.english),
         vec![
             text_row(
                 th,
@@ -169,7 +169,7 @@ fn all_row(ctx: &Ctx, which: Which, hex: &Hexagram, bits: Bits, pos: u8) -> El {
     )
 }
 
-/// "All six lines of {pinyin}": a collapsed kit `Collapsible` in a card, top line first.
+/// "All six lines of {English name}": a collapsed kit `Collapsible` in a card, top line first.
 pub fn all_lines(ctx: &Ctx, which: Which) -> El {
     let th = ctx.th;
     let (hex, bits, idx) = match which {
@@ -184,7 +184,7 @@ pub fn all_lines(ctx: &Ctx, which: Which) -> El {
         .rev()
         .map(|pos| all_row(ctx, which, hex, bits, pos))
         .collect();
-    let label = copy::all_six_lines(&hex.pinyin);
+    let label = copy::all_six_lines(&hex.english);
     let (title, th_style, ink) = (label.clone(), th.t.ui_strong, th.c.ink);
     let (head, body) = Collapsible::new(label.clone(), open)
         .key(format!("reading/all/{idx}"))
@@ -233,7 +233,7 @@ pub fn relating(ctx: &Ctx) -> Option<El> {
     };
     for p in statics {
         let yang = bits.line(p);
-        let label = copy::unchanging_in(&labels::line_label(yang, p), &rel.pinyin);
+        let label = copy::unchanging_in(&labels::line_label(yang, p), &rel.english);
         rows.push(line_row(
             th,
             young(yang),
@@ -258,7 +258,7 @@ pub fn relating(ctx: &Ctx) -> Option<El> {
             .gap(metrics::SECTION_GAP)
             .child(section(
                 th,
-                &copy::relating_heading(rel.number, &rel.pinyin),
+                &copy::relating_heading(rel.number, &rel.english),
                 rows,
             ))
             .child(all_lines(ctx, Which::Relating)),

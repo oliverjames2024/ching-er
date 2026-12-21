@@ -61,7 +61,7 @@ fn figures_carry_the_spec_labels() {
     let j = json(&rt);
     assert!(
         j.contains(
-            "Hexagram 3, Zhūn, Difficulty at the Beginning. Lines from the bottom: seven; six, changing; eight; six, changing; seven; eight."
+            "Hexagram 3, Difficulty at the Beginning, Zhūn. Lines from the bottom: seven; six, changing; eight; six, changing; seven; eight."
         ),
         "primary figure label missing"
     );

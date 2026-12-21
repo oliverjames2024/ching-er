@@ -6,7 +6,7 @@ and `demo/kit/*.png`), with a classical reading voice:
 - content grouped into one rounded card per section, with faint inset dividers between its
   rows (like a macOS/Rune settings list), never a box per item
 - near-black "Contrast" buttons for the main action
-- a refined serif for the classical text, and a clean sans for the UI
+- sans throughout: Inter, with weight and size doing the work a serif would
 - one seal-vermilion accent, reserved for what is *changing*
 
 The hexagram figures and the bronze coin are the personality; everything around them stays
@@ -99,11 +99,13 @@ change in docs/DECISIONS.md.
 
 **Families**
 - UI: Inter, Rune's default embedded sans (`Family::Sans`).
-- Reading serif: `Family::Named("Iowan Old Style, Charter, Georgia, Source Serif 4")`. The first
-  three are verified to render through Rune on macOS (`docs/reference/spike-dark.png`); Georgia
-  is the Windows serif; Source Serif 4 (Regular, Italic, Semibold; SIL OFL; `assets/fonts/`,
-  registered in `theme/fonts.rs`) is embedded for Linux and any system with none of them. The
-  question and guidance text use the italic face.
+- No serif anywhere: the reading text, question, guidance and names are all the UI sans. Rune's
+  `Family::Sans` is its embedded Inter (SIL OFL) on every OS, so the face is identical on macOS,
+  Windows and Linux and nothing is bundled by the app. The guidance sentence is the one italic
+  (Inter's oblique, which looks right at 15 pt); everything else is upright.
+- Hexagram names: the English name is always the primary text; the pinyin is secondary, in
+  `meta` and `ink_muted` or `ink_faint`, or dropped where space is tight (history rows, headings,
+  footer buttons).
 - Symbols (䷀–䷿ hexagrams, ☰–☷ trigrams): not shown in the UI, because the fallback font renders
   them tiny and blurry. They are drawn instead (`components/glyph.rs`: trigram 14 pt, hexagram
   marks 12 to 26 pt). The Unicode text stays in clipboard and export text. No Chinese text appears
@@ -114,11 +116,11 @@ Build styles with `TextStyle::new(size, weight).lh(line_height).tracking(t).fami
 
 | Token | Family | Size / weight / line height | Tracking | Use |
 |---|---|---|---|---|
-| `display` | serif | 30 / 500 / 38 | −0.3 | hexagram English name on detail |
-| `display_italic` | serif italic | 26 / 400 / 34 | −0.2 | reading question |
-| `title` | serif | 20 / 500 / 28 | −0.1 | figure captions' English name, cast prompt |
+| `display` | sans | 30 / 600 / 38 | −0.5 | hexagram English name on detail |
+| `question` | sans | 26 / 600 / 34 | −0.4 | reading question |
+| `title` | sans | 20 / 600 / 28 | −0.2 | figure captions' English name, cast prompt |
 | `headline` | sans | 15 / 600 / 20 | 0 | card titles (line labels), dialog titles |
-| `body_serif` | serif | 16 / 400 / 26 (S 15/24, L 18/29) | 0 | Judgment, Image, line texts |
+| `body` | sans | 16 / 400 / 26 (S 15/24, L 18/29) | 0 | Judgment, Image, line texts |
 | `ui` | sans | 13 / 440 / 18 | 0 | controls, rows |
 | `ui_strong` | sans | 13 / 560 / 18 | 0 | selected row, buttons |
 | `pane_title` | sans | 17 / 600 / 22 | −0.2 | pane header title (§7) |
@@ -229,7 +231,7 @@ This is a Chinese cash coin: a round bronze disc with a square centre hole.
 
 ### 5.4 Other pieces
 
-- **Section label:** `section` style in `ink_muted`, sentence case ("Primary · Zhūn", "Changing
+- **Section label:** `section` style in `ink_muted`, sentence case ("Primary · 3 Difficulty at the Beginning", "Changing
   lines"). 24 pt above it, 8 pt below it to its card. Optional actions sit right-aligned on the
   same baseline.
 - **Grouped card** (`components/section.rs::group`): the card surface recipe from §2, radius
@@ -237,11 +239,11 @@ This is a Chinese cash coin: a round bronze disc with a square centre hole.
   stopping 16 pt from the right). Rows have 16 pt horizontal and 14 pt vertical padding. The
   layout pattern is `.reference/rune/demo/settings-light.png`, but borderless.
 - **Text row (Judgment/Image):** a `ui_strong` label in `ink_muted` on its own line, then the
-  serif body 4 pt below it. They are two rows of the same group card.
+  body text 4 pt below it. They are two rows of the same group card.
 - **Line row** (inside the "Changing lines" or "All six lines" group card): a left gutter 48 pt
   wide holds a **mini line glyph**, the actual line drawn at 26 pt wide, in `ink` or, if changing,
   in `accent` with its ○/× marker. To the right are the label (`headline` style, `ink`) and the
-  serif text below it. On the label's line, right-aligned in `meta`:
+  text below it. On the label's line, right-aligned in `meta`:
   - the word "changing" in `accent`, for a changing line
   - "Leads" in `ink` at weight 600, when Zhu Xi guidance names this line; then the label text
     also takes weight 650
@@ -249,7 +251,7 @@ This is a Chinese cash coin: a round bronze disc with a square centre hole.
   There are no tinted backgrounds, badges or side bars. Everything uses typography and the glyph.
 - **Guidance:** no box. It is a single block directly under the figures, centred, max 560 pt
   wide. A `meta` label "Traditional emphasis" in `ink_muted` sits above the guidance sentence in
-  serif italic 16/24 `ink`, with a small kit `IconButton` (info) and the tooltip text from SPEC
+  italic 15/24 `ink`, with a small kit `IconButton` (info) and the tooltip text from SPEC
   §4 beside the label.
 - **Result line (cast):** plain centred text under the coins in `ui` `ink_muted`: "3 + 2 + 2 = 7
   · Young yang". A changing result appends " · changing" in `accent`.
@@ -361,7 +363,7 @@ native title bar**. The window chrome is part of the design.
   | Cast | "New reading" | none | method select, "Start over" |
   | Reading | "Reading" | none | **Copy for chat** (Contrast), Export… (Ghost), ⋯ menu |
   | Library | "Library" | segmented "King Wen order" / "By trigrams" | search field (220 pt) |
-  | Hexagram(n) | "{n} · {pinyin}" with a back IconButton (‹) placed before the title | none | ‹ › prev/next IconButtons, **Copy for chat** (Contrast) |
+  | Hexagram(n) | "{n} · {English name}" with a back IconButton (‹) placed before the title | none | ‹ › prev/next IconButtons, **Copy for chat** (Contrast) |
 
   The page content under the header begins with that page's own heading block, for example the
   reading's question and meta line, or the hexagram detail's names block. Those headings no

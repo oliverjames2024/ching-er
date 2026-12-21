@@ -52,16 +52,16 @@ fn join(blocks: &[String]) -> String {
 }
 
 fn hex_title(h: &Hexagram) -> String {
-    format!("{} {}: {}", h.number, h.pinyin, h.english)
+    format!("{} {} ({})", h.number, h.english, h.pinyin)
 }
 
 fn hex_summary(lib: &Library, h: &Hexagram) -> String {
     format!(
-        "{} {} {}, {} ({})",
+        "{} {} {} ({}; {})",
         h.number,
-        h.pinyin,
-        h.symbol,
         h.english,
+        h.symbol,
+        h.pinyin,
         image_caption(lib, h)
     )
 }
@@ -150,7 +150,7 @@ fn body(r: &Reading, lib: &Library, st: Style, offset: i32, blocks: &mut Vec<Str
         if !statics.is_empty() {
             blocks.push(format!(
                 "## Unchanging lines (read in {} {})",
-                rel.number, rel.pinyin
+                rel.number, rel.english
             ));
             for &p in statics {
                 let label = line_label(rel_bits.line(p), p);
@@ -208,11 +208,11 @@ pub fn hexagram_chat(lib: &Library, tr: Translation, number: u8) -> String {
     let t = h.text(tr);
     let mut blocks = vec![
         format!(
-            "I'm looking at I Ching hexagram {}, {} {}, {} ({}).",
+            "I'm looking at I Ching hexagram {}, {} {} ({}; {}).",
             h.number,
-            h.pinyin,
-            h.symbol,
             h.english,
+            h.symbol,
+            h.pinyin,
             image_caption(lib, h)
         ),
         st.passage("Judgment", &t.judgment),

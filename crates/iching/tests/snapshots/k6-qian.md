@@ -4,12 +4,12 @@
 **Lines, bottom to top:** 9, 9, 9, 9, 9, 9
 (6 = old yin, changing · 7 = young yang · 8 = young yin · 9 = old yang, changing)
 
-**Primary hexagram:** 1 Qián ䷀, The Creative (Heaven over Heaven)
+**Primary hexagram:** 1 The Creative ䷀ (Qián; Heaven over Heaven)
 **Changing lines:** 1, 2, 3, 4, 5 and 6
-**Relating hexagram:** 2 Kūn ䷁, The Receptive (Earth over Earth)
-**Traditional emphasis (Zhu Xi):** All six lines change. Read the use of nines, the special text for Qián.
+**Relating hexagram:** 2 The Receptive ䷁ (Kūn; Earth over Earth)
+**Traditional emphasis (Zhu Xi):** All six lines change. Read the use of nines, the special text for The Creative.
 
-## 1 Qián: The Creative
+## 1 The Creative (Qián)
 
 **Judgment:** The Creative effects sublime success,  
 furthered by perseverance.
@@ -75,7 +75,7 @@ Good fortune!
 
 > **Commentary:** When all lines are nines, the whole hexagram comes into motion and transforms into the hexagram K'un, the Receptive, whose character is devotion. The strength of the Creative and the gentleness of the Receptive unite. The strength is indicated by the host of dragons; the gentleness by the fact that their heads are concealed. This means: gentleness in manner of action, combined with strength of decision, brings good fortune.
 
-## 2 Kūn: The Receptive
+## 2 The Receptive (Kūn)
 
 **Judgment:** The Receptive effects sublime success,  
 furthered by the perseverance of a mare.  

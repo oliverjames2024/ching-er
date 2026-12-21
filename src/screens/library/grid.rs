@@ -3,6 +3,7 @@
 
 use crate::actions;
 use crate::components::figure::{FigureRole, figure, lines_from_bits};
+use crate::copy;
 use crate::state::Ui;
 use crate::theme::metrics::{self, e2};
 use crate::theme::{Theme, surface::surface};
@@ -50,27 +51,22 @@ fn tile(th: &Theme, h: &Hexagram, w: f32) -> El {
         .px(metrics::SPACE[4])
         .child(fig)
         .child(
-            text(n.to_string())
-                .font(th.t.meta.features("'tnum' 1"))
-                .color(c.ink_faint)
-                .mt(metrics::SPACE[3]),
-        )
-        .child(
-            text(h.pinyin.clone())
+            text(h.english.clone())
                 .font(th.t.ui_strong)
                 .color(c.ink)
-                .mt(metrics::SPACE[0])
-                .truncate(),
-        )
-        .child(
-            text(h.english.clone())
-                .font(th.t.meta)
-                .color(c.ink_muted)
                 .wrap()
                 .max_lines(2)
                 .align(rune::Align::Center)
                 .w_full()
-                .mt(metrics::SPACE[0]),
+                .min_h(36.0)
+                .mt(metrics::SPACE[3]),
+        )
+        .child(
+            text(copy::number_pinyin(n, &h.pinyin))
+                .font(th.t.meta.features("'tnum' 1"))
+                .color(c.ink_faint)
+                .mt(metrics::SPACE[1])
+                .truncate(),
         );
     // The lift: an e2 shadow that fades in under the face, and the 1.02 scale on the whole tile.
     let mut lift = el()
@@ -84,7 +80,7 @@ fn tile(th: &Theme, h: &Hexagram, w: f32) -> El {
     }
     el().key(format!("library/tile/{n}"))
         .role("button")
-        .label(format!("{n}, {}, {}", h.pinyin, h.english))
+        .label(format!("{n}, {}, {}", h.english, h.pinyin))
         .size(w, metrics::TILE_H)
         .focusable(true)
         .focus_ring_radius(metrics::RADIUS_LG)

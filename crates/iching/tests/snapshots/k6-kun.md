@@ -4,12 +4,12 @@
 **Lines, bottom to top:** 6, 6, 6, 6, 6, 6
 (6 = old yin, changing · 7 = young yang · 8 = young yin · 9 = old yang, changing)
 
-**Primary hexagram:** 2 Kūn ䷁, The Receptive (Earth over Earth)
+**Primary hexagram:** 2 The Receptive ䷁ (Kūn; Earth over Earth)
 **Changing lines:** 1, 2, 3, 4, 5 and 6
-**Relating hexagram:** 1 Qián ䷀, The Creative (Heaven over Heaven)
-**Traditional emphasis (Zhu Xi):** All six lines change. Read the use of sixes, the special text for Kūn.
+**Relating hexagram:** 1 The Creative ䷀ (Qián; Heaven over Heaven)
+**Traditional emphasis (Zhu Xi):** All six lines change. Read the use of sixes, the special text for The Receptive.
 
-## 2 Kūn: The Receptive
+## 2 The Receptive (Kūn)
 
 **Judgment:** The Receptive effects sublime success,  
 furthered by the perseverance of a mare.  
@@ -66,7 +66,7 @@ Lasting perseverance furthers.
 
 > **Commentary:** When all lines are sixes, the hexagram of the Receptive transforms into the hexagram of the Creative. In so doing, it gains the power of duration in holding to what is right. There is no progress, but neither is there regression.
 
-## 1 Qián: The Creative
+## 1 The Creative (Qián)
 
 **Judgment:** The Creative effects sublime success,  
 furthered by perseverance.

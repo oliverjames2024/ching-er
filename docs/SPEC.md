@@ -128,7 +128,7 @@ Under 980 pt of window width, the hexagram stacks below the coins.
 - "Start over": a ghost button, disabled when no lines have been cast. It asks "Start over?
   The lines cast so far will be discarded." with the buttons Cancel / "Start over" (danger).
 
-**Question.** The label is "What is your question?" (serif, DESIGN `title`). Below it is a
+**Question.** The label is "What is your question?" (DESIGN `title`). Below it is a
 multi-line text area (1 to 4 rows, growing) with the placeholder "Hold it in mind as you toss
 (optional)". It stays editable during the cast and is saved with the reading. Return in the
 field doesn't toss; ⌘Return does.
@@ -186,24 +186,25 @@ resumes it. Quitting the app loses it, without a prompt.
 │   ─────  ─────      ⟶     ─────  ─────                              │
 │   ─────  ─────  ×          ─────────────    (line 2 changed)         │
 │   ─────────────            ─────────────    (line 1)                 │
-│   ䷂ 3 · Zhūn               ䷹ 58 · Duì                               │
+│   ䷂ 3                      ䷹ 58                                     │
 │   Difficulty at the        The Joyous                                │
-│   Beginning                                                          │
+│   Beginning                Duì                                       │
+│   Zhūn                                                               │
 │   ☵ Water over ☳ Thunder   ☱ Lake over ☱ Lake                        │
 │                                                                      │
 │   Two changing lines. Read both; the upper one, six in the fourth   │
 │   place, leads.                                               (i)   │
 │                                                                      │
-│ PRIMARY · 3 ZHŪN                                                     │
-│ Judgment   …serif text…                                              │
+│ PRIMARY · 3 DIFFICULTY AT THE BEGINNING                              │
+│ Judgment   …text…                                              │
 │ Image      …                                                         │
 │ CHANGING LINES                                                       │
 │ ┌ Six in the second place ────────────────────────────── changing ┐  │
 │ │ …                                                               │  │
 │ └─────────────────────────────────────────────────────────────────┘  │
 │ ┌ Six in the fourth place        Leads ·  changing ──────────────────┐│
-│ ▸ All six lines of Zhūn                                              │
-│ RELATING · 58 DUÌ                                                    │
+│ ▸ All six lines of Difficulty at the Beginning                       │
+│ RELATING · 58 THE JOYOUS                                             │
 │ Judgment … Image …                                                   │
 │ ▸ All six lines of Duì                                               │
 │ NOTES                                                                │
@@ -217,7 +218,7 @@ The wireframe shows structure only. For the visual treatment, follow DESIGN §5.
 section labels, one grouped card per section with faint dividers between rows, no box per line, no solid borders, and no badges.
 
 **Header**
-- The question in serif `display-italic`, inside curly quotes. If there's no question, the
+- The question in `question` (sans, semibold), inside curly quotes. If there's no question, the
   header shows "Untitled reading" in muted colour.
 - Meta line: the full date and time, then the method ("Three coins" / "Yarrow odds" / "Manual
   entry").
@@ -237,9 +238,9 @@ section labels, one grouped card per section with faint dividers between rows, n
 - Each figure is 168 pt wide (DESIGN §Hexagram figure). Changing lines are marked on the
   primary; in the relating figure, the lines that changed show the accent tint.
 - Under each figure:
-  - "{symbol} {number} · {pinyin}" (the hexagram's Unicode symbol, for example ䷂, in DESIGN
-    `symbol` style)
-  - the English name in `title`
+  - "{symbol} {number}" (the hexagram's Unicode symbol, for example ䷂, in DESIGN `symbol`
+    style)
+  - the English name in `title`, then the pinyin small and faint under it (`meta`, `ink_faint`)
   - the trigram caption "☵ Water over ☳ Thunder" (upper first)
 - Clicking a figure opens `Hexagram(n)`.
 
@@ -250,19 +251,19 @@ named by the guidance is marked "Leads" in the sections below (DESIGN §5.4).
 
 **Sections** (section labels use `label-caps`)
 1. **PRIMARY · {n} {PINYIN}.** "Judgment" and "Image" blocks: a label column 96 pt wide on the
-   left, serif body on the right. Under 640 pt of width the label goes above the text.
+   left, body text on the right. Under 640 pt of width the label goes above the text.
 2. **CHANGING LINES** (only if there are any). One card per changing line, bottom to top.
    - Card title: the line label (DOMAIN §6), for example "Six in the second place". A small
      "changing" tag sits on the right.
    - Body: the line text from the primary hexagram.
    - With six changing lines on hexagram 1 or 2, an extra card follows, titled "All lines
      changing: the use of nines" (or "of sixes"), containing the `use_of` text.
-3. **"All six lines of {pinyin}":** a collapsed `Accordion` listing all six lines (top line
+3. **"All six lines of {English name}":** a collapsed `Accordion` listing all six lines (top line
    first, as in the book, each with its label). The changing ones carry the accent border.
 4. **RELATING · {n} {PINYIN}** (only if there are changing lines): Judgment and Image, then an
-   "All six lines of {pinyin}" accordion. When the guidance points into the relating hexagram
+   "All six lines of {English name}" accordion. When the guidance points into the relating hexagram
    (4 or 5 changing lines), the named unchanging lines also appear as cards directly under the
-   relating Image, with the title "{label} (unchanging, in {pinyin})".
+   relating Image, with the title "{label} (unchanging, in {English name})".
 5. **NOTES:** a text area with the placeholder "Your reflections". It autosaves 600 ms after
    the last keystroke (latest-wins), and a faint "Saved" flashes in the meta line.
 
@@ -277,8 +278,8 @@ from a cast, the primary figure flies in instead (M-matched).
   and Legge's name).
 - **King Wen order:** a responsive grid of 64 tiles, 132×148 pt each with a 12 pt gap, columns
   filling the width.
-  - Each tile shows a mini figure (56 pt wide), "{n}", pinyin, and the
-    English name (2 lines max).
+  - Each tile shows a mini figure (56 pt wide), the English name (2 lines max, semibold), and
+    a faint "{n} · {pinyin}" line under it.
   - Hovering lifts the tile (M-hover-lift). Clicking opens `Hexagram(n)`.
   - Arrow keys move focus between tiles (focus group). Return opens the focused tile.
 - **By trigrams:** an 8×8 matrix with column headers for the lower trigram and row headers for
@@ -290,12 +291,12 @@ from a cast, the primary figure flies in instead (M-matched).
 
 **Hexagram detail (`Hexagram(n)`)**
 - Back button, then the large figure (200 pt wide), and the names block (number, the hexagram
-  symbol at 44 pt, pinyin, English name, "Legge: {legge_name}"), and the trigram caption.
+  symbol at 44 pt, the English name large, then a muted "{pinyin} · Legge: {legge_name}"), and the trigram caption.
 - Actions: "Copy for chat" (copies this hexagram's full text in the chat format's hexagram
-  section, DOMAIN §7.1, under the heading "I Ching hexagram {n}: {pinyin} ({english})").
+  section, DOMAIN §7.1, under the heading "I'm looking at I Ching hexagram {n}, {english} {symbol} ({pinyin}; …)").
 - Sections: Judgment, Image, then **all six lines from the top line down** (cards, each
   labelled), and for 1 and 2 the use-of card.
-- Footer navigation: "‹ {n-1} {pinyin}" and "{n+1} {pinyin} ›" ghost buttons; ← and → keys
+- Footer navigation: "‹ {n-1} {English name}" and "{n+1} {English name} ›" ghost buttons; ← and → keys
   move to the neighbouring hexagram (wrapping 64 to 1).
 
 ## 6. Dialogs, toasts and confirmations
@@ -323,7 +324,7 @@ A 460 pt wide modal with these rows:
 | Animation | Segmented: Relaxed / Normal / Brisk (speed ×0.75 / 1 / 1.5) | Normal |
 | Show traditional emphasis | Switch, with the description "Highlight the text Zhu Xi’s rules give the most weight." | On |
 | Translation | Select: Wilhelm (modern English) / Legge (1882). A missing key in an older settings file means Wilhelm | Wilhelm |
-| Reading text size | Segmented: Small / Medium / Large (serif body 15 / 16 / 18 pt) | Medium |
+| Reading text size | Segmented: Small / Medium / Large (body 15 / 16 / 18 pt) | Medium |
 
 The footer holds "About Ching-er" (a link that opens the About sheet) and a "Done" button (the
 default button).
@@ -366,7 +367,7 @@ shown in its tooltip (`.shortcut(..)` on kit buttons).
 
 - Every control has a role and label. Icon-only buttons need `.label(..)`.
 - **Coins:** role "image", label "Coin 1: plain side, 3".
-- **Hexagram figure:** label "Hexagram 3, Zhūn, Difficulty at the Beginning. Lines from the
+- **Hexagram figure:** label "Hexagram 3, Difficulty at the Beginning, Zhūn. Lines from the
   bottom: nine, changing; six; six; six; nine; six." The relating figure is labelled the same
   way, without "changing".
 - After each toss, announce the result chip text (`Tx::announce`).
@@ -385,8 +386,7 @@ same everywhere: one window, the integrated header, the same copy. What differs:
   desktop's layout asks for. The pane header's actions stop short of them.
 - **Shortcuts** use Ctrl where macOS uses ⌘ and Alt where it uses ⌥, in menus and in the hints
   beside buttons ("Ctrl+Shift+C").
-- **Serif.** The reading serif is Iowan Old Style or Charter on macOS, Georgia on Windows, and the
-  bundled Source Serif 4 where none of those exists (typically Linux).
+- **Type** is Inter (Rune's embedded sans) on every system; there is no serif.
 - **Data** lives in the folders each OS expects for `app.ching-er` (ARCHITECTURE §5).
 - Wording never names an operating system: "your operating system's random number generator",
   "stored on this computer".

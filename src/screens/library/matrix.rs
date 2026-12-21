@@ -108,7 +108,7 @@ fn cell(ui: &Ui, th: &Theme, n: u8, query: &str, w: f32) -> El {
     surface(el().w(w).h(CELL_H), th)
         .key(format!("library/cell/{n}"))
         .role("button")
-        .label(format!("{n}, {}, {}", h.pinyin, h.english))
+        .label(format!("{n}, {}, {}", h.english, h.pinyin))
         .radius(metrics::RADIUS_MD)
         .focusable(true)
         .focus_ring_radius(metrics::RADIUS_MD)

@@ -28,7 +28,7 @@ fn k0() {
     assert_eq!(g, Guidance::PrimaryJudgment);
     assert_eq!(
         t,
-        "No changing lines. The Judgment of Zhūn speaks for the whole situation."
+        "No changing lines. The Judgment of Difficulty at the Beginning speaks for the whole situation."
     );
 }
 
@@ -59,17 +59,19 @@ fn k3() {
     let r = reading([9, 6, 8, 6, 7, 8]);
     let g = r.guidance(lib);
     assert_eq!(g, Guidance::BothJudgments);
-    let rel = lib.by_bits(r.relating().unwrap()).pinyin.clone();
+    let rel = lib.by_bits(r.relating().unwrap()).english.clone();
     let text = g.copy(lib, r.primary(), r.relating());
     assert_eq!(
         text,
         format!(
             "Three changing lines. Read the Judgments of both hexagrams; {} describes the present \
              and {rel} where it is heading. Traditions differ for this case.",
-            lib.by_bits(r.primary()).pinyin
+            lib.by_bits(r.primary()).english
         )
     );
-    assert!(text.starts_with("Three changing lines. Read the Judgments of both hexagrams; Zhūn"));
+    assert!(text.starts_with(
+        "Three changing lines. Read the Judgments of both hexagrams; Difficulty at the Beginning"
+    ));
 }
 
 #[test]
@@ -78,7 +80,7 @@ fn k4_lower_static_leads_in_relating() {
     let r = reading([9, 8, 8, 6, 9, 6]); // lines 2 and 3 static
     let g = r.guidance(lib);
     assert_eq!(g, Guidance::RelatingStaticLines { lower: 2, upper: 3 });
-    let rel = &lib.by_bits(r.relating().unwrap()).pinyin;
+    let rel = &lib.by_bits(r.relating().unwrap()).english;
     assert_eq!(
         g.copy(lib, r.primary(), r.relating()),
         format!(
@@ -94,7 +96,7 @@ fn k5() {
     let r = reading([9, 9, 7, 9, 9, 9]); // line 3 static yang
     let g = r.guidance(lib);
     assert_eq!(g, Guidance::RelatingStaticLine { line: 3 });
-    let rel = &lib.by_bits(r.relating().unwrap()).pinyin;
+    let rel = &lib.by_bits(r.relating().unwrap()).english;
     assert_eq!(
         g.copy(lib, r.primary(), r.relating()),
         format!(
@@ -110,7 +112,7 @@ fn k6_hex_one() {
     assert_eq!(g, Guidance::UseOf { hexagram: 1 });
     assert_eq!(
         t,
-        "All six lines change. Read the use of nines, the special text for Qián."
+        "All six lines change. Read the use of nines, the special text for The Creative."
     );
 }
 
@@ -120,7 +122,7 @@ fn k6_hex_two() {
     assert_eq!(g, Guidance::UseOf { hexagram: 2 });
     assert_eq!(
         t,
-        "All six lines change. Read the use of sixes, the special text for Kūn."
+        "All six lines change. Read the use of sixes, the special text for The Receptive."
     );
 }
 
@@ -135,6 +137,6 @@ fn k6_other() {
     assert_eq!(g, Guidance::RelatingJudgment);
     assert_eq!(
         g.copy(lib, r.primary(), r.relating()),
-        "All six lines change. The Judgment of Pǐ carries the reading."
+        "All six lines change. The Judgment of Standstill carries the reading."
     );
 }

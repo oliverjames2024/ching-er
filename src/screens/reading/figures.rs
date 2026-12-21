@@ -104,13 +104,14 @@ fn column(ctx: &Ctx, hex: &Hexagram, fig: El) -> El {
                 .mt(metrics::SPACE[6])
                 .child(hexagram_glyph(hex.bits, 18.0, th.c.ink))
                 .child(
-                    text(copy::number_pinyin(hex.number, &hex.pinyin))
+                    text(hex.number.to_string())
                         .font(th.t.ui_strong)
                         .color(th.c.ink_muted),
                 ),
         )
         .child(el().h(metrics::SPACE[2]))
         .child(centred(hex.english.clone(), th.t.title, th.c.ink))
+        .child(centred(hex.pinyin.clone(), th.t.meta, th.c.ink_faint))
         .child(el().h(metrics::SPACE[2]))
         .child(trigram_caption(th, lib, hex, th.t.meta, TRIGRAM_W))
 }

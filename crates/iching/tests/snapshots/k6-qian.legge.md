@@ -4,12 +4,12 @@
 **Lines, bottom to top:** 9, 9, 9, 9, 9, 9
 (6 = old yin, changing · 7 = young yang · 8 = young yin · 9 = old yang, changing)
 
-**Primary hexagram:** 1 Qián ䷀, The Creative (Heaven over Heaven)
+**Primary hexagram:** 1 The Creative ䷀ (Qián; Heaven over Heaven)
 **Changing lines:** 1, 2, 3, 4, 5 and 6
-**Relating hexagram:** 2 Kūn ䷁, The Receptive (Earth over Earth)
-**Traditional emphasis (Zhu Xi):** All six lines change. Read the use of nines, the special text for Qián.
+**Relating hexagram:** 2 The Receptive ䷁ (Kūn; Earth over Earth)
+**Traditional emphasis (Zhu Xi):** All six lines change. Read the use of nines, the special text for The Creative.
 
-## 1 Qián: The Creative
+## 1 The Creative (Qián)
 
 **Judgment:** Khien (represents) what is great and originating, penetrating, advantageous, correct and firm.
 
@@ -33,7 +33,7 @@
 
 (The lines of this hexagram are all strong and undivided, as appears from) the use of the number NINE. If the host of dragons (thus) appearing were to divest themselves of their heads, there would be good fortune.
 
-## 2 Kūn: The Receptive
+## 2 The Receptive (Kūn)
 
 **Judgment:** Khwăn (represents) what is great and originating, penetrating, advantageous, correct and having the firmness of a mare. When the superior man (here intended) has to make any movement, if he take the initiative, he will go astray; if he follow, he will find his (proper) lord. The advantageousness will be seen in his getting friends in the south-west, and losing friends in the north-east. If he rest in correctness and firmness, there will be good fortune.
 
