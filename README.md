@@ -22,7 +22,7 @@
 
 | Light | Dark |
 |---|---|
-| ![Reading, light](docs/screens/m9-reading-commentary-light.png) | ![Reading, dark](docs/screens/m9-reading-four-dark.png) |
+| ![Reading, light](docs/screens/m10-reading-commentary-light.png) | ![Reading, dark](docs/screens/m10-reading-four-dark.png) |
 
 ## What it does
 
@@ -184,8 +184,8 @@ Delete the folder to start fresh. The app never connects to the internet.
 
 | | |
 |---|---|
-| ![Casting](docs/screens/m7-cast-three-light.png) | ![Library](docs/screens/m7-library-light.png) |
-| ![Hexagram page](docs/screens/m9-hexagram-commentary-dark.png) | ![Settings](docs/screens/m9-settings-light.png) |
+| ![Casting](docs/screens/m10-question-cast-light.png) | ![Library](docs/screens/m10-library-light.png) |
+| ![Hexagram page](docs/screens/m10-hexagram-3-dark.png) | ![Settings](docs/screens/m9-settings-light.png) |
 
 ## Build from source
 
