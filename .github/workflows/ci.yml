@@ -73,16 +73,8 @@ jobs:
             done
           done
 
-      - name: Element tree of the library scene (to debug a Windows-only blank sidebar and grid)
-        shell: bash
-        run: |
-          cargo run --quiet -- --snap scenes/tree-probe.png --tree "scenes/${{ matrix.slug }}-library-tree.json" \
-            --scene library --theme light --settle --scale 2
-
       - uses: actions/upload-artifact@v4
         with:
           name: scenes-${{ matrix.slug }}
-          path: |
-            scenes/*.png
-            scenes/*.json
+          path: scenes/*.png
           if-no-files-found: error

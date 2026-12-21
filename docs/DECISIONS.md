@@ -322,3 +322,9 @@ Choices made where the spec was silent or inconsistent.
 - **Release workflow on a branch.** `workflow_dispatch` only registers once the file is on the
   default branch, so the bundles were tested by a temporary push trigger for this branch, since
   removed. After merge, "Run workflow" works.
+- **Windows headless renders omit the sidebar history and the library grid.** Seen in CI on the
+  Windows runner (software D3D12 adapter) only: the element tree for the `library` scene is
+  identical to Linux's (same 14 history rows, 128 tiles, same rects, opacity 1.0), but the PNG
+  paints none of them while everything else, including the reading page, is drawn. State and
+  layout are therefore the same; what is lost is paint, in Rune's headless path on that adapter.
+  Not diagnosed further. The Linux and macOS renders are the reference for those two views.
