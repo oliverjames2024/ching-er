@@ -7,6 +7,7 @@ mod components;
 mod copy;
 mod keys;
 mod menus;
+mod paper;
 mod scenes;
 mod screens;
 mod state;

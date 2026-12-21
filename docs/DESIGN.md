@@ -238,7 +238,7 @@ even-odd path, so the page shows through. No gradient, rim, shadow or bronze.
 
   There are no tinted backgrounds, badges or side bars. Everything uses typography and the glyph.
 - **Guidance:** no box. It is a single block directly under the figures, centred, max 560 pt
-  wide. A `meta` label "Traditional emphasis" in `ink_muted` sits above the guidance sentence in
+  wide. A `meta` label "What to read" in `ink_muted` sits above the guidance sentence in
   italic 15/24 `ink`, with a small kit `IconButton` (info) and the tooltip text from SPEC
   §4 beside the label.
 - **Result line (cast):** plain centred `meta` text under the coins in `ink_muted`: "3 + 2 + 2 = 7
@@ -253,6 +253,33 @@ even-odd path, so the page shows through. No gradient, rim, shadow or bronze.
 - **Buttons:** kit `Button` throughout, unstyled beyond the kit. The one primary action per
   screen uses `ButtonVariant::Contrast` (near-black in light, near-white in dark). Others use
   `Neutral` or `Ghost`. Destructive confirmations use `Danger`.
+
+### 5.5 PDF export (`crates/ching-pdf`)
+
+The PDF is the reading screen as a printed page: white paper, the light-theme tokens only (`ink`,
+`ink_muted`, `ink_faint`, `accent`, `accent_changed` blended over white, `selection` for hairlines;
+a test compares them with `theme/palette.rs`). Sans only, Inter Regular / Italic / SemiBold.
+No boxes, borders or badges.
+
+| Element | Face / size / leading | Colour |
+|---|---|---|
+| Kicker ("I Ching reading") | Semibold 9 / 13 | `ink_muted` |
+| Question | Semibold 25 / 31, balanced lines | `ink` |
+| Long-question body | Regular 11 / 17.5 | `ink` |
+| Meta line | Regular 9.5 / 14 | `ink_muted` |
+| Hexagram name | Semibold 17 / 22 | `ink` |
+| Number, pinyin, trigram line | 9 to 9.5 | `ink_muted` |
+| What to read | Italic 12.5 / 19.5, centred, 350 pt | `ink` (label `ink_muted` 8.5) |
+| Section heading | Semibold 9.5 / 14 over a 0.6 pt hairline | `ink_muted` |
+| Passage label | Semibold 9.5 | `ink` ("changing" `accent`, "Leads" `ink` semibold 8.5) |
+| Verse | Regular 10.5 / 16.5 | `ink` |
+| Commentary | Regular 9 / 14, label 8 | `ink_muted`, label `ink_faint` |
+| Footer | Regular 7.5 | `ink_faint` |
+
+Grid: 64 pt side margins, a 120 pt label column, a 24 pt gutter, the text column filling the rest.
+Figures: 168 pt wide, centres 296 pt apart, an accent arrow between. Proportions are the app's:
+line height 9%, gap 7.5%, split of a broken line 16%, marker 1.6 line heights at 10/168 of the
+width, stroke 2/168. Hairlines between passages use `selection`.
 
 ## 6. Motion (`theme/motion.rs`)
 

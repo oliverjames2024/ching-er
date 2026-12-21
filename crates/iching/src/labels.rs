@@ -3,6 +3,9 @@
 use crate::cast::CastMethod;
 use crate::data::{Hexagram, Library};
 
+mod headings;
+pub use headings::*;
+
 const PLACES: [&str; 6] = [
     "at the beginning",
     "in the second place",
@@ -147,6 +150,16 @@ impl Civil {
     /// "Mar 4".
     pub fn short_date(&self) -> String {
         format!("{} {}", &MONTHS[self.month as usize - 1][..3], self.day)
+    }
+
+    /// "March 4, 2027".
+    pub fn medium_date(&self) -> String {
+        format!(
+            "{} {}, {}",
+            MONTHS[self.month as usize - 1],
+            self.day,
+            self.year
+        )
     }
 
     /// "Tuesday, March 4, 2027".

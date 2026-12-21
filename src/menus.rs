@@ -121,11 +121,19 @@ pub fn items(c: MenuCtx) -> Vec<MenuItem<Ui>> {
             r,
         ),
         item(
-            "Export Reading\u{2026}",
-            "export",
+            "Export as PDF\u{2026}",
+            "export-pdf",
             "mod+e",
             reading,
-            actions::export_reading,
+            actions::export_pdf,
+            r,
+        ),
+        item(
+            "Export as Markdown\u{2026}",
+            "export-markdown",
+            "mod+shift+e",
+            reading,
+            actions::export_markdown,
             r,
         ),
         item(

@@ -162,19 +162,14 @@ pub fn copy_question_of(ui: &mut Ui, tx: &mut Tx, id: &ReadingId) {
     show_toast(ui, tx, ToastKind::Info, copy::TOAST_QUESTION_COPIED);
 }
 
-/// "Export…": a native save dialog, then the Markdown file written off the UI thread.
-pub fn export_reading(ui: &mut Ui, tx: &mut Tx) {
+/// "Export as Markdown…": a native save dialog, then the Markdown file written off the UI thread.
+pub fn export_markdown(ui: &mut Ui, tx: &mut Tx) {
     commit_notes(ui);
     let Some(r) = current(ui) else { return };
     let off = offset(ui, r);
     let markdown = export::markdown(r, ui.lib, ui.settings.translation, off);
     let name = copy::export_file_name(&labels::Civil::from_ms(r.created_at_ms, off));
-    let options = FileDialogOptions {
-        title: copy::EXPORT_TITLE.into(),
-        file_name: Some(name),
-        ..FileDialogOptions::new()
-    }
-    .filter("Markdown", &["md"]);
+    let options = save_options(name).filter("Markdown", &["md"]);
     tx.save_file(
         options,
         move |ui: &mut Ui, result, tx: &mut Tx| match result {
@@ -186,11 +181,53 @@ pub fn export_reading(ui: &mut Ui, tx: &mut Tx) {
     );
 }
 
+/// "Export as PDF…": a native save dialog, then the PDF laid out and written off the UI thread.
+pub fn export_pdf(ui: &mut Ui, tx: &mut Tx) {
+    commit_notes(ui);
+    let Some(r) = current(ui) else { return };
+    let off = offset(ui, r);
+    let reading = r.clone();
+    let name = copy::export_pdf_name(&labels::Civil::from_ms(r.created_at_ms, off));
+    let options = save_options(name).filter("PDF", &["pdf"]);
+    tx.save_file(
+        options,
+        move |ui: &mut Ui, result, tx: &mut Tx| match result {
+            Ok(Some(path)) => write_pdf(ui, path, reading, off),
+            Ok(None) => {}
+            Err(_) => show_toast(ui, tx, ToastKind::Danger, copy::TOAST_EXPORT_FAILED),
+        },
+    );
+}
+
+fn save_options(name: String) -> FileDialogOptions {
+    FileDialogOptions {
+        title: copy::EXPORT_TITLE.into(),
+        file_name: Some(name),
+        ..FileDialogOptions::new()
+    }
+}
+
 /// Writes the export on a task thread and reports with a toast.
 pub fn write_export(ui: &Ui, path: std::path::PathBuf, markdown: String) {
+    spawn_write(ui, move || {
+        history_io::write_atomic(&path, &markdown).is_ok()
+    });
+}
+
+/// Typesets the reading and writes the PDF on a task thread; the paper follows the locale.
+pub fn write_pdf(ui: &Ui, path: std::path::PathBuf, reading: Reading, offset: i32) {
+    let (lib, tr) = (ui.lib, ui.settings.translation);
+    spawn_write(ui, move || {
+        let paper = crate::paper::detect();
+        ching_pdf::reading_pdf(&reading, lib, tr, offset, paper)
+            .is_ok_and(|pdf| history_io::write_atomic(&path, pdf).is_ok())
+    });
+}
+
+fn spawn_write(ui: &Ui, job: impl FnOnce() -> bool + Send + 'static) {
     let handle = ui.handle.clone();
     let _ = rune::task::spawn("export reading", move || {
-        let ok = history_io::write_atomic(&path, &markdown).is_ok();
+        let ok = job();
         if let Some(h) = handle {
             h.update_if(move |ui, tx| {
                 let (kind, text) = if ok {

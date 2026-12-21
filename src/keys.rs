@@ -14,8 +14,12 @@ pub fn copy_for_chat() -> String {
     label("mod+shift+c")
 }
 
-pub fn export() -> String {
+pub fn export_pdf() -> String {
     label("mod+e")
+}
+
+pub fn export_markdown() -> String {
+    label("mod+shift+e")
 }
 
 pub fn copy_question() -> String {

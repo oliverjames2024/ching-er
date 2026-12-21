@@ -7,7 +7,7 @@
 **Primary hexagram:** 1 The Creative ䷀ (Qián; Heaven over Heaven)
 **Changing lines:** 1, 2, 3, 4, 5 and 6
 **Relating hexagram:** 2 The Receptive ䷁ (Kūn; Earth over Earth)
-**Traditional emphasis (Zhu Xi):** All six lines change. Read the use of nines, the special text for The Creative.
+**What to read:** Every line changes. Read the use of nines.
 
 ## 1 The Creative (Qián)
 

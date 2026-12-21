@@ -270,3 +270,19 @@ fn export_writes_markdown_off_thread() {
     wait_for(&mut rt, "the export", |_| path.exists());
     assert_eq!(std::fs::read_to_string(&path).unwrap(), md);
 }
+
+#[test]
+fn export_button_opens_a_menu_and_the_pdf_is_written_off_thread() {
+    let mut rt = runtime();
+    open_scene(&mut rt, scene::two);
+    tap(&mut rt, "reading/export");
+    advance(&mut rt, 0.3);
+    assert!(rt.presented("export-pdf").is_some(), "PDF item");
+    assert!(rt.presented("export-markdown").is_some(), "Markdown item");
+    let dir = temp_dir("export-pdf");
+    let path = dir.join("Reading.pdf");
+    let (p, r) = (path.clone(), rt.state.history.readings[0].clone());
+    rt.update(move |ui, _| crate::actions::write_pdf(ui, p, r, 0));
+    wait_for(&mut rt, "the PDF", |_| path.exists());
+    assert!(std::fs::read(&path).unwrap().starts_with(b"%PDF-"));
+}

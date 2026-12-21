@@ -26,20 +26,14 @@ fn copy_of(values: [u8; 6]) -> (Guidance, String) {
 fn k0() {
     let (g, t) = copy_of([7, 8, 8, 8, 7, 8]);
     assert_eq!(g, Guidance::PrimaryJudgment);
-    assert_eq!(
-        t,
-        "No changing lines. The Judgment of Difficulty at the Beginning speaks for the whole situation."
-    );
+    assert_eq!(t, "Read the Judgment. No lines are changing.");
 }
 
 #[test]
 fn k1() {
     let (g, t) = copy_of([7, 8, 8, 6, 7, 8]);
     assert_eq!(g, Guidance::OneLine { line: 4 });
-    assert_eq!(
-        t,
-        "One changing line. Its text, six in the fourth place, carries the reading."
-    );
+    assert_eq!(t, "Read six in the fourth place, the only changing line.");
 }
 
 #[test]
@@ -48,7 +42,7 @@ fn k2_upper_leads() {
     assert_eq!(g, Guidance::TwoLines { lower: 2, upper: 4 });
     assert_eq!(
         t,
-        "Two changing lines. Read both; the upper one, six in the fourth place, leads."
+        "Read both changing lines. Six in the fourth place, the upper one, leads."
     );
 }
 
@@ -64,14 +58,11 @@ fn k3() {
     assert_eq!(
         text,
         format!(
-            "Three changing lines. Read the Judgments of both hexagrams; {} describes the present \
-             and {rel} where it is heading. Traditions differ for this case.",
+            "Read both Judgments: {} for now, {rel} for where it is going.",
             lib.by_bits(r.primary()).english
         )
     );
-    assert!(text.starts_with(
-        "Three changing lines. Read the Judgments of both hexagrams; Difficulty at the Beginning"
-    ));
+    assert!(text.starts_with("Read both Judgments: Difficulty at the Beginning for now"));
 }
 
 #[test]
@@ -84,8 +75,8 @@ fn k4_lower_static_leads_in_relating() {
     assert_eq!(
         g.copy(lib, r.primary(), r.relating()),
         format!(
-            "Four changing lines. Look to the two lines that did not change, read in {rel}; the \
-             lower one, six in the second place, leads."
+            "Read the two lines that don\u{2019}t change, in {rel}. Six in the second place, the lower \
+             one, leads."
         )
     );
 }
@@ -99,10 +90,7 @@ fn k5() {
     let rel = &lib.by_bits(r.relating().unwrap()).english;
     assert_eq!(
         g.copy(lib, r.primary(), r.relating()),
-        format!(
-            "Five changing lines. Look to the one line that did not change, read in {rel}: nine \
-             in the third place."
-        )
+        format!("Read the one line that doesn\u{2019}t change, in {rel}: nine in the third place.")
     );
 }
 
@@ -110,20 +98,14 @@ fn k5() {
 fn k6_hex_one() {
     let (g, t) = copy_of([9; 6]);
     assert_eq!(g, Guidance::UseOf { hexagram: 1 });
-    assert_eq!(
-        t,
-        "All six lines change. Read the use of nines, the special text for The Creative."
-    );
+    assert_eq!(t, "Every line changes. Read the use of nines.");
 }
 
 #[test]
 fn k6_hex_two() {
     let (g, t) = copy_of([6; 6]);
     assert_eq!(g, Guidance::UseOf { hexagram: 2 });
-    assert_eq!(
-        t,
-        "All six lines change. Read the use of sixes, the special text for The Receptive."
-    );
+    assert_eq!(t, "Every line changes. Read the use of sixes.");
 }
 
 #[test]
@@ -137,6 +119,6 @@ fn k6_other() {
     assert_eq!(g, Guidance::RelatingJudgment);
     assert_eq!(
         g.copy(lib, r.primary(), r.relating()),
-        "All six lines change. The Judgment of Standstill carries the reading."
+        "Every line changes. Read the Judgment of Standstill."
     );
 }

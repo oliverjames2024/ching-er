@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/iching"]
+members = ["crates/iching", "crates/ching-pdf"]
 
 [package]
 name = "ching-er"
@@ -10,6 +10,7 @@ license = "MIT"
 
 [dependencies]
 iching = { path = "crates/iching" }
+ching-pdf = { path = "crates/ching-pdf" }
 rune = { git = "https://github.com/anomalyco/rune", rev = "ec0f3e3860c2173ff3ccba5252c31725f17052fa", features = ["native-file-dialog"] }
 rune-kit = { git = "https://github.com/anomalyco/rune", rev = "ec0f3e3860c2173ff3ccba5252c31725f17052fa", default-features = false, features = ["menu"] }
 serde = { version = "1", features = ["derive"] }
@@ -23,6 +24,23 @@ winresource = "0.1"
 debug = "line-tables-only"
 [profile.dev.package."*"]
 debug = false
+# Typesetting a PDF shapes thousands of words; unoptimised it takes half a minute.
+[profile.dev.package.ching-pdf]
+opt-level = 3
+[profile.dev.package.krilla]
+opt-level = 3
+[profile.dev.package.rustybuzz]
+opt-level = 3
+[profile.dev.package.ttf-parser]
+opt-level = 3
+[profile.dev.package.skrifa]
+opt-level = 3
+[profile.dev.package.read-fonts]
+opt-level = 3
+[profile.dev.package.subsetter]
+opt-level = 3
+[profile.dev.package.miniz_oxide]
+opt-level = 3
 [profile.release]
 strip = true
 lto = "thin"

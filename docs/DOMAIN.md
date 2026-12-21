@@ -134,15 +134,15 @@ pub enum Guidance {
 
 | k | Copy for the callout (use exactly this; `{…}` filled from labels §6) |
 |---|---|
-| 0 | "No changing lines. The Judgment of {English name} speaks for the whole situation." |
-| 1 | "One changing line. Its text, {label}, carries the reading." |
-| 2 | "Two changing lines. Read both; the upper one, {label of upper}, leads." |
-| 3 | "Three changing lines. Read the Judgments of both hexagrams; {primary English name} describes the present and {relating English name} where it is heading. Traditions differ for this case." |
-| 4 | "Four changing lines. Look to the two lines that did not change, read in {relating English name}; the lower one, {label}, leads." |
-| 5 | "Five changing lines. Look to the one line that did not change, read in {relating English name}: {label}." |
-| 6, hex 1 | "All six lines change. Read the use of nines, the special text for The Creative." |
-| 6, hex 2 | "All six lines change. Read the use of sixes, the special text for The Receptive." |
-| 6, other | "All six lines change. The Judgment of {relating English name} carries the reading." |
+| 0 | "Read the Judgment. No lines are changing." |
+| 1 | "Read {label}, the only changing line." (lowercase label) |
+| 2 | "Read both changing lines. {Label of upper}, the upper one, leads." |
+| 3 | "Read both Judgments: {primary English name} for now, {relating English name} for where it is going." |
+| 4 | "Read the two lines that don’t change, in {relating English name}. {Label of lower}, the lower one, leads." |
+| 5 | "Read the one line that doesn’t change, in {relating English name}: {label}." |
+| 6, hex 1 | "Every line changes. Read the use of nines." |
+| 6, hex 2 | "Every line changes. Read the use of sixes." |
+| 6, other | "Every line changes. Read the Judgment of {relating English name}." |
 
 For k = 4 and 5, the "unchanging" lines are the positions that were *not* changing. Their text
 and label come from the **relating** hexagram. Because those lines didn't change, their nature is
@@ -193,7 +193,7 @@ I consulted the I Ching and would like to talk the reading over with you.
 **Primary hexagram:** 3 Difficulty at the Beginning ䷂ (Zhūn; Water over Thunder)
 **Changing line:** 4
 **Relating hexagram:** 17 Following ䷐ (Suí; Lake over Thunder)
-**Traditional emphasis (Zhu Xi):** One changing line. Its text, six in the fourth place, carries the reading.
+**What to read:** Read six in the fourth place, the only changing line.
 
 ## 3 Difficulty at the Beginning (Zhūn)
 
@@ -265,6 +265,40 @@ of the file. With Legge there is no commentary.
 translation (`Hexagram::text(t)`); the commentary (`Hexagram::commentary`) exists for Wilhelm
 only (`Translation::has_commentary`). Library search matches names, pinyin, Legge's name and
 the Judgment, Image and line texts of both translations.
+
+### 7.4 PDF layout ("Export as PDF…")
+
+Built by `crates/ching-pdf`; the content is the Markdown file's (7.2), typeset. The PDF is a
+page set, not a screenshot: real text (Inter, subset into the file, selectable and searchable)
+and vector shapes. Paper is A4, or US Letter when the system locale's region is US, CA, MX, CL,
+CO, VE, PH, GT, CR or PR. Margins 64 pt; every page has a footer "Ching-er · March 4, 2027" on
+the left and "n / N" on the right.
+
+Order, top to bottom:
+1. A small label "I Ching reading", the question in curly quotes in large semibold (or
+   "Untitled reading" muted), and the meta line (date, time, method, as on the reading screen).
+   A long question (7.1 rules: a line break or over 80 characters) has no title: the label
+   reads "Your question" and the paragraphs follow as body text.
+2. The hexagrams, drawn with the app's figure proportions (DESIGN §5.2/§5.3), 168 pt wide each:
+   the primary with changing lines in accent and a ○ / ✕ beside them, an arrow, and the relating
+   figure with its changed lines in the soft accent. With no changing lines only the primary,
+   centred. Under each: number, English name, pinyin, and "Water over Thunder" with drawn
+   trigrams.
+3. "What to read" and the guidance sentence in italic, centred.
+4. Sections, each a muted heading over a hairline, with passages in a two-column grid (label
+   column, text column): "Primary · n Name" (Judgment, Image); "Changing line(s)" (each line
+   with a small drawn line glyph, a "changing" tag, "Leads" when the guidance names it, and the
+   use-of text for six changes on hexagram 1 or 2); "Relating · n Name" (Judgment, Image) and,
+   for four or five changing lines, "Unchanging lines (read in n Name)"; then "Notes".
+   Verse keeps its line breaks. Wilhelm's commentary follows Judgments, lines and use-of text in
+   smaller, softer type under a faint "Commentary" label (not the Image's, as in 7.2). Legge has
+   none.
+5. The source credit (`Translation::plain_credit`) closes the document.
+
+Pagination keeps a heading with the first two lines under it, never leaves a single line of a
+paragraph alone, never splits a passage of six lines or fewer, and starts no heading at the
+bottom of a page. Straight quotes in the text are set as curly quotes and `--` as an em dash.
+Characters Inter lacks (for example Chinese in a question) print as `?`.
 
 ## 8. Search normalisation
 

@@ -232,8 +232,11 @@ section labels, one grouped card per section with faint dividers between rows, n
   - **"Copy"** (⇧⌘C; the menu item is "Copy Reading", since plain Copy is Edit → Copy; accessible name "Copy reading") is the screen's one primary button. It copies the chat format
     (DOMAIN §7.1, the question plus the whole reading) to the clipboard via `Tx::copy`, and
     shows the toast "Copied. Paste it into a chat to talk it over."
-  - "Export…" (⌘E) is a ghost button. It opens a native save dialog with the default name
-    `Reading 2027-03-04 0941.md` and writes the Markdown export (DOMAIN §7.2).
+  - "Export…" is a ghost button. It does not save directly: it opens a small menu anchored to
+    the button with "Export as PDF…" (⌘E) and "Export as Markdown…" (⇧⌘E). Each opens a native
+    save dialog with the default name `Reading 2027-03-04 0941.pdf` / `.md`, filtered to that
+    type, and writes the file off the UI thread. The PDF is the booklet page of DOMAIN §7.4;
+    the Markdown is DOMAIN §7.2. Both toast "Exported" or "Couldn’t export the reading.".
   - An overflow menu holds "Copy question" (⌥⌘C; copies the question text alone and is disabled
     when there's no question), "Cast again" (goes to a fresh `Cast`), and "Delete reading…"
     (danger, last).
@@ -358,7 +361,8 @@ Use `App::standard_menus()` plus a **Reading** menu with these items:
 | Toss All | ⇧⌘T | Ctrl+Shift+T |
 | Copy Reading | ⇧⌘C | Ctrl+Shift+C |
 | Copy Question | ⌥⌘C | Ctrl+Alt+C |
-| Export Reading… | ⌘E | Ctrl+E |
+| Export as PDF… | ⌘E | Ctrl+E |
+| Export as Markdown… | ⇧⌘E | Ctrl+Shift+E |
 | Delete Reading… | ⌘⌫ | Ctrl+Backspace |
 
 and a **View** menu with Library (⌘L), Search (⌘F), and Previous / Next Hexagram (⌘[ / ⌘]).

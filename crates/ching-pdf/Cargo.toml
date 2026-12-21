@@ -1,0 +1,13 @@
+[package]
+name = "ching-pdf"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "The PDF export of a reading: layout model, figure drawing and the PDF writer (krilla)."
+
+[dependencies]
+iching = { path = "../iching" }
+# No raster-image decoders: the PDF holds only text and vector shapes.
+krilla = { version = "=0.8.2", default-features = false, features = ["simple-text"] }
+# Measures text for line breaking; the same shaper krilla uses to draw it.
+rustybuzz = "=0.20.1"

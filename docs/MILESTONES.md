@@ -96,3 +96,9 @@ Commit at the end of each milestone (`M3: cast screen with coin flip`). Tick box
 - [x] Update README.md with a screenshot, how to run, and the sources and credits.
 - **Done when** the `.app` launches from Finder, and casting, reading, history persistence and
   settings all work in the bundled app.
+
+## M13: PDF export
+- [x] `crates/ching-pdf`: layout model, vector figures, krilla writer, Inter embedded.
+- [x] Export menu (PDF / Markdown), Reading menu items, shortcuts, docs.
+- **Done when** sample PDFs for 0 to 6 changing lines, a long question, notes and Legge look right
+  (`docs/screens/m13-*`), and checks pass on all three targets.

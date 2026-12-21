@@ -93,10 +93,25 @@ pub fn actions(ui: &Ui, th: &Theme, has_question: bool, layer: &mut Vec<El>) -> 
         .label(copy::COPY_READING);
     let export_btn = Button::new(copy::EXPORT)
         .variant(ButtonVariant::Ghost)
-        .shortcut(crate::keys::export())
-        .on_press(actions::export_reading)
         .build(k)
         .key("reading/export");
+    let export = Menu::new("reading/export-menu")
+        .label(copy::EXPORT)
+        .trigger(export_btn)
+        .open_state(&ui.export_menu, |s: &mut Ui| &mut s.export_menu)
+        .item(
+            MenuItem::new(copy::EXPORT_PDF)
+                .key("export-pdf")
+                .shortcut(crate::keys::export_pdf())
+                .on_select_tx(|s: &mut Ui, tx: &mut Tx| actions::export_pdf(s, tx)),
+        )
+        .item(
+            MenuItem::new(copy::EXPORT_MARKDOWN)
+                .key("export-markdown")
+                .shortcut(crate::keys::export_markdown())
+                .on_select_tx(|s: &mut Ui, tx: &mut Tx| actions::export_markdown(s, tx)),
+        )
+        .build(k, layer);
     let trigger = IconButton::new(&MORE)
         .variant(IconButtonVariant::Ghost)
         .label(copy::MORE_ACTIONS)
@@ -126,5 +141,5 @@ pub fn actions(ui: &Ui, th: &Theme, has_question: bool, layer: &mut Vec<El>) -> 
                 .on_select(|s: &mut Ui| actions::request_delete(s)),
         )
         .build(k, layer);
-    vec![copy_btn, export_btn, menu]
+    vec![copy_btn, export, menu]
 }

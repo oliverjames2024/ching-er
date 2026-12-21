@@ -5,7 +5,10 @@
 
 use crate::data::{Hexagram, Library};
 use crate::guidance::Guidance;
-use crate::labels::{image_caption, line_label, long_datetime, method_export_name};
+use crate::labels::{
+    changing_heading, image_caption, line_label, long_datetime, method_export_name,
+    unchanging_heading, use_of_title,
+};
 use crate::reading::Reading;
 use crate::translation::Translation;
 
@@ -123,7 +126,7 @@ fn body(r: &Reading, lib: &Library, st: Style, offset: i32, blocks: &mut Vec<Str
         summary.push(format!("**Relating hexagram:** {}", hex_summary(lib, rel)));
     }
     summary.push(format!(
-        "**Traditional emphasis (Zhu Xi):** {}",
+        "**What to read:** {}",
         guidance.copy(lib, r.primary(), r.relating())
     ));
     blocks.push(summary.join("\n"));
@@ -135,15 +138,14 @@ fn body(r: &Reading, lib: &Library, st: Style, offset: i32, blocks: &mut Vec<Str
     blocks.push(st.passage("Image", &ptext.image));
 
     if !changing.is_empty() {
-        blocks.push(format!("## Changing {noun}"));
+        blocks.push(format!("## {}", changing_heading(changing.len())));
         for &p in &changing {
             let label = line_label(r.primary().line(p), p);
             blocks.push(st.passage(&label, &ptext.lines[p as usize - 1]));
             st.push_commentary(blocks, &primary.commentary.lines[p as usize - 1]);
         }
         if let Guidance::UseOf { hexagram } = guidance {
-            let word = if hexagram == 1 { "nines" } else { "sixes" };
-            blocks.push(format!("## All lines changing: the use of {word}"));
+            blocks.push(format!("## {}", use_of_title(hexagram)));
             blocks.push(st.verse(ptext.use_of.as_deref().unwrap_or_default()));
             if let Some(c) = &primary.commentary.use_of {
                 st.push_commentary(blocks, c);
@@ -164,8 +166,8 @@ fn body(r: &Reading, lib: &Library, st: Style, offset: i32, blocks: &mut Vec<Str
         };
         if !statics.is_empty() {
             blocks.push(format!(
-                "## Unchanging lines (read in {} {})",
-                rel.number, rel.english
+                "## {}",
+                unchanging_heading(rel.number, &rel.english)
             ));
             for &p in statics {
                 let label = line_label(rel_bits.line(p), p);

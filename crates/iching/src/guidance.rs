@@ -1,7 +1,7 @@
 //! Traditional emphasis (Zhu Xi) for a reading, with its copy (DOMAIN §5).
 
 use crate::data::Library;
-use crate::labels::line_label_lower;
+use crate::labels::{line_label, line_label_lower};
 use crate::line::Bits;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -47,43 +47,32 @@ impl Guidance {
         let rp = r.map(|h| h.english.as_str()).unwrap_or("");
         // Natures: before-change nature in the primary; static lines are the same in both.
         let label = |pos: u8| line_label_lower(primary.line(pos), pos);
+        let cap = |pos: u8| line_label(primary.line(pos), pos);
         match *self {
-            Guidance::PrimaryJudgment => format!(
-                "No changing lines. The Judgment of {} speaks for the whole situation.",
-                p.english
-            ),
-            Guidance::OneLine { line } => format!(
-                "One changing line. Its text, {}, carries the reading.",
-                label(line)
-            ),
+            Guidance::PrimaryJudgment => "Read the Judgment. No lines are changing.".into(),
+            Guidance::OneLine { line } => {
+                format!("Read {}, the only changing line.", label(line))
+            }
             Guidance::TwoLines { upper, .. } => format!(
-                "Two changing lines. Read both; the upper one, {}, leads.",
-                label(upper)
+                "Read both changing lines. {}, the upper one, leads.",
+                cap(upper)
             ),
             Guidance::BothJudgments => format!(
-                "Three changing lines. Read the Judgments of both hexagrams; {} describes the \
-                 present and {rp} where it is heading. Traditions differ for this case.",
+                "Read both Judgments: {} for now, {rp} for where it is going.",
                 p.english
             ),
             Guidance::RelatingStaticLines { lower, .. } => format!(
-                "Four changing lines. Look to the two lines that did not change, read in {rp}; \
-                 the lower one, {}, leads.",
-                label(lower)
+                "Read the two lines that don\u{2019}t change, in {rp}. {}, the lower one, leads.",
+                cap(lower)
             ),
             Guidance::RelatingStaticLine { line } => format!(
-                "Five changing lines. Look to the one line that did not change, read in {rp}: {}.",
+                "Read the one line that doesn\u{2019}t change, in {rp}: {}.",
                 label(line)
             ),
-            Guidance::UseOf { hexagram: 1 } => {
-                "All six lines change. Read the use of nines, the special text for The Creative."
-                    .into()
-            }
-            Guidance::UseOf { .. } => {
-                "All six lines change. Read the use of sixes, the special text for The Receptive."
-                    .into()
-            }
+            Guidance::UseOf { hexagram: 1 } => "Every line changes. Read the use of nines.".into(),
+            Guidance::UseOf { .. } => "Every line changes. Read the use of sixes.".into(),
             Guidance::RelatingJudgment => {
-                format!("All six lines change. The Judgment of {rp} carries the reading.")
+                format!("Every line changes. Read the Judgment of {rp}.")
             }
         }
     }

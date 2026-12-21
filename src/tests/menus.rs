@@ -39,7 +39,12 @@ fn every_item_and_shortcut_of_spec_8_exists() {
         ("toss-all", "Toss All", "mod+shift+t"),
         ("copy-chat", "Copy Reading", "mod+shift+c"),
         ("copy-question", "Copy Question", "mod+alt+c"),
-        ("export", "Export Reading\u{2026}", "mod+e"),
+        ("export-pdf", "Export as PDF\u{2026}", "mod+e"),
+        (
+            "export-markdown",
+            "Export as Markdown\u{2026}",
+            "mod+shift+e",
+        ),
         ("delete", "Delete Reading\u{2026}", "mod+backspace"),
         ("library", "Library", "mod+l"),
         ("search", "Search", "mod+f"),
@@ -62,7 +67,8 @@ fn every_item_and_shortcut_of_spec_8_exists() {
         "toss-all",
         "copy-chat",
         "copy-question",
-        "export",
+        "export-pdf",
+        "export-markdown",
         "delete",
     ];
     for id in reading_menu {
@@ -83,11 +89,16 @@ fn every_item_and_shortcut_of_spec_8_exists() {
 fn items_are_enabled_per_route() {
     let cast = enabled(ctx(RouteKind::Cast));
     assert!(on(&cast, "toss") && on(&cast, "toss-all") && on(&cast, "new-reading"));
-    assert!(!on(&cast, "copy-chat") && !on(&cast, "export") && !on(&cast, "delete"));
+    assert!(!on(&cast, "copy-chat") && !on(&cast, "export-pdf") && !on(&cast, "delete"));
     assert!(!on(&cast, "prev-hexagram"));
 
     let reading = enabled(ctx(RouteKind::Reading));
-    assert!(on(&reading, "copy-chat") && on(&reading, "export") && on(&reading, "delete"));
+    assert!(
+        on(&reading, "copy-chat")
+            && on(&reading, "export-pdf")
+            && on(&reading, "export-markdown")
+            && on(&reading, "delete")
+    );
     assert!(on(&reading, "copy-question"));
     assert!(!on(&reading, "toss") && !on(&reading, "next-hexagram"));
     let untitled = enabled(MenuCtx {
@@ -102,7 +113,7 @@ fn items_are_enabled_per_route() {
             && on(&hexagram, "prev-hexagram")
             && on(&hexagram, "next-hexagram")
     );
-    assert!(!on(&hexagram, "export") && !on(&hexagram, "delete"));
+    assert!(!on(&hexagram, "export-pdf") && !on(&hexagram, "delete"));
 
     let library = enabled(ctx(RouteKind::Library));
     assert!(on(&library, "library") && on(&library, "search"));
@@ -139,7 +150,7 @@ fn menu_context_follows_the_app() {
     rt.update(|ui, _| ui.dialog = Some(Dialog::Settings));
     assert!(menus::ctx(&rt.state).modal);
     // A disabled item does nothing when picked.
-    assert!(!menu(&mut rt, "export"));
+    assert!(!menu(&mut rt, "export-pdf"));
 }
 
 #[test]

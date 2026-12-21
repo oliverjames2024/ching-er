@@ -4,27 +4,16 @@
 
 use iching::{Coin, Hexagram, LineValue};
 
-pub const JUDGMENT: &str = "Judgment";
-pub const IMAGE: &str = "Image";
-pub const CHANGING_TAG: &str = "changing";
-pub const LEADS: &str = "Leads";
-pub const GUIDANCE_LABEL: &str = "Traditional emphasis";
+// Headings and labels shared with the PDF live in the domain crate.
+pub use iching::labels::{
+    CHANGING_TAG, GUIDANCE_LABEL, IMAGE, JUDGMENT, LEADS, NO_CHANGING, NOTES_LABEL, UNTITLED,
+    YOUR_QUESTION, changing_lines_heading, primary_heading, quoted, reading_meta, relating_heading,
+    unchanging_in, use_of_title,
+};
+
 pub const GUIDANCE_INFO_LABEL: &str = "About this guidance";
 pub const GUIDANCE_INFO_TIP: &str = "Zhu Xi\u{2019}s (1130\u{2013}1200) rules for which text carries the most weight. All of the text is shown either way.";
 pub const COIN_UNSET_HINT: &str = "?";
-
-/// "PRIMARY · 3 DIFFICULTY AT THE BEGINNING" (the caller's label component upper-cases it).
-pub fn primary_heading(number: u8, english: &str) -> String {
-    format!("Primary \u{b7} {number} {english}")
-}
-
-pub fn relating_heading(number: u8, english: &str) -> String {
-    format!("Relating \u{b7} {number} {english}")
-}
-
-pub fn changing_lines_heading() -> &'static str {
-    "Changing lines"
-}
 
 /// Accessible label of a coin (SPEC §9): "Coin 1: solid side, 3".
 pub fn coin_label(n: u8, face: Coin) -> String {
@@ -162,14 +151,13 @@ pub const COIN_HELP: &str = "Click to turn the coin";
 
 // ---- Reading screen (SPEC §4, §6) ----
 
-pub const YOUR_QUESTION: &str = "Your question";
-pub const UNTITLED: &str = "Untitled reading";
-pub const NO_CHANGING: &str = "No changing lines";
 /// The primary button on a reading and on a hexagram page. Its accessible names are below.
 pub const COPY: &str = "Copy";
 pub const COPY_READING: &str = "Copy reading";
 pub const COPY_HEXAGRAM: &str = "Copy hexagram";
 pub const EXPORT: &str = "Export\u{2026}";
+pub const EXPORT_PDF: &str = "Export as PDF\u{2026}";
+pub const EXPORT_MARKDOWN: &str = "Export as Markdown\u{2026}";
 pub const COPY_QUESTION: &str = "Copy question";
 pub const CAST_AGAIN: &str = "Cast again";
 pub const DELETE_READING: &str = "Delete reading\u{2026}";
@@ -177,7 +165,6 @@ pub const MORE_ACTIONS: &str = "More actions";
 pub const DELETE_TITLE: &str = "Delete this reading?";
 pub const DELETE_BODY: &str = "It will be removed from your history. This can\u{2019}t be undone.";
 pub const DELETE: &str = "Delete";
-pub const NOTES_LABEL: &str = "Notes";
 pub const NOTES_PLACEHOLDER: &str = "Your reflections";
 pub const SAVED: &str = "Saved";
 pub const EXPORT_TITLE: &str = "Export reading";
@@ -191,39 +178,18 @@ pub const TOAST_SAVE_FAILED: &str =
 pub const TOAST_HISTORY_CORRUPT: &str =
     "Couldn\u{2019}t read your history file. A backup was kept and a new history started.";
 
-/// "Thursday, March 4, 2027 \u{b7} 9:41 AM \u{b7} Three coins".
-pub fn reading_meta(c: &iching::labels::Civil, method: iching::CastMethod) -> String {
-    format!(
-        "{} \u{b7} {} \u{b7} {}",
-        c.long_date(),
-        c.time(),
-        iching::labels::method_title(method)
-    )
-}
-
-/// The default export file name: `Reading 2027-03-04 0941.md`.
+/// The default Markdown export file name: `Reading 2027-03-04 0941.md`.
 pub fn export_file_name(c: &iching::labels::Civil) -> String {
-    format!(
-        "Reading {:04}-{:02}-{:02} {:02}{:02}.md",
-        c.year, c.month, c.day, c.hour, c.minute
-    )
+    format!("{}.md", iching::labels::export_file_stem(c))
 }
 
-pub fn quoted(question: &str) -> String {
-    format!("\u{201c}{question}\u{201d}")
+/// The default PDF export file name: `Reading 2027-03-04 0941.pdf`.
+pub fn export_pdf_name(c: &iching::labels::Civil) -> String {
+    format!("{}.pdf", iching::labels::export_file_stem(c))
 }
 
 pub fn all_six_lines(english: &str) -> String {
     format!("All six lines of {english}")
-}
-
-pub fn unchanging_in(label: &str, english: &str) -> String {
-    format!("{label} (unchanging, in {english})")
-}
-
-pub fn use_of_title(hexagram: u8) -> String {
-    let word = if hexagram == 1 { "nines" } else { "sixes" };
-    format!("All lines changing: the use of {word}")
 }
 
 /// "3 \u{b7} Zh\u{16b}n": the quiet line with a hexagram's number and pinyin.

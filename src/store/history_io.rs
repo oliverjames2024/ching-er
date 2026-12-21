@@ -61,7 +61,7 @@ pub fn serialize(readings: &[Reading]) -> String {
 
 /// Writes `contents` to `file` through a temp file in the same folder: write, fsync, rename. A
 /// crash leaves either the old file or the new one, never half of one.
-pub fn write_atomic(file: &Path, contents: &str) -> io::Result<()> {
+pub fn write_atomic(file: &Path, contents: impl AsRef<[u8]>) -> io::Result<()> {
     let dir = file.parent().unwrap_or_else(|| Path::new("."));
     std::fs::create_dir_all(dir)?;
     let mut tmp_name = file.file_name().unwrap_or_default().to_os_string();
@@ -69,7 +69,7 @@ pub fn write_atomic(file: &Path, contents: &str) -> io::Result<()> {
     let tmp = file.with_file_name(tmp_name);
     let result = (|| {
         let mut f = std::fs::File::create(&tmp)?;
-        f.write_all(contents.as_bytes())?;
+        f.write_all(contents.as_ref())?;
         f.sync_all()?;
         std::fs::rename(&tmp, file)
     })();

@@ -201,6 +201,7 @@ pub struct Ui {
     pub last_announced: Option<String>,
     pub notes: NotesEditor,
     pub reading_menu: MenuState,
+    pub export_menu: MenuState,
     /// The "All six lines" accordions of the open reading: primary, relating.
     pub expanded: [bool; 2],
     /// The open "Commentary" disclosures, by `components::commentary::slot` key.
@@ -255,6 +256,7 @@ impl Ui {
             last_announced: None,
             notes: NotesEditor::default(),
             reading_menu: MenuState::default(),
+            export_menu: MenuState::default(),
             expanded: [false; 2],
             commentary_open: Default::default(),
             random_override: None,

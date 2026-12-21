@@ -363,3 +363,44 @@ Choices made where the spec was silent or inconsistent.
   column fits with the 120 pt figure. The side-by-side layout and its 980 pt breakpoint are gone.
 - A new line enters with an offset rise (2 line heights) plus the existing scale and fade, so it
   appears to come up from the coins. It starts when the last coin lands.
+
+## PDF export (M13)
+
+- **Library: `krilla` 0.8.2** (high-level, from the Typst ecosystem) over `printpdf` and a raw
+  `pdf-writer` layout. It shapes text with rustybuzz, subsets and embeds TrueType fonts with a
+  ToUnicode map (so text is selectable and searchable), has vector paths and builds on 1.99.1.
+  Taken with `default-features = false, features = ["simple-text"]` so no image decoders come
+  along. `printpdf` has weaker shaping and subsetting; `pdf-writer` alone would mean writing font
+  embedding by hand. Binary size and build time are in the milestone report.
+- **A new crate, `crates/ching-pdf`,** rather than a module of `iching`: `iching` stays free of
+  PDF and font dependencies, and the app depends on both. Shared headings and credits moved into
+  `iching::labels` (`headings.rs`) and `Translation::plain_credit`, with `copy.rs` re-exporting
+  them, so the screen, the Markdown and the PDF use one wording. Export headings ("Changing
+  line(s)", the use-of title, "Unchanging lines") now come from the same helpers.
+- **Layout model apart from drawing:** `content` builds chunks (items positioned inside a chunk
+  plus keep-with-next flags), `paginate` places them, `draw` writes the PDF. The first two are
+  tested without producing a PDF. Text is measured with rustybuzz, the shaper krilla draws with.
+- **Fonts.** Rune embeds the variable `InterVariable.ttf`, which krilla cannot instance and Rune
+  does not expose, so the static Inter 4.1 Regular, Italic and SemiBold TTFs (about 1.2 MB) are
+  vendored in `assets/fonts/` with `OFL.txt` and embedded with `include_bytes!`.
+- **Content equals the Markdown file:** emphasis always shown (not tied to the on-screen toggle),
+  no Image commentary, "Changing line" singular for one. The PDF has no "Lines, bottom to top"
+  cast legend: the figures carry it.
+- **Paper:** A4, or Letter for US/CA/MX/CL/CO/VE/PH/GT/CR/PR locales (`Paper::for_locale`). The
+  locale comes from `defaults read -g AppleLocale` on macOS, `GetUserDefaultLocaleName` on
+  Windows and `LC_PAPER`/`LC_ALL`/`LC_MESSAGES`/`LANG` on Linux, on the export's task thread.
+  Windows and Linux detection were compile-checked, not run.
+- **Unsupported characters.** Inter has no CJK or emoji and there is no system-font fallback
+  (cross-platform and offline), so such characters in a question or notes print as `?`. The
+  Markdown export keeps them.
+- **Menu.** "Export…" opens a kit `Menu` (as the overflow menu) with "Export as PDF…" (⌘E) and
+  "Export as Markdown…" (⇧⌘E). The Reading menu has both items. The hexagram page has no export,
+  so it is unchanged. Status toasts reuse "Exported" / "Couldn’t export the reading.".
+- **Page 1 is not a forced cover:** the first section starts below the emphasis if its heading
+  and first lines fit, else on page 2.
+- **Dev profile:** `ching-pdf` and its font/PDF dependencies compile with `opt-level = 3` in dev,
+  because unoptimised shaping made a PDF take about 30 s in tests.
+- **"What to read" replaces "Traditional emphasis".** The guidance label (screen, Markdown line
+  `**What to read:**`, PDF cover) is now "What to read", with the more specific sentences in
+  `guidance.rs` (DOMAIN §5). The Markdown line no longer says "(Zhu Xi)"; the rule's source is
+  still named in DOMAIN §5 and the screen's info tooltip.

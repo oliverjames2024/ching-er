@@ -29,6 +29,16 @@ impl Translation {
         }
     }
 
+    /// The credit as plain prose (the end of the PDF).
+    pub fn plain_credit(self) -> &'static str {
+        match self {
+            Translation::Wilhelm => {
+                "Text: Richard Wilhelm\u{2019}s 1924 German edition, in the CC0 English translation from Simple I Ching."
+            }
+            Translation::Legge => "Text: James Legge, The Yî King (1882).",
+        }
+    }
+
     /// The credit at the end of the Markdown file.
     pub fn file_credit(self) -> &'static str {
         match self {

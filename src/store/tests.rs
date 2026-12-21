@@ -23,7 +23,7 @@ fn load_missing_file_is_an_empty_history() {
 fn history_round_trips_through_disk() {
     let dir = temp_dir("roundtrip");
     let all = readings();
-    history_io::write_atomic(&history_io::path(&dir), &history_io::serialize(&all)).unwrap();
+    history_io::write_atomic(&history_io::path(&dir), history_io::serialize(&all)).unwrap();
     let Loaded::Ok(back) = history_io::load(&dir) else {
         panic!("should load")
     };
