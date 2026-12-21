@@ -2,6 +2,7 @@
 
 mod a11y;
 mod cast;
+mod chrome;
 mod library;
 mod menus;
 mod reading;
