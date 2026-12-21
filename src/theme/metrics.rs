@@ -13,6 +13,9 @@ pub const PAGE_PAD_BOTTOM: f32 = 48.0;
 pub const PANE_HEADER_H: f32 = 56.0;
 pub const PANE_PAD_X: f32 = 24.0;
 pub const PANEL_MARGIN: f32 = 8.0;
+/// The titlebar band the window draws its own controls in (Windows caption buttons, Linux frame
+/// buttons). It matches `SIDEBAR_TOP`; on macOS the traffic lights are placed explicitly.
+pub const TITLEBAR_H: f32 = 40.0;
 /// Where the sidebar content starts, below the traffic lights.
 pub const SIDEBAR_TOP: f32 = 40.0;
 pub const SIDEBAR_PAD: f32 = 8.0;

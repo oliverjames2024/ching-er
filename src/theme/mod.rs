@@ -1,5 +1,6 @@
 //! Design tokens and the per-frame `Theme` (DESIGN §2 to §6).
 
+pub mod fonts;
 pub mod metrics;
 pub mod motion;
 pub mod palette;

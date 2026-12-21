@@ -168,7 +168,7 @@ fn buttons(th: &Theme, c: &CastScreen) -> El {
                 Button::new(label)
                     .variant(ButtonVariant::Contrast)
                     .disabled(!c.can_toss())
-                    .shortcut("\u{2318}T")
+                    .shortcut(crate::keys::toss())
                     .on_press(actions::toss)
                     .build(k)
                     .key("cast/toss"),
@@ -177,7 +177,7 @@ fn buttons(th: &Theme, c: &CastScreen) -> El {
                 Button::new(copy::TOSS_ALL)
                     .variant(ButtonVariant::Ghost)
                     .disabled(!c.can_toss())
-                    .shortcut("\u{21E7}\u{2318}T")
+                    .shortcut(crate::keys::toss_all())
                     .on_press(actions::toss_all)
                     .build(k)
                     .key("cast/toss-all"),

@@ -72,7 +72,7 @@ fn about_opens_from_settings_and_holds_the_copy() {
     let j = rt.accessibility_json().to_string();
     for needle in [
         "Version 0.1.0",
-        "fresh randomness from macOS's cryptographic random number generator",
+        "fresh randomness from your operating system's cryptographic random number generator",
         "FateTown (fatetown.com), CC BY 4.0",
         "Built with Rune by Anomaly (MIT)",
         "James Legge",

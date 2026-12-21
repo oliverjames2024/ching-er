@@ -32,8 +32,10 @@ impl Pane {
 }
 
 /// The 56 pt header: title left, optional switch beside it, actions right. Its background drags
-/// the window. A divider fades in along the bottom once the page has scrolled.
-pub fn header(ui: &Ui, th: &Theme, pane: &mut Pane) -> El {
+/// the window. `controls_trailing` is what the window's own controls take from the right edge
+/// (the Windows caption buttons, a Linux frame's buttons; 0 on macOS): the actions stop short of
+/// them. A divider fades in along the bottom once the page has scrolled.
+pub fn header(ui: &Ui, th: &Theme, pane: &mut Pane, controls_trailing: f32) -> El {
     let title = text(std::mem::take(&mut pane.title))
         .key("pane/title")
         .role("heading")
@@ -46,7 +48,8 @@ pub fn header(ui: &Ui, th: &Theme, pane: &mut Pane) -> El {
         .key("pane/header")
         .w_full()
         .h(metrics::PANE_HEADER_H - 1.0)
-        .px(metrics::PANE_PAD_X)
+        .pl(metrics::PANE_PAD_X)
+        .pr(pane_pad_right(controls_trailing))
         .gap(metrics::SPACE[3])
         .items_center()
         .window_drag()
@@ -70,4 +73,15 @@ pub fn header(ui: &Ui, th: &Theme, pane: &mut Pane) -> El {
 pub fn stagger(el: El, index: usize) -> El {
     el.transition(Transition::opacity().combined(Transition::offset(0.0, 6.0)))
         .enter_delay((0.04 * index as f32).min(0.24))
+}
+
+/// Right padding of the pane header: the usual 24 pt, or enough to clear the window controls,
+/// which sit over the panel's margin as well as the panel.
+fn pane_pad_right(controls_trailing: f32) -> f32 {
+    let clear = controls_trailing - metrics::PANEL_MARGIN + metrics::SPACE[3];
+    if controls_trailing > 0.0 {
+        clear.max(metrics::PANE_PAD_X)
+    } else {
+        metrics::PANE_PAD_X
+    }
 }

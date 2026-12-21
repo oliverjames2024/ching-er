@@ -3,7 +3,9 @@
 use crate::state::TextSize;
 use rune::tok::{Family, TextStyle};
 
-const SERIF: Family = Family::Named("Iowan Old Style, Charter, Georgia");
+/// Iowan Old Style (macOS), Charter (macOS), Georgia (Windows, and macOS), then the embedded
+/// Source Serif 4 (`theme::fonts`) for Linux and anywhere else none of them is installed.
+const SERIF: Family = Family::Named("Iowan Old Style, Charter, Georgia, Source Serif 4");
 
 /// Every text style. `body_serif` depends on the reading text size setting.
 #[derive(Clone, Copy, Debug)]

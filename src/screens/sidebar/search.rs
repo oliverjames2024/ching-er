@@ -24,7 +24,7 @@ pub fn field(ui: &Ui, th: &Theme) -> El {
         .h(metrics::NAV_H)
         .radius(metrics::RADIUS_MD)
         .fill(th.c.hover)
-        .help(copy::SEARCH_KEYS)
+        .help(crate::keys::search())
         .child(input)
 }
 

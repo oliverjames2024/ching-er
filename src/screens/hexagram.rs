@@ -102,7 +102,7 @@ pub fn pane(ui: &Ui, th: &Theme, n: u8) -> Pane {
             .key("hexagram/next"),
         Button::new(copy::COPY_FOR_CHAT)
             .variant(ButtonVariant::Contrast)
-            .shortcut(copy::COPY_FOR_CHAT_KEYS)
+            .shortcut(crate::keys::copy_for_chat())
             .on_press(|ui: &mut Ui, tx: &mut Tx| actions::copy_hexagram(ui, tx))
             .build(k)
             .key("hexagram/copy"),
@@ -212,7 +212,7 @@ fn footer(th: &Theme, prev: &Hexagram, next: &Hexagram) -> El {
         .child(
             Button::new(copy::prev_label(prev.number, &prev.pinyin))
                 .variant(ButtonVariant::Ghost)
-                .shortcut("\u{2318}[")
+                .shortcut(crate::keys::previous_hexagram())
                 .on_press(|ui: &mut Ui| actions::step_hexagram(ui, -1))
                 .build(k)
                 .key("hexagram/foot-prev"),
@@ -220,7 +220,7 @@ fn footer(th: &Theme, prev: &Hexagram, next: &Hexagram) -> El {
         .child(
             Button::new(copy::next_label(next.number, &next.pinyin))
                 .variant(ButtonVariant::Ghost)
-                .shortcut("\u{2318}]")
+                .shortcut(crate::keys::next_hexagram())
                 .on_press(|ui: &mut Ui| actions::step_hexagram(ui, 1))
                 .build(k)
                 .key("hexagram/foot-next"),

@@ -33,18 +33,18 @@ fn every_item_and_shortcut_of_spec_8_exists() {
     let items = menus::items(ctx(RouteKind::Cast));
     let find = |id: &str| items.iter().find(|i| i.item_id() == id).expect(id);
     let table = [
-        ("settings", "Settings\u{2026}", "cmd+comma"),
-        ("new-reading", "New Reading", "cmd+n"),
-        ("toss", "Toss Coins", "cmd+t"),
-        ("toss-all", "Toss All", "cmd+shift+t"),
-        ("copy-chat", "Copy for Chat", "cmd+shift+c"),
-        ("copy-question", "Copy Question", "cmd+alt+c"),
-        ("export", "Export Reading\u{2026}", "cmd+e"),
-        ("delete", "Delete Reading\u{2026}", "cmd+backspace"),
-        ("library", "Library", "cmd+l"),
-        ("search", "Search", "cmd+f"),
-        ("prev-hexagram", "Previous Hexagram", "cmd+bracketleft"),
-        ("next-hexagram", "Next Hexagram", "cmd+bracketright"),
+        ("settings", "Settings\u{2026}", "mod+comma"),
+        ("new-reading", "New Reading", "mod+n"),
+        ("toss", "Toss Coins", "mod+t"),
+        ("toss-all", "Toss All", "mod+shift+t"),
+        ("copy-chat", "Copy for Chat", "mod+shift+c"),
+        ("copy-question", "Copy Question", "mod+alt+c"),
+        ("export", "Export Reading\u{2026}", "mod+e"),
+        ("delete", "Delete Reading\u{2026}", "mod+backspace"),
+        ("library", "Library", "mod+l"),
+        ("search", "Search", "mod+f"),
+        ("prev-hexagram", "Previous Hexagram", "mod+bracketleft"),
+        ("next-hexagram", "Next Hexagram", "mod+bracketright"),
     ];
     for (id, title, keys) in table {
         let item = find(id);

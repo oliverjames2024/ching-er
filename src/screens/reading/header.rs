@@ -56,13 +56,13 @@ pub fn actions(ui: &Ui, th: &Theme, has_question: bool, layer: &mut Vec<El>) -> 
     let k = &th.kit;
     let copy_btn = Button::new(copy::COPY_FOR_CHAT)
         .variant(ButtonVariant::Contrast)
-        .shortcut(copy::COPY_FOR_CHAT_KEYS)
+        .shortcut(crate::keys::copy_for_chat())
         .on_press(actions::copy_for_chat)
         .build(k)
         .key("reading/copy");
     let export_btn = Button::new(copy::EXPORT)
         .variant(ButtonVariant::Ghost)
-        .shortcut(copy::EXPORT_KEYS)
+        .shortcut(crate::keys::export())
         .on_press(actions::export_reading)
         .build(k)
         .key("reading/export");
@@ -78,7 +78,7 @@ pub fn actions(ui: &Ui, th: &Theme, has_question: bool, layer: &mut Vec<El>) -> 
         .item(
             MenuItem::new(copy::COPY_QUESTION)
                 .key("copy-question")
-                .shortcut(copy::COPY_QUESTION_KEYS)
+                .shortcut(crate::keys::copy_question())
                 .disabled(!has_question)
                 .on_select_tx(|s: &mut Ui, tx: &mut Tx| actions::copy_question(s, tx)),
         )

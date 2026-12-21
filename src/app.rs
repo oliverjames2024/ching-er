@@ -7,7 +7,7 @@ use crate::scenes;
 use crate::screens::{cast, dialogs, hexagram, library, reading, shell};
 use crate::state::{Route, Ui};
 use crate::store::{self, Store};
-use crate::theme::Theme;
+use crate::theme::{Theme, metrics};
 use iching::CastMethod;
 use rune::{App, AppSpec, Cx, El, Key, KeyEvent, Tx};
 
@@ -39,10 +39,14 @@ pub fn build_with_view(root: fn(&Ui, &mut Cx<Ui>) -> El) -> App<Ui> {
 }
 
 fn assemble(store: Store, root: fn(&Ui, &mut Cx<Ui>) -> El) -> App<Ui> {
-    let app = App::new(spec(root)).chrome(rune::Chrome {
-        traffic_lights: Some((14.0, 14.0)),
-        ..rune::Chrome::DEFAULT
-    });
+    // The integrated titlebar (DESIGN §7) on every OS: macOS keeps its traffic lights, Windows
+    // gets Rune's caption buttons at the trailing edge, and Linux gets Rune's own frame (round
+    // buttons from the desktop's layout). `Cx::chrome_insets` says what the controls take.
+    let app = App::new(spec(root)).titlebar(
+        rune::Titlebar::new(metrics::TITLEBAR_H)
+            .traffic_lights(14.0, 14.0)
+            .own_frame(true),
+    );
     let handle = app.handle();
     let ready = handle.clone();
     let loading = store.clone();

@@ -81,7 +81,7 @@ pub fn items(c: MenuCtx) -> Vec<MenuItem<Ui>> {
         item(
             "Settings\u{2026}",
             "settings",
-            "cmd+comma",
+            "mod+comma",
             free,
             |ui, _| actions::open_settings(ui),
             None,
@@ -89,16 +89,16 @@ pub fn items(c: MenuCtx) -> Vec<MenuItem<Ui>> {
         item(
             "New Reading",
             "new-reading",
-            "cmd+n",
+            "mod+n",
             free,
             |ui, _| actions::new_reading(ui),
             r,
         ),
-        item("Toss Coins", "toss", "cmd+t", cast, actions::toss, r),
+        item("Toss Coins", "toss", "mod+t", cast, actions::toss, r),
         item(
             "Toss All",
             "toss-all",
-            "cmd+shift+t",
+            "mod+shift+t",
             cast,
             actions::toss_all,
             r,
@@ -107,7 +107,7 @@ pub fn items(c: MenuCtx) -> Vec<MenuItem<Ui>> {
         item(
             "Copy for Chat",
             "copy-chat",
-            "cmd+shift+c",
+            "mod+shift+c",
             reading || hexagram,
             copy_chat,
             r,
@@ -115,7 +115,7 @@ pub fn items(c: MenuCtx) -> Vec<MenuItem<Ui>> {
         item(
             "Copy Question",
             "copy-question",
-            "cmd+alt+c",
+            "mod+alt+c",
             reading && c.has_question,
             actions::copy_question,
             r,
@@ -123,7 +123,7 @@ pub fn items(c: MenuCtx) -> Vec<MenuItem<Ui>> {
         item(
             "Export Reading\u{2026}",
             "export",
-            "cmd+e",
+            "mod+e",
             reading,
             actions::export_reading,
             r,
@@ -131,7 +131,7 @@ pub fn items(c: MenuCtx) -> Vec<MenuItem<Ui>> {
         item(
             "Delete Reading\u{2026}",
             "delete",
-            "cmd+backspace",
+            "mod+backspace",
             reading,
             |ui, _| actions::request_delete(ui),
             r,
@@ -140,7 +140,7 @@ pub fn items(c: MenuCtx) -> Vec<MenuItem<Ui>> {
         item(
             "Library",
             "library",
-            "cmd+l",
+            "mod+l",
             free,
             |ui, _| actions::open_library(ui),
             v,
@@ -148,7 +148,7 @@ pub fn items(c: MenuCtx) -> Vec<MenuItem<Ui>> {
         item(
             "Search",
             "search",
-            "cmd+f",
+            "mod+f",
             free,
             |_, tx| actions::focus_search(tx),
             v,
@@ -157,7 +157,7 @@ pub fn items(c: MenuCtx) -> Vec<MenuItem<Ui>> {
         item(
             "Previous Hexagram",
             "prev-hexagram",
-            "cmd+bracketleft",
+            "mod+bracketleft",
             hexagram,
             |ui, _| actions::step_hexagram(ui, -1),
             v,
@@ -165,7 +165,7 @@ pub fn items(c: MenuCtx) -> Vec<MenuItem<Ui>> {
         item(
             "Next Hexagram",
             "next-hexagram",
-            "cmd+bracketright",
+            "mod+bracketright",
             hexagram,
             |ui, _| actions::step_hexagram(ui, 1),
             v,

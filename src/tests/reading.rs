@@ -220,6 +220,8 @@ fn a_cast_persists_across_restart() {
     assert_eq!(rt2.state.route, Route::Cast, "the app opens on Cast");
 }
 
+// A read-only folder is the unix way to make writes fail; the failure path itself is portable.
+#[cfg(unix)]
 #[test]
 fn save_failure_shows_the_danger_toast_once() {
     let root = temp_dir("fail");

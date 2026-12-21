@@ -202,7 +202,7 @@ fn footer(th: &Theme) -> El {
         .key("settings/about");
     let done = Button::new(copy::DONE)
         .variant(ButtonVariant::Contrast)
-        .shortcut("\u{21a9}")
+        .shortcut(crate::keys::enter())
         .on_press(actions::cancel_dialog)
         .build(&th.kit)
         .key("settings/done");

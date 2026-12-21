@@ -25,7 +25,7 @@ pub fn sidebar(ui: &Ui, th: &Theme) -> El {
             "nav/new",
             &glyphs::PLUS,
             copy::NEW_READING,
-            copy::NEW_READING_KEYS,
+            &crate::keys::new_reading(),
             on_cast,
             actions::new_reading,
         ))
@@ -34,7 +34,7 @@ pub fn sidebar(ui: &Ui, th: &Theme) -> El {
             "nav/library",
             &icons::LIBRARY,
             copy::LIBRARY,
-            copy::LIBRARY_KEYS,
+            &crate::keys::library(),
             on_library,
             actions::open_library,
         ));
@@ -55,7 +55,7 @@ pub fn sidebar(ui: &Ui, th: &Theme) -> El {
             "sidebar/settings",
             &icons::GEAR,
             copy::SETTINGS,
-            copy::SETTINGS_KEYS,
+            &crate::keys::settings(),
             false,
             actions::open_settings,
         ))

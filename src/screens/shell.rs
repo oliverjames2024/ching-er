@@ -18,7 +18,7 @@ pub fn page_pad(window_w: f32) -> f32 {
 
 pub fn window(ui: &Ui, cx: &Cx<Ui>, th: &Theme, mut pane: Pane) -> El {
     let w = cx.window_size().0;
-    let header = pane::header(ui, th, &mut pane);
+    let header = pane::header(ui, th, &mut pane, cx.chrome_insets().trailing);
     // M-route: the page is keyed by route; it fades in with an 8 pt rise, and the old one fades
     // out quickly.
     let page = col()

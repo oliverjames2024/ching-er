@@ -146,11 +146,8 @@ pub const COIN_HELP: &str = "Click to turn the coin";
 pub const UNTITLED: &str = "Untitled reading";
 pub const NO_CHANGING: &str = "No changing lines";
 pub const COPY_FOR_CHAT: &str = "Copy for chat";
-pub const COPY_FOR_CHAT_KEYS: &str = "\u{21e7}\u{2318}C";
 pub const EXPORT: &str = "Export\u{2026}";
-pub const EXPORT_KEYS: &str = "\u{2318}E";
 pub const COPY_QUESTION: &str = "Copy question";
-pub const COPY_QUESTION_KEYS: &str = "\u{2325}\u{2318}C";
 pub const CAST_AGAIN: &str = "Cast again";
 pub const DELETE_READING: &str = "Delete reading\u{2026}";
 pub const MORE_ACTIONS: &str = "More actions";
@@ -214,13 +211,9 @@ pub fn number_pinyin(number: u8, pinyin: &str) -> String {
 // ---- Sidebar (SPEC §2.1) ----
 
 pub const NEW_READING: &str = "New reading";
-pub const NEW_READING_KEYS: &str = "\u{2318}N";
 pub const LIBRARY: &str = "Library";
-pub const LIBRARY_KEYS: &str = "\u{2318}L";
 pub const SETTINGS: &str = "Settings";
-pub const SETTINGS_KEYS: &str = "\u{2318},";
 pub const SEARCH_READINGS: &str = "Search readings";
-pub const SEARCH_KEYS: &str = "\u{2318}F";
 pub const HISTORY_EMPTY: &str = "Your readings will appear here.";
 pub const DELETE_MENU: &str = "Delete\u{2026}";
 pub const DONE: &str = "Done";
@@ -345,8 +338,8 @@ pub const TEXT_SIZE: &str = "Reading text size";
 pub const TEXT_SIZE_OPTIONS: [&str; 3] = ["Small", "Medium", "Large"];
 pub const ABOUT_LINK: &str = "About Ching-er";
 pub const APP_NAME: &str = "Ching-er";
-pub const ABOUT_SOURCES: &str = "Each hexagram carries Richard Wilhelm\u{2019}s 1924 edition in the Simple I Ching English translation, with his commentary, or James Legge\u{2019}s 1882 translation if you prefer it (Settings), and the traditional guidance of Zhu Xi (1130\u{2013}1200) on which text matters most when lines change. Everything is stored on this Mac, and nothing is sent anywhere.";
-pub const ABOUT_RANDOMNESS: &str = "Each toss draws fresh randomness from macOS's cryptographic random number generator at the moment you press Toss. Every coin is an independent fair coin, so the four kinds of line appear with their traditional odds: 1 in 8 for old yin and old yang, 3 in 8 for the young lines. The animation only shows a result that has already been drawn.";
+pub const ABOUT_SOURCES: &str = "Each hexagram carries Richard Wilhelm\u{2019}s 1924 edition in the Simple I Ching English translation, with his commentary, or James Legge\u{2019}s 1882 translation if you prefer it (Settings), and the traditional guidance of Zhu Xi (1130\u{2013}1200) on which text matters most when lines change. Everything is stored on this computer, and nothing is sent anywhere.";
+pub const ABOUT_RANDOMNESS: &str = "Each toss draws fresh randomness from your operating system's cryptographic random number generator at the moment you press Toss. Every coin is an independent fair coin, so the four kinds of line appear with their traditional odds: 1 in 8 for old yin and old yang, 3 in 8 for the young lines. The animation only shows a result that has already been drawn.";
 pub const ABOUT_CREDITS: [&str; 4] = [
     "Default English text: Simple I Ching (simpleiching.netlify.app), Richard Wilhelm\u{2019}s 1924 German edition with his commentary, translated by Claude (Anthropic), 2026, edited by Jess Hewitt. CC0 1.0.",
     "Alternative English text: James Legge, The Y\u{ee} King (Sacred Books of the East, vol. 16, 1882), public domain.",
